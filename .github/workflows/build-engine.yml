@@ -129,6 +129,7 @@ jobs:
         uses: ixray-team/setup-compressor@v0.1
         with:
           codebase: '1.6-stcop'
+          release: 'r1.3.4'
 
       - name: Generate patch
         run: |
