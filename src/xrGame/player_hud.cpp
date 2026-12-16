@@ -12,6 +12,7 @@
 
 player_hud* g_player_hud = nullptr;
 player_hud* g_player_hud2 = nullptr;
+bool g_weapon build = false
 Fvector _ancor_pos;
 Fvector _wpn_root_pos;
 
@@ -1571,16 +1572,21 @@ void angle_inertion(Fvector& c_hpb, const Fvector& t_hpb, float speed)
 
 void player_hud::update(const Fmatrix& cam_trans)
 {
-	if(!m_attached_items[0] && !m_attached_items[1] && !m_animator_item)
-	{
-		m_transform.set(cam_trans);
-		m_transformL.set(cam_trans);
-		return;
-	}
+	if (!m_attached_items[0] && !m_attached_items[1] && !m_animator_item)
+{
+    m_weapon_build_sway_pos.set(0.f, 0.f, 0.f);
+    m_weapon_build_sway_rot.set(0.f, 0.f, 0.f);
+    m_weapon_build_sway_initialized = false;
+
+    m_transform.set(cam_trans);
+    m_transformL.set(cam_trans);
+    return;
+}
 
 	Fmatrix	trans					= cam_trans;
 	update_inertion					(trans);
 	update_additional				(trans);
+	update_weapon_build_sway		(trans);
 
 
 	{
@@ -1702,7 +1708,97 @@ void player_hud::update_inertion(Fmatrix& trans)
 		origin.mad							(xform.k,	-pitch * inertion.PitchOffsetD);
 		origin.mad							(xform.i,	-pitch * inertion.PitchOffsetR);
 		origin.mad							(xform.j,	-pitch * inertion.PitchOffsetN);
-	}
+}
+
+void player_hud::update_weapon_build_sway(Fmatrix& trans)
+{
+    CHudItem* hud_item = m_attached_items[0]
+        ? m_attached_items[0]->m_parent_hud_item
+        : (m_attached_items[1]
+            ? m_attached_items[1]->m_parent_hud_item
+            : nullptr);
+
+    if (!hud_item || !hud_item->WpnCanShoot())
+    {
+        m_weapon_build_sway_pos.set(0.f, 0.f, 0.f);
+        m_weapon_build_sway_rot.set(0.f, 0.f, 0.f);
+        m_weapon_build_sway_initialized = false;
+        return;
+    }
+
+    float yaw = 0.f;
+    float pitch = 0.f;
+    float roll = 0.f;
+
+    trans.getHPB(yaw, pitch, roll);
+
+    if (!m_weapon_build_sway_initialized)
+    {
+        m_weapon_build_last_yaw = yaw;
+        m_weapon_build_last_pitch = pitch;
+        m_weapon_build_sway_initialized = true;
+        return;
+    }
+
+    const float frame_time = Device.fTimeDelta;
+    const float dt = clamp(frame_time, 0.f, 0.05f);
+
+    Fvector target_pos;
+    Fvector target_rot;
+
+    target_pos.set(0.f, 0.f, 0.f);
+    target_rot.set(0.f, 0.f, 0.f);
+
+    if (g_weapon_build && frame_time > EPS_L && frame_time < 0.1f)
+    {
+        const float yaw_speed =
+            angle_normalize_signed(yaw - m_weapon_build_last_yaw) / frame_time;
+
+        const float pitch_speed =
+            angle_normalize_signed(pitch - m_weapon_build_last_pitch) / frame_time;
+
+        target_pos.set(
+            clamp(-yaw_speed * 0.0025f, -0.035f, 0.035f),
+            clamp(pitch_speed * 0.0015f, -0.025f, 0.025f),
+            0.f
+        );
+
+        target_rot.set(
+            clamp(-yaw_speed * 0.004f, -0.055f, 0.055f),
+            clamp(pitch_speed * 0.0035f, -0.045f, 0.045f),
+            clamp(-yaw_speed * 0.0025f, -0.035f, 0.035f)
+        );
+    }
+
+    m_weapon_build_last_yaw = yaw;
+    m_weapon_build_last_pitch = pitch;
+
+    const float blend = clamp(dt * 10.f, 0.f, 1.f);
+
+    m_weapon_build_sway_pos.lerp(
+        m_weapon_build_sway_pos,
+        target_pos,
+        blend
+    );
+
+    m_weapon_build_sway_rot.lerp(
+        m_weapon_build_sway_rot,
+        target_rot,
+        blend
+    );
+
+    trans.c.mad(trans.i, m_weapon_build_sway_pos.x);
+    trans.c.mad(trans.j, m_weapon_build_sway_pos.y);
+    trans.c.mad(trans.k, m_weapon_build_sway_pos.z);
+
+    Fmatrix sway_rotation;
+    sway_rotation.setHPB(
+        m_weapon_build_sway_rot.x,
+        m_weapon_build_sway_rot.y,
+        m_weapon_build_sway_rot.z
+    );
+
+    trans.mulB_43(sway_rotation);
 }
 
 extern u32 hud_adj_mode;
