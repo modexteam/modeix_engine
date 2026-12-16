@@ -3,6 +3,7 @@
 #include "HudItem.h"
 #include "../../xrUI/ui_base.h"
 #include "Actor.h"
+#include "ActorCondition.h"
 #include "physic_item.h"
 #include "ActorEffector.h"
 #include "../xrEngine/IGame_Persistent.h"
