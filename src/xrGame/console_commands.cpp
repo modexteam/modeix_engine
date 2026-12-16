@@ -110,7 +110,7 @@ extern float	_delta_pos;
 extern float	_delta_rot;
 
 ENGINE_API extern float	g_console_sensitive;
-extern BOOL g_weapon_build;
+extern bool g_weapon_build;
 extern	BOOL	g_b_COD_PickUpMode;
 
 void register_mp_console_commands();
@@ -2822,7 +2822,7 @@ void CCC_RegisterCommands()
 #endif
 	CMD4(CCC_Float, "con_sensitive", &g_console_sensitive, 0.01f, 1.0f);
 	CMD2(CCC_Boolean, "wpn_aim_toggle", &b_toggle_weapon_aim);
-	CMD2(CCC_Boolean, "g_weapon_build", &g_weapon_build
+	CMD2(CCC_Boolean, "g_weapon_build", &g_weapon_build);
 
 	CMD4(CCC_Integer, "g_fight_fast_respawn", &g_fight_fast_respawn, 0, 1);
 
