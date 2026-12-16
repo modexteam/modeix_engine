@@ -323,6 +323,7 @@ private:
 	void			update_inertion		(Fmatrix& trans);
 	void			update_additional	(Fmatrix& trans);
 	void			update_weapon_build_sway	(Fmatrix& trans);
+  void			update_bodding_hud		(Fmatrix& trans);
 private:
 	const Fvector&	attach_rot			() const;
 	const Fvector&	attach_pos			() const;
