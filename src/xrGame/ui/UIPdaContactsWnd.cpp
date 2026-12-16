@@ -93,19 +93,45 @@ void CUIPdaContactsWnd::Update()
 
 void CUIPdaContactsWnd::UpdateInfo()
 {
-	RemoveAll();
+    RemoveAll();
 
-	CPda* pPda = Actor()->GetPDA();
-	if (!pPda)			return;
+    CPda* pPda = Actor()->GetPDA();
 
-	pPda->ActivePDAContacts(m_pda_list);
+    if (!pPda)
+    {
+        m_flags.set(flNeedUpdate, FALSE);
+        return;
+    }
 
-	xr_vector<CInventoryOwner*>::iterator it = m_pda_list.begin();
+    pPda->ActivePDAContacts(m_pda_list);
 
-	for (; it != m_pda_list.end(); ++it) {
-		AddContact(*it);
-	}
-	m_flags.set(flNeedUpdate, FALSE);
+    std::stable_sort(
+        m_pda_list.begin(),
+        m_pda_list.end(),
+        [](const CInventoryOwner* lhs, const CInventoryOwner* rhs)
+        {
+            if (!lhs)
+                return false;
+
+            if (!rhs)
+                return true;
+
+            return lhs->Rank() > rhs->Rank();
+        }
+    );
+
+    for (CInventoryOwner* owner : m_pda_list)
+    {
+        if (owner)
+            AddContact(owner);
+    }
+
+    if (!UIListWnd->Empty())
+    {
+        UIListWnd->SetSelected(UIListWnd->GetItem(0));
+    }
+
+    m_flags.set(flNeedUpdate, FALSE);
 }
 
 void CUIPdaContactsWnd::AddContact(CInventoryOwner* owner)
