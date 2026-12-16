@@ -12,7 +12,10 @@
 
 player_hud* g_player_hud = nullptr;
 player_hud* g_player_hud2 = nullptr;
+
 bool g_weapon_build = false;
+bool g_bodding_hud = true;
+
 Fvector _ancor_pos;
 Fvector _wpn_root_pos;
 
@@ -1587,6 +1590,7 @@ void player_hud::update(const Fmatrix& cam_trans)
 	update_inertion					(trans);
 	update_additional				(trans);
 	update_weapon_build_sway		(trans);
+	update_bodding_hud				(trans);
 
 
 	{
@@ -1810,6 +1814,99 @@ void player_hud::update_weapon_build_sway(Fmatrix& trans)
     );
 
     trans.mulB_43(sway_rotation);
+}
+
+void player_hud::update_bodding_hud(Fmatrix& trans)
+{
+	CActor* actor = Actor();
+
+	if (!actor)
+	{
+		m_bodding_hud_factor = 0.0f;
+		return;
+	}
+
+	const float frame_time = Device.fTimeDelta;
+
+	if (frame_time <= EPS_L)
+		return;
+
+	const float dt = frame_time > 0.05f ? 0.05f : frame_time;
+
+	const u32 movement_state = actor->mstate_real;
+
+	const bool is_moving =
+		g_bodding_hud &&
+		(movement_state & ACTOR_DEFS::mcAnyMove);
+
+	if (is_moving)
+	{
+		m_bodding_hud_factor += m_bodding_hud_blend_speed * dt;
+	}
+	else
+	{
+		m_bodding_hud_factor -= m_bodding_hud_blend_speed * dt;
+	}
+
+	if (m_bodding_hud_factor > 1.0f)
+		m_bodding_hud_factor = 1.0f;
+
+	if (m_bodding_hud_factor < 0.0f)
+		m_bodding_hud_factor = 0.0f;
+
+	m_bodding_hud_time += dt;
+
+	if (m_bodding_hud_factor <= EPS_L)
+		return;
+
+	const float crouch_factor =
+		(movement_state & ACTOR_DEFS::mcCrouch)
+		? m_bodding_hud_crouch_factor
+		: 1.0f;
+
+	const bool accelerated =
+		isActorAccelerated(movement_state, actor->IsZoomAimingMode());
+
+	const bool limping =
+		actor->conditions().IsLimping();
+
+	float amplitude = m_bodding_hud_walk_amplitude;
+	float speed = m_bodding_hud_walk_speed;
+
+	if (accelerated)
+	{
+		amplitude = m_bodding_hud_run_amplitude;
+		speed = m_bodding_hud_run_speed;
+	}
+	else if (limping)
+	{
+		amplitude = m_bodding_hud_limp_amplitude;
+		speed = m_bodding_hud_limp_speed;
+	}
+
+	const float phase =
+		speed * m_bodding_hud_time * crouch_factor;
+
+	const float sin_amplitude =
+		_abs(_sin(phase) * amplitude) * m_bodding_hud_factor;
+
+	const float cos_amplitude =
+		_cos(phase) * amplitude * m_bodding_hud_factor;
+
+	Fvector dangle;
+	dangle.set(cos_amplitude, sin_amplitude, cos_amplitude);
+
+	Fmatrix rotation;
+	Fmatrix result;
+
+	rotation.setHPB(dangle.x, dangle.y, dangle.z);
+
+	trans.c.mad(trans.j, sin_amplitude);
+
+	result.mul(trans, rotation);
+
+	trans.k.set(result.k);
+	trans.j.set(result.j);
 }
 
 extern u32 hud_adj_mode;
