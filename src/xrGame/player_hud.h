@@ -322,6 +322,7 @@ public:
 private:
 	void			update_inertion		(Fmatrix& trans);
 	void			update_additional	(Fmatrix& trans);
+	void			update_weapon_build_sway	(Fmatrix& trans);
 private:
 	const Fvector&	attach_rot			() const;
 	const Fvector&	attach_pos			() const;
@@ -332,6 +333,13 @@ private:
 
 	Fmatrix								m_transform;
 	Fmatrix								m_transformL;
+
+	// Build-style weapon sway
+	Fvector                             m_weapon_build_sway_pos;
+	Fvector                             m_weapon_build_sway_rot;
+	float                               m_weapon_build_last_yaw = 0.0f;
+	float                               m_weapon_build_last_pitch = 0.0f;
+	bool                                m_weapon_build_sway_initialized = false;
 
 	IKinematicsAnimated*				m_model;
 	xr_vector<u16>						m_ancors;
