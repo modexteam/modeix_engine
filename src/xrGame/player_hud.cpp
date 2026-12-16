@@ -1670,7 +1670,6 @@ void player_hud::update_additional	(Fmatrix& trans)
 			m_attached_items[1]->update_hud_additional(trans);
 	}
 }
-}
 void player_hud::update_inertion(Fmatrix& trans)
 {
 	auto hi = m_attached_items[0] ? m_attached_items[0] : m_attached_items[1];
