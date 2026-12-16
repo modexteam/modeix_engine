@@ -1670,7 +1670,7 @@ void player_hud::update_additional	(Fmatrix& trans)
 			m_attached_items[1]->update_hud_additional(trans);
 	}
 }
-
+}
 void player_hud::update_inertion(Fmatrix& trans)
 {
 	auto hi = m_attached_items[0] ? m_attached_items[0] : m_attached_items[1];
@@ -1712,6 +1712,17 @@ void player_hud::update_inertion(Fmatrix& trans)
 
 void player_hud::update_weapon_build_sway(Fmatrix& trans)
 {
+    const auto clamp_value = [](float value, float min_value, float max_value)
+    {
+        if (value < min_value)
+            return min_value;
+
+        if (value > max_value)
+            return max_value;
+
+        return value;
+    };
+
     CHudItem* hud_item = m_attached_items[0]
         ? m_attached_items[0]->m_parent_hud_item
         : (m_attached_items[1]
@@ -1741,7 +1752,7 @@ void player_hud::update_weapon_build_sway(Fmatrix& trans)
     }
 
     const float frame_time = Device.fTimeDelta;
-    const float dt = clamp(frame_time, 0.f, 0.05f);
+    const float dt = clamp_value(frame_time, 0.f, 0.05f);
 
     Fvector target_pos;
     Fvector target_rot;
@@ -1758,22 +1769,22 @@ void player_hud::update_weapon_build_sway(Fmatrix& trans)
             angle_normalize_signed(pitch - m_weapon_build_last_pitch) / frame_time;
 
         target_pos.set(
-            clamp(-yaw_speed * 0.0025f, -0.035f, 0.035f),
-            clamp(pitch_speed * 0.0015f, -0.025f, 0.025f),
+            clamp_value(-yaw_speed * 0.0025f, -0.035f, 0.035f),
+            clamp_value(pitch_speed * 0.0015f, -0.025f, 0.025f),
             0.f
         );
 
         target_rot.set(
-            clamp(-yaw_speed * 0.004f, -0.055f, 0.055f),
-            clamp(pitch_speed * 0.0035f, -0.045f, 0.045f),
-            clamp(-yaw_speed * 0.0025f, -0.035f, 0.035f)
+            clamp_value(-yaw_speed * 0.004f, -0.055f, 0.055f),
+            clamp_value(pitch_speed * 0.0035f, -0.045f, 0.045f),
+            clamp_value(-yaw_speed * 0.0025f, -0.035f, 0.035f)
         );
     }
 
     m_weapon_build_last_yaw = yaw;
     m_weapon_build_last_pitch = pitch;
 
-    const float blend = clamp(dt * 10.f, 0.f, 1.f);
+    const float blend = clamp_value(dt * 10.f, 0.f, 1.f);
 
     m_weapon_build_sway_pos.lerp(
         m_weapon_build_sway_pos,
