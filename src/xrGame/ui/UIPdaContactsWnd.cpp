@@ -173,17 +173,56 @@ extern CSE_ALifeTraderAbstract* ch_info_get_from_id (u16 id);
 
 #include "UICharacterInfo.h"
 
-void CUIPdaContactItem::SetSelected	(bool b)
+void CUIPdaContactItem::SetSelected(bool b)
 {
-	CUISelectable::SetSelected(b);
-	if(b){
-		m_cw->UIDetailsWnd->Clear		();
-		CCharacterInfo				chInfo;
-		CSE_ALifeTraderAbstract*	T = ch_info_get_from_id(UIInfo->OwnerID());
-		chInfo.Init					(T);
+    CUISelectable::SetSelected(b);
 
-		ADD_TEXT_TO_VIEW2( *(chInfo.Bio()), m_cw->UIDetailsWnd);
-	}
+    if (!b)
+        return;
+
+    m_cw->UIDetailsWnd->Clear();
+
+    CInventoryOwner* owner =
+        static_cast<CInventoryOwner*>(m_data);
+
+    if (!owner || !UIInfo)
+        return;
+
+    CSE_ALifeTraderAbstract* trader =
+        ch_info_get_from_id(UIInfo->OwnerID());
+
+    shared_str bio;
+
+    if (trader)
+    {
+        CCharacterInfo chInfo;
+        chInfo.Init(trader);
+        bio = chInfo.Bio();
+    }
+
+    if (!bio.size())
+        bio = owner->CharacterInfo().Bio();
+
+    if (bio.size())
+    {
+        ADD_TEXT_TO_VIEW2(*bio, m_cw->UIDetailsWnd);
+        return;
+    }
+
+    const CCharacterInfo& info = owner->CharacterInfo();
+
+    xr_string dossier = "Community: ";
+    dossier += info.Community().id().c_str();
+
+    dossier += "\nRank: ";
+    dossier += InventoryUtilities::GetRankAsText(owner->Rank());
+
+    dossier += "\nReputation: ";
+    dossier += InventoryUtilities::GetReputationAsText(
+        owner->Reputation()
+    );
+
+    ADD_TEXT_TO_VIEW2(dossier.c_str(), m_cw->UIDetailsWnd);
 }
 
 bool CUIPdaContactItem::OnMouseDown(int mouse_btn)
