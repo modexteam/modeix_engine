@@ -60,7 +60,7 @@
 	</button>
 
 	<button x="234" y="0" width="117" height="27" id="eptLogs" hint="pda_btn_logs_hint" frame_mode="0">
-		<text align="c" vert_align="c" x="0" y="0" font="letterica16">pda_btn_logs</text>
+		<text align="c" vert_align="c" x="0" y="0" width="117" height="27" font="letterica16">pda_btn_logs</text>
 		<texture>ui_inGame2_pda_button</texture>
 		<text_color>
 			<t r="255" g="255" b="255"/>
@@ -70,7 +70,7 @@
 		</text_color>
 	</button>
 
-    <button x="351" y="0" widht="117" height="27" id="eptContacts" frame_mode="0">
+    <button x="351" y="0" width="117" height="27" id="eptContacts" frame_mode="0">
         <text align="c" vert_align="c" x="0" y="0" width="117" height="27" font="letterica16">Contacts</text>
         <texture>ui_inGame2_pda_button</texture>
 		<text_color>
