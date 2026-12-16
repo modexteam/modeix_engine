@@ -1294,7 +1294,24 @@ player_hud::~player_hud()
 }
 
 void player_hud::load(const shared_str& player_hud_sect)
-{
+{       static bool bodding_hud_enabled_loaded = false;
+
+    if (!bodding_hud_enabled_loaded)
+    {
+        g_bodding_hud = READ_IF_EXISTS(pSettings, r_bool, "bodding_hud", "enabled", true);
+        bodding_hud_enabled_loaded = true;
+    }
+
+    m_bodding_hud_walk_amplitude = READ_IF_EXISTS(pSettings, r_float, "bodding_hud", "walk_amplitude", 0.005f);
+    m_bodding_hud_run_amplitude = READ_IF_EXISTS(pSettings, r_float, "bodding_hud", "run_amplitude", 0.0075f);
+    m_bodding_hud_limp_amplitude = READ_IF_EXISTS(pSettings, r_float, "bodding_hud", "limp_amplitude", 0.011f);
+
+    m_bodding_hud_walk_speed = READ_IF_EXISTS(pSettings, r_float, "bodding_hud", "walk_speed", 6.26f);
+    m_bodding_hud_run_speed = READ_IF_EXISTS(pSettings, r_float, "bodding_hud", "run_speed", 6.74f);
+    m_bodding_hud_limp_speed = READ_IF_EXISTS(pSettings, r_float, "bodding_hud", "limp_speed", 4.60f);
+
+    m_bodding_hud_crouch_factor = READ_IF_EXISTS(pSettings, r_float, "bodding_hud", "crouch_factor", 0.75f);
+    m_bodding_hud_blend_speed = READ_IF_EXISTS(pSettings, r_float, "bodding_hud", "blend_speed", 5.0f);
 	if (player_hud_sect == m_sect_name)
 	{
 		return;
