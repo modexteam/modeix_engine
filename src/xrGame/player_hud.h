@@ -341,6 +341,22 @@ private:
 	float                               m_weapon_build_last_pitch = 0.0f;
 	bool                                m_weapon_build_sway_initialized = false;
 
+
+	// Independent HUD bobbing
+	float m_bodding_hud_time = 0.0f;
+	float m_bodding_hud_factor = 0.0f;
+
+	float m_bodding_hud_walk_amplitude = 0.005f;
+	float m_bodding_hud_run_amplitude = 0.0075f;
+	float m_bodding_hud_limp_amplitude = 0.011f;
+
+	float m_bodding_hud_walk_speed = 6.26f;
+	float m_bodding_hud_run_speed = 6.74f;
+	float m_bodding_hud_limp_speed = 4.60f;
+
+	float m_bodding_hud_crouch_factor = 0.75f;
+	float m_bodding_hud_blend_speed = 5.0f;
+
 	IKinematicsAnimated*				m_model;
 	xr_vector<u16>						m_ancors;
 	attachable_hud_item*				m_attached_items[2];
