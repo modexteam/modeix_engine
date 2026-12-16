@@ -12,7 +12,7 @@
 
 player_hud* g_player_hud = nullptr;
 player_hud* g_player_hud2 = nullptr;
-bool g_weapon build = false
+bool g_weapon build = false;
 Fvector _ancor_pos;
 Fvector _wpn_root_pos;
 
