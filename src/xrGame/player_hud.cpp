@@ -1709,6 +1709,7 @@ void player_hud::update_inertion(Fmatrix& trans)
 		origin.mad							(xform.i,	-pitch * inertion.PitchOffsetR);
 		origin.mad							(xform.j,	-pitch * inertion.PitchOffsetN);
 }
+}
 
 void player_hud::update_weapon_build_sway(Fmatrix& trans)
 {
