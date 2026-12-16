@@ -2,6 +2,10 @@
 #include "UIPdaContactsWnd.h"
 #include "../Pda.h"
 #include "../../xrUI/UIXmlInit.h"
+#include "../InventoryOwner.h"
+#include "../../xrServerEntities/character_info.h"
+#include "UIInventoryUtilities.h"
+#include <algorithm>
 #include "../actor.h"
 #include "../../xrUI/Widgets/UIFrameWindow.h"
 #include "../../xrUI/Widgets/UIFrameLineWnd.h"
