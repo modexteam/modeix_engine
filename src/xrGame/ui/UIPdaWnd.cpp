@@ -299,10 +299,17 @@ void CUIPdaWnd::Show_MapLegendWnd( bool status )
 
 void CUIPdaWnd::Draw()
 {
-	inherited::Draw();
-//.	DrawUpdatedSections();
-	DrawHint();
-	UINoice->Draw(); // over all
+    if (m_bRenderOnHud)
+        return;
+
+    DrawOnHud();
+}
+
+void CUIPdaWnd::DrawOnHud()
+{
+    inherited::Draw();
+    DrawHint();
+    UINoice->Draw();
 }
 
 void CUIPdaWnd::DrawHint()
