@@ -37,6 +37,10 @@ public:
 	virtual void renderable_Render() override;
 	virtual void on_renderable_Render() override;
 	virtual void UpdateXForm() override;
+	virtual void OnActiveItem() override;
+	virtual void OnHiddenItem() override;
+	virtual void OnStateSwitch(u32 S) override;
+	virtual void OnAnimationEnd(u32 state) override;
 
 	virtual void 							OnH_A_Chield			();
 	virtual void 							OnH_B_Independent		(bool just_before_destroy);
