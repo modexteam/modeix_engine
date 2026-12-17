@@ -13,6 +13,8 @@
 #include "alife_registry_wrappers.h"
 #include "../xrScripts/script_engine.h"
 
+#include "ui/UIGameCustom.h"
+#include "ui/UIPdaWnd.h"
 
 CPda::CPda(void)						
 {										
