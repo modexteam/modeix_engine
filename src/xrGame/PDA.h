@@ -26,6 +26,17 @@ public:
 	virtual BOOL 							net_Spawn				(CSE_Abstract* DC);
 	virtual void 							Load					(LPCSTR section);
 	virtual void 							net_Destroy				();
+ 	virtual CHudItem* cast_hud_item() override { return m_bHudConfigured ? this : nullptr; }
+
+	virtual bool ActivateItem() override;
+	virtual void DeactivateItem() override;
+	virtual void OnEvent(NET_Packet& P, u16 type) override;
+	virtual void UpdateCL() override;
+	virtual void OnMoveToRuck(const SInvItemPlace& prev) override;
+
+	virtual void renderable_Render() override;
+	virtual void on_renderable_Render() override;
+	virtual void UpdateXForm() override;
 
 	virtual void 							OnH_A_Chield			();
 	virtual void 							OnH_B_Independent		(bool just_before_destroy);
@@ -78,4 +89,5 @@ protected:
 
 	bool									m_bTurnedOff;
 	shared_str								m_functor_str;
+ bool m_bHudConfigured = false;
 };
