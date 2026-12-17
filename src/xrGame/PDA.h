@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../xrEngine/Feel_Touch.h"
-#include "inventory_item_object.h"
+#include "hud_item_object.h"
 
 #include "InfoPortionDefs.h"
 #include "character_info_defs.h"
@@ -15,10 +15,10 @@ using PDA_LIST = xr_vector<CPda*>;
 using PDA_LIST_it = PDA_LIST::iterator;
 
 class CPda :
-	public CInventoryItemObject,
+	public CHudItemObject,
 	public Feel::Touch
 {
-	typedef	CInventoryItemObject inherited;
+	typedef CHudItemObject inherited;
 public:
 											CPda					();
 	virtual									~CPda					();
