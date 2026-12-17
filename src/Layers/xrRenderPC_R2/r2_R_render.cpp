@@ -337,6 +337,22 @@ void CRender::render_menu	()
 	RCache.Render					(D3DPT_TRIANGLELIST,Offset,0,4,0,2);
 }
 
+void CRender::RenderToTarget(RRT target)
+{
+    if (target != rtPDA)
+        return;
+
+    if (!g_hud || !g_hud->RenderActiveItemUIQuery())
+        return;
+
+    r_dsgraph_render_hud_ui();
+
+    Target->u_setrt(
+        (u32)RCache.get_width(),
+        (u32)RCache.get_height(),
+        RTarget, nullptr, nullptr, RDepth);
+}
+
 extern u32 g_r;
 void CRender::Render()
 {
@@ -362,6 +378,7 @@ void CRender::Render()
 		m_bFirstFrameAfterReset = false;
 		return;
 	}
+	RenderToTarget(rtPDA);
 
 //.	VERIFY					(g_pGameLevel && g_pGameLevel->pHUD);
 
@@ -501,11 +518,6 @@ void CRender::Render()
 		Target->phase_scene_end();
 	}
 
-	if (g_hud && g_hud->RenderActiveItemUIQuery())
-	{
-		Target->phase_wallmarks();
-		r_dsgraph_render_hud_ui();
-	}
 
 	// Wall marks
 	if(Wallmarks)	{
