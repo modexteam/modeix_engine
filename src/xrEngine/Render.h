@@ -192,6 +192,10 @@ public:
 		SM_FOR_MPSENDING			= 4,
 		SM_forcedword				= u32(-1)
 	};
+enum RRT
+	{
+		rtPDA = 1,
+	};
 	enum
 	{
 		PHASE_NORMAL = 0,	// E[0]
@@ -297,7 +301,8 @@ public:
 
 	// Main
 	virtual void					Calculate				()											{};
-	virtual void					Render					()											{};
+	virtual void					Render	()											{};
+	virtual void RenderToTarget(RRT target) {};
 	
 	virtual void					Screenshot				(ScreenshotMode mode=SM_NORMAL, LPCSTR name = 0) {};
 	virtual	void					Screenshot				(ScreenshotMode mode, CMemoryWriter& memory_writer) {};
