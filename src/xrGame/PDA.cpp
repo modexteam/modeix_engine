@@ -126,7 +126,10 @@ void CPda::OnActiveItem()
 }
 
 void CPda::OnHiddenItem()
-{
+{ 
+	CUIGameCustom* game_ui = CurrentGameUI();
+if (game_ui)
+    game_ui->PdaMenu().SetRenderOnHud(false);
 	if (!m_bHudConfigured || !H_Parent() ||
 		H_Parent() != Level().CurrentControlEntity())
 		return;
@@ -203,6 +206,34 @@ void CPda::OnAnimationEnd(u32 state)
 		SwitchState(eHidden);
 		break;
 	}
+}
+
+bool CPda::render_item_3d_ui_query()
+{
+    CUIGameCustom* game_ui = CurrentGameUI();
+    if (!game_ui)
+        return false;
+
+    const bool active_hud_pda =
+        m_bHudConfigured &&
+        H_Parent() &&
+        H_Parent() == Level().CurrentControlEntity();
+
+    const bool render_on_hud =
+        active_hud_pda && game_ui->PdaMenu().IsShown();
+
+    game_ui->PdaMenu().SetRenderOnHud(render_on_hud);
+    return render_on_hud;
+}
+
+void CPda::render_item_3d_ui()
+{
+    if (!render_item_3d_ui_query())
+        return;
+
+    CUIGameCustom* game_ui = CurrentGameUI();
+    if (game_ui)
+        game_ui->PdaMenu().DrawOnHud();
 }
 
 void CPda::shedule_Update(u32 dt)	
