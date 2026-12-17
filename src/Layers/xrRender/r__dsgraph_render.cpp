@@ -223,7 +223,9 @@ void R_dsgraph_structure::r_dsgraph_render_hud_ui()
 	const ref_rt	rt_null;
 	RCache.set_RT(0,	1);
 	RCache.set_RT(0,	2);
-	RImplementation.Target->u_setrt(RImplementation.Target->rt_Color, rt_null, rt_null, RDepth);
+	RImplementation.Target->u_setrt(RImplementation.Target->rt_ui_pda, rt_null, rt_null, RDepth);
+
+CHK_DX(RDevice->Clear(0L, nullptr, D3DCLEAR_TARGET, color_rgba(0, 0, 0, 0), 1.0f, 0L));
 #endif
 
 	rmNear						();
