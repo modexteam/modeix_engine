@@ -114,6 +114,95 @@ void CPda::UpdateXForm()
 	CInventoryItem::UpdateXForm();
 }
 
+void CPda::OnActiveItem()
+{
+	if (!m_bHudConfigured || !H_Parent() ||
+		H_Parent() != Level().CurrentControlEntity())
+		return;
+
+	SwitchState(eShowing);
+}
+
+void CPda::OnHiddenItem()
+{
+	if (!m_bHudConfigured || !H_Parent() ||
+		H_Parent() != Level().CurrentControlEntity())
+		return;
+
+	SwitchState(eHiding);
+}
+
+void CPda::OnStateSwitch(u32 S)
+{
+	inherited::OnStateSwitch(S);
+
+	if (!m_bHudConfigured ||
+		H_Parent() != Level().CurrentControlEntity() ||
+		!g_player_hud)
+		return;
+
+	switch (S)
+	{
+	case eShowing:
+	{
+		g_player_hud->attach_item(this);
+
+		if (PlayHUDMotion("anm_show", EHudMixType::eNoMix, S))
+			SetPending(TRUE);
+		else
+		{
+			SetPending(FALSE);
+			SwitchState(eIdle);
+		}
+		break;
+	}
+
+	case eHiding:
+	{
+		if (PlayHUDMotion("anm_hide", EHudMixType::eMixAll, S))
+			SetPending(TRUE);
+		else
+		{
+			SetPending(FALSE);
+			SwitchState(eHidden);
+		}
+		break;
+	}
+
+	case eIdle:
+		PlayAnimIdle();
+		SetPending(FALSE);
+		break;
+
+	case eHidden:
+		if (HudItemData())
+			g_player_hud->detach_item(this);
+
+		SetPending(FALSE);
+		break;
+	}
+}
+
+void CPda::OnAnimationEnd(u32 state)
+{
+	inherited::OnAnimationEnd(state);
+
+	if (!m_bHudConfigured ||
+		H_Parent() != Level().CurrentControlEntity())
+		return;
+
+	switch (state)
+	{
+	case eShowing:
+		SwitchState(eIdle);
+		break;
+
+	case eHiding:
+		SwitchState(eHidden);
+		break;
+	}
+}
+
 void CPda::shedule_Update(u32 dt)	
 {
 	inherited::shedule_Update	(dt);
