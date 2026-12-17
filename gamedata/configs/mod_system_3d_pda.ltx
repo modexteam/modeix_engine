@@ -1,0 +1,40 @@
+
+![device_pda]
+visual              = dynamics\devices\dev_pda\dev_pda.ogf
+animation_slot      = 13
+hud                 = device_pda_hud
+
+[device_pda_hud]:hud_base
+
+attach_place_idx = 0
+item_visual = dynamics\devices\dev_pda\dev_pda_hud.ogf
+
+hud_fov = 0.65
+
+hands_position = 0,0,0
+hands_position_16x9 = 0,0,0
+hands_orientation = 0,0,0
+hands_orientation_16x9 = 0,0,0
+
+aim_hud_offset_pos = 0,-0.055,-0.12
+aim_hud_offset_rot = -0.4,0,0
+gl_hud_offset_pos = 0,0,0
+gl_hud_offset_rot = 0,0,0
+
+aim_hud_offset_pos_16x9 = 0,-0.055,-0.12
+aim_hud_offset_rot_16x9 = -0.4,0,0
+gl_hud_offset_pos_16x9 = 0,0,0
+gl_hud_offset_rot_16x9 = 0,0,0
+
+item_position = 0,0,0
+item_orientation = 0,0,0
+
+anm_show = pda_draw
+anm_show_empty = pda_draw_empty
+anm_idle = pda_idle
+anm_hide = pda_holster
+anm_hide_empty = pda_holster_empty
+anm_idle_aim = pda_idle_aim
+anm_idle_moving = pda_walk
+anm_idle_sprint = pda_sprint
+anm_empty = pda_dead
