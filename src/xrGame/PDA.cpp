@@ -44,12 +44,74 @@ void CPda::net_Destroy()
 	UpdateActiveContacts		();
 }
 
-void CPda::Load(LPCSTR section) 
+void CPda::Load(LPCSTR section)
 {
-	inherited::Load(section);
+	CInventoryItemObject::Load(section);
 
-	m_fRadius = pSettings->r_float(section,"radius");
-	m_functor_str = READ_IF_EXISTS(pSettings,r_string,section,"play_function",""); 
+	m_bHudConfigured =
+		pSettings->line_exist(section, "hud") &&
+		pSettings->line_exist(section, "animation_slot");
+
+	if (m_bHudConfigured)
+		CHudItem::Load(section);
+
+	m_fRadius = pSettings->r_float(section, "radius");
+	m_functor_str = READ_IF_EXISTS(pSettings, r_string, section, "play_function", "");
+}
+
+bool CPda::ActivateItem()
+{
+	return m_bHudConfigured ? CHudItemObject::ActivateItem() : CInventoryItem::ActivateItem();
+}
+
+void CPda::DeactivateItem()
+{
+	if (m_bHudConfigured)
+		CHudItemObject::DeactivateItem();
+	else
+		CInventoryItem::DeactivateItem();
+}
+
+void CPda::OnEvent(NET_Packet& P, u16 type)
+{
+	if (m_bHudConfigured)
+		CHudItemObject::OnEvent(P, type);
+	else
+		CInventoryItemObject::OnEvent(P, type);
+}
+
+void CPda::UpdateCL()
+{
+	if (m_bHudConfigured)
+		CHudItemObject::UpdateCL();
+	else
+		CInventoryItemObject::UpdateCL();
+}
+
+void CPda::OnMoveToRuck(const SInvItemPlace& prev)
+{
+	if (m_bHudConfigured)
+		CHudItemObject::OnMoveToRuck(prev);
+	else
+		CInventoryItemObject::OnMoveToRuck(prev);
+}
+
+void CPda::renderable_Render()
+{
+	if (m_bHudConfigured)
+		CHudItemObject::renderable_Render();
+	else
+		CInventoryItemObject::renderable_Render();
+}
+
+void CPda::on_renderable_Render()
+{
+	CInventoryItemObject::renderable_Render();
+}
+
+void CPda::UpdateXForm()
+{
+	CInventoryItem::UpdateXForm();
 }
 
 void CPda::shedule_Update(u32 dt)	
@@ -157,11 +219,13 @@ void CPda::OnH_A_Chield()
 	inherited::OnH_A_Chield		();
 }
 
-void CPda::OnH_B_Independent(bool just_before_destroy) 
+void CPda::OnH_B_Independent(bool just_before_destroy)
 {
-	inherited::OnH_B_Independent(just_before_destroy);
-	
-	//âûêëþ÷èòü
+	if (m_bHudConfigured)
+		CHudItemObject::OnH_B_Independent(just_before_destroy);
+	else
+		CInventoryItemObject::OnH_B_Independent(just_before_destroy);
+
 	TurnOff();
 }
 
