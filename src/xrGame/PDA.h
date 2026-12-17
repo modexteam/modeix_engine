@@ -41,6 +41,8 @@ public:
 	virtual void OnHiddenItem() override;
 	virtual void OnStateSwitch(u32 S) override;
 	virtual void OnAnimationEnd(u32 state) override;
+ virtual void render_item_3d_ui() override;
+virtual bool render_item_3d_ui_query() override;
 
 	virtual void 							OnH_A_Chield			();
 	virtual void 							OnH_B_Independent		(bool just_before_destroy);
