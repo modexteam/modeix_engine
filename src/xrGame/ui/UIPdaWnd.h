@@ -46,6 +46,7 @@ protected:
 private:
 	bool m_isSetActiveSubdialog = false;
 	const char* m_onSetActiveSubdialog = {};
+ bool m_bRenderOnHud = false;
 
 public:
 	CUITaskWnd*				pUITaskWnd;
@@ -68,6 +69,14 @@ public:
 	virtual void 			SendMessage			(CUIWindow* pWnd, s16 msg, void* pData = NULL);
 
 	virtual void 			Draw				();
+
+void SetRenderOnHud(bool enabled)
+{
+    m_bRenderOnHud = enabled;
+}
+
+void DrawOnHud();
+
 	virtual void 			Update				();
 	virtual void 			Show				(bool status);
 	virtual bool			OnMouseAction				(float x, float y, EUIMessages mouse_action) {CUIDialogWnd::OnMouseAction(x,y,mouse_action);return true;} //always true because StopAnyMove() == false
