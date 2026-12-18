@@ -409,6 +409,28 @@ void RearrangeTabButtons(CUITabControl* pTab)
 	pTab->SetWndPos( pos );
 }
 
+static bool TryDeactivateActive3DPda()
+{
+    CObject* control_entity = Level().CurrentControlEntity();
+    if (!control_entity)
+        return false;
+
+    CInventoryOwner* owner = control_entity->cast_inventory_owner();
+    if (!owner)
+        return false;
+
+    CPda* pda = owner->GetPDA();
+    if (!pda || !pda->IsHudConfigured())
+        return false;
+
+    if (owner->inventory().ActiveItem() != pda)
+        return false;
+
+    owner->inventory().Activate(NO_ACTIVE_SLOT);
+    return true;
+}
+
+
 bool CUIPdaWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 {
 	if (is_binded(kACTIVE_JOBS, dik))
