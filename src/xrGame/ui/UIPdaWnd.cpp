@@ -385,7 +385,26 @@ void CUIPdaWnd::SetCaption( LPCSTR text )
 }
 
 void RearrangeTabButtons(CUITabControl* pTab)
+{ static bool TryDeactivateActive3DPda()
 {
+    CObject* control_entity = Level().CurrentControlEntity();
+    if (!control_entity)
+        return false;
+
+    CInventoryOwner* owner = control_entity->cast_inventory_owner();
+    if (!owner)
+        return false;
+
+    CPda* pda = owner->GetPDA();
+    if (!pda || !pda->IsHudConfigured())
+        return false;
+
+    if (owner->inventory().ActiveItem() != pda)
+        return false;
+
+    owner->inventory().Activate(NO_ACTIVE_SLOT);
+    return true;
+}
 	TABS_VECTOR *	btn_vec		= pTab->GetButtonsVector();
 	TABS_VECTOR::iterator it	= btn_vec->begin();
 	TABS_VECTOR::iterator it_e	= btn_vec->end();
@@ -407,27 +426,6 @@ void RearrangeTabButtons(CUITabControl* pTab)
 	pos.x = pTab->GetWndPos().x - pos.x;
 	pos.y = pTab->GetWndPos().y;
 	pTab->SetWndPos( pos );
-}
-
-static bool TryDeactivateActive3DPda()
-{
-    CObject* control_entity = Level().CurrentControlEntity();
-    if (!control_entity)
-        return false;
-
-    CInventoryOwner* owner = control_entity->cast_inventory_owner();
-    if (!owner)
-        return false;
-
-    CPda* pda = owner->GetPDA();
-    if (!pda || !pda->IsHudConfigured())
-        return false;
-
-    if (owner->inventory().ActiveItem() != pda)
-        return false;
-
-    owner->inventory().Activate(NO_ACTIVE_SLOT);
-    return true;
 }
 
 
