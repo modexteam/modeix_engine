@@ -61,6 +61,17 @@ void CPda::Load(LPCSTR section)
 	m_functor_str = READ_IF_EXISTS(pSettings, r_string, section, "play_function", "");
 }
 
+void CPda::LoadSounds(LPCSTR section)
+{
+	CHudItem::LoadSounds(section);
+
+	if (SoundExist(section, "snd_draw"))
+		m_sounds.LoadSound(section, "snd_draw", "sndShow");
+
+	if (SoundExist(section, "snd_holster"))
+		m_sounds.LoadSound(section, "snd_holster", "sndHide");
+}
+
 bool CPda::ActivateItem()
 {
 	return m_bHudConfigured ? CHudItemObject::ActivateItem() : CInventoryItem::ActivateItem();
@@ -123,15 +134,26 @@ void CPda::OnActiveItem()
 		return;
 
 	SwitchState(eShowing);
+
+	if (CUIGameCustom* game_ui = CurrentGameUI())
+		game_ui->ShowPdaMenu();
 }
 
 void CPda::OnHiddenItem()
-{ 
-	CUIGameCustom* game_ui = CurrentGameUI();
-if (game_ui)
-    game_ui->PdaMenu().SetRenderOnHud(false);
-	if (!m_bHudConfigured || !H_Parent() ||
-		H_Parent() != Level().CurrentControlEntity())
+{
+	const bool is_controlled_pda = H_Parent() &&
+		H_Parent() == Level().CurrentControlEntity();
+
+	if (m_bHudConfigured && is_controlled_pda)
+	{
+		if (CUIGameCustom* game_ui = CurrentGameUI())
+		{
+			game_ui->PdaMenu().SetRenderOnHud(false);
+			game_ui->HidePdaMenu();
+		}
+	}
+
+	if (!m_bHudConfigured || !is_controlled_pda)
 		return;
 
 	SwitchState(eHiding);
@@ -151,6 +173,7 @@ void CPda::OnStateSwitch(u32 S)
 	case eShowing:
 	{
 		g_player_hud->attach_item(this);
+		m_sounds.PlaySound("sndShow", Fvector().set(0, 0, 0), this, true, false);
 
 		if (PlayHUDMotion("anm_show", EHudMixType::eNoMix, S))
 			SetPending(TRUE);
@@ -164,6 +187,7 @@ void CPda::OnStateSwitch(u32 S)
 
 	case eHiding:
 	{
+		m_sounds.PlaySound("sndHide", Fvector().set(0, 0, 0), this, true, false);
 		if (PlayHUDMotion("anm_hide", EHudMixType::eMixAll, S))
 			SetPending(TRUE);
 		else
