@@ -47,6 +47,7 @@ private:
 	bool m_isSetActiveSubdialog = false;
 	const char* m_onSetActiveSubdialog = {};
  bool m_bRenderOnHud = false;
+bool TryDeactivateActive3DPda();
 
 public:
 	CUITaskWnd*				pUITaskWnd;
