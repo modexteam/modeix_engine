@@ -25,8 +25,10 @@ public:
 
 	virtual BOOL 							net_Spawn				(CSE_Abstract* DC);
 	virtual void 							Load					(LPCSTR section);
+	virtual void 							LoadSounds				(LPCSTR section) override;
 	virtual void 							net_Destroy				();
  	virtual CHudItem* cast_hud_item() override { return m_bHudConfigured ? this : nullptr; }
+	bool IsHudConfigured() const { return m_bHudConfigured; }
 
 	virtual bool ActivateItem() override;
 	virtual void DeactivateItem() override;
