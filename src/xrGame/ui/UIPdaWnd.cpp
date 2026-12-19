@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "UIPdaWnd.h"
+#include "../../xrEngine/xr_input.h"
 #include "../PDA.h"
 
 #include "../../xrUI/xrUIXmlParser.h"
@@ -53,6 +54,9 @@ CUIPdaWnd::CUIPdaWnd()
 
 CUIPdaWnd::~CUIPdaWnd()
 {
+	if (m_progressionView && UIMainPdaFrame->IsChild(m_progressionView))
+		UIMainPdaFrame->DetachChild(m_progressionView);
+	delete_data(m_progressionView);
 	delete_data( pUITaskWnd );
 	delete_data( pUIFactionWarWnd );
 	delete_data( UIPdaContactsWnd );
@@ -93,6 +97,12 @@ void CUIPdaWnd::Init()
 	AttachChild						(UITabControl);
 	CUIXmlInit::InitTabControl		(uiXml, "tab", 0, UITabControl);
 	UITabControl->SetMessageTarget	(this);
+	if (UITabControl->GetButtonById("eptProgression") || UITabControl->GetButtonById("eptEncyclopedia"))
+	{
+		CUIXml progressionXml;
+		progressionXml.Load(CONFIG_PATH, UI_PATH, "pda_progression.xml");
+		m_progressionView = UIHelper::CreateStatic(progressionXml, "body", nullptr);
+	}
 
 	pUITaskWnd					= new CUITaskWnd();
 	pUITaskWnd->hint_wnd		= m_hint_wnd;
@@ -187,6 +197,8 @@ void CUIPdaWnd::Update()
 	inherited::Update();
 	if (m_pActiveDialog)
 		m_pActiveDialog->Update();
+	if (m_progressionView && m_pActiveDialog == m_progressionView && Device.dwTimeGlobal - m_progressionRefresh >= 1000)
+		RefreshProgression();
 	if (m_clock)
 		m_clock->TextItemControl().SetText(InventoryUtilities::GetGameTimeAsString(InventoryUtilities::etpTimeToMinutes).c_str());
 
@@ -200,6 +212,20 @@ void CUIPdaWnd::SetActiveSubdialog(const shared_str& section)
 		if (UIMainPdaFrame->IsChild(m_pActiveDialog))
 			UIMainPdaFrame->DetachChild( m_pActiveDialog );
 		m_pActiveDialog->Show( false );
+	}
+
+	if (m_progressionView && (section == "eptProgression" || section == "eptEncyclopedia"))
+	{
+		m_pActiveDialog = m_progressionView;
+		UIMainPdaFrame->AttachChild(m_progressionView);
+		m_progressionView->Show(true);
+		m_sActiveSection = section;
+		m_progressionRow = 0;
+		RefreshProgression();
+		if (UITabControl->GetActiveId() != section)
+			UITabControl->SetActiveTab(section);
+		SetActiveCaption();
+		return;
 	}
 
 	if ( section == "eptTasks" )
@@ -393,6 +419,19 @@ void RearrangeTabButtons(CUITabControl* pTab)
 	pTab->SetWndPos( pos );
 }
 
+void CUIPdaWnd::RefreshProgression(int action)
+{
+	m_progressionRefresh = Device.dwTimeGlobal;
+	luabind::functor<LPCSTR> screen;
+	if (!ai().script_engine().functor("pda_progression.screen", screen))
+	{
+		m_progressionView->SetTextST("st_pr_unavailable");
+		return;
+	}
+	const int page = m_sActiveSection == "eptEncyclopedia" ? 5 : m_progressionPage;
+	m_progressionView->SetText(screen(page, m_progressionRow, action));
+}
+
 bool CUIPdaWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 {
 	if ( is_binded(kACTIVE_JOBS, dik) )
@@ -403,5 +442,30 @@ bool CUIPdaWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 		return true;
 	}	
 
+	if (keyboard_action == WINDOW_KEY_PRESSED && m_progressionView && m_pActiveDialog == m_progressionView)
+	{
+		const bool encyclopedia = m_sActiveSection == "eptEncyclopedia";
+		int action = 0;
+		switch (dik)
+		{
+		case SDL_SCANCODE_LEFT:
+		case SDL_SCANCODE_RIGHT:
+			if (encyclopedia)
+				m_progressionRow = (m_progressionRow + (dik == SDL_SCANCODE_RIGHT ? 1 : 59)) % 60;
+			else
+			{
+				m_progressionPage = (m_progressionPage + (dik == SDL_SCANCODE_RIGHT ? 1 : 4)) % 5;
+				m_progressionRow = 0;
+			}
+			break;
+		case SDL_SCANCODE_UP: m_progressionRow = (m_progressionRow + 59) % 60; break;
+		case SDL_SCANCODE_DOWN: m_progressionRow = (m_progressionRow + 1) % 60; break;
+		case SDL_SCANCODE_RETURN: action = 1; break;
+		case SDL_SCANCODE_SPACE: action = 2; break;
+		default: return inherited::OnKeyboardAction(dik, keyboard_action);
+		}
+		RefreshProgression(action);
+		return true;
+	}
 	return inherited::OnKeyboardAction(dik,keyboard_action);
 }

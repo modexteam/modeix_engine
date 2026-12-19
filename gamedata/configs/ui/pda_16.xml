@@ -43,9 +43,9 @@
 		</text>
 	</hint_wnd>
 
-	<tab x="456" y="57" width="338" height="27">
-		<button x="1" y="0" width="137" height="27" id="eptTasks" hint="pda_btn_quests_hint" frame_mode="0">
-			<text align="c" vert_align="c" x="0" y="0" width="157" height="27" font="letterica16">pda_btn_quests</text>
+	<tab x="340" y="57" width="532" height="27">
+		<button x="0" y="0" width="120" height="27" id="eptTasks" hint="pda_btn_quests_hint" frame_mode="0">
+			<text align="c" vert_align="c" x="0" y="0" height="27" font="letterica16">pda_btn_quests</text>
             <texture>ui_inGame2_pda_button</texture>
 			<text_color>
 				<t r="255" g="255" b="255"/>
@@ -54,7 +54,7 @@
 				<h r="170" g="170" b="170"/>
 			</text_color>
 		</button>
-		<button x="118" y="0" width="137" height="27" id="eptRanking" hint="pda_btn_ranking_hint" frame_mode="0">
+		<button x="103" y="0" width="120" height="27" id="eptRanking" hint="pda_btn_ranking_hint" frame_mode="0">
 			<text align="c" vert_align="c" x="0" y="0" font="letterica16">pda_btn_ranking</text>
             <texture>ui_inGame2_pda_button</texture>
 			<text_color>
@@ -65,7 +65,7 @@
 			</text_color>
 		</button>
 
-		<button x="236" y="0" width="137" height="27" id="eptLogs" hint="pda_btn_logs_hint" frame_mode="0">
+		<button x="206" y="0" width="120" height="27" id="eptLogs" hint="pda_btn_logs_hint" frame_mode="0">
 			<text align="c" vert_align="c" x="0" y="0" font="letterica16">pda_btn_logs</text>
             <texture>ui_inGame2_pda_button</texture>
 			<text_color>
@@ -75,5 +75,15 @@
 				<h r="170" g="170" b="170"/>
 			</text_color>
 		</button>
+		<button x="309" y="0" width="120" height="27" id="eptProgression" frame_mode="0">
+		<text align="c" vert_align="c" font="letterica16">st_pr_ranks</text>
+		<texture>ui_inGame2_pda_button</texture>
+		<text_color><t r="255" g="255" b="255"/><e r="200" g="200" b="200"/><h r="170" g="170" b="170"/></text_color>
+	</button>
+		<button x="412" y="0" width="120" height="27" id="eptEncyclopedia" frame_mode="0">
+		<text align="c" vert_align="c" font="letterica16">st_pr_encyclopedia</text>
+		<texture>ui_inGame2_pda_button</texture>
+		<text_color><t r="255" g="255" b="255"/><e r="200" g="200" b="200"/><h r="170" g="170" b="170"/></text_color>
+	</button>
 	</tab>
 </w>

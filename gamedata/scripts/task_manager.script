@@ -87,6 +87,9 @@ function CRandomTask:task_callback(task, completed)
 	end
 
 	printf("CLEAR TASK %s", tostring(task_id))
+	if completed then
+		pda_progression.reward(db.actor, self.task_ini, task_id)
+	end
 	self.task_info[task_id]:deactivate_task(task)
 
 	self.task_info[task_id] = nil

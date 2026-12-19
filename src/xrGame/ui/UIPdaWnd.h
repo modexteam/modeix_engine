@@ -44,6 +44,11 @@ protected:
 	UIHint*					m_hint_wnd;
 
 private:
+	CUIStatic* m_progressionView = nullptr;
+	int m_progressionPage = 0;
+	int m_progressionRow = 0;
+	u32 m_progressionRefresh = 0;
+	void RefreshProgression(int action = 0);
 	bool m_isSetActiveSubdialog = false;
 	const char* m_onSetActiveSubdialog = {};
  bool m_bRenderOnHud = false;

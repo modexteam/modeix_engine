@@ -1,0 +1,136 @@
+-- Progression is stored in the actor's existing save data, not in user.ltx.
+local prefix = "pda_progression_"
+local currencies = {"skill", "class", "ability"}
+local class_names = {"light", "sniper", "hunter", "heavy"}
+local channels = {"power", "health", "radiation"}
+local skills = {"endurance", "recovery", "filtration", "march", "medicine", "adaptation"}
+local branches = {
+    {"mobility", "survival", "filtration"}, {"focus", "recovery", "observation"},
+    {"tracking", "fieldcraft", "adaptation"}, {"load", "resilience", "shielding"}
+}
+local abilities = {"second_wind", "field_dressing", "purge"}
+local articles = {"intro", "classes", "points", "echo"}
+
+local function tr(id) return game.translate_string("st_pr_" .. id) end
+local function ready(actor) return actor and db.storage[actor:id()] end
+local function get(actor, key) return xr_logic.pstor_retrieve(actor, prefix .. key, 0) end
+local function put(actor, key, value) xr_logic.pstor_store(actor, prefix .. key, value) end
+local function node_key(page, branch) return "node_" .. page .. "_" .. branch end
+
+function reward(actor, ini, section)
+    if not ready(actor) then return end
+    local total = 0
+    for _, kind in ipairs(currencies) do
+        local key = "reward_points_" .. kind
+        if ini:line_exist(section, key) then
+            local points = math.max(0, math.floor(tonumber(ini:r_string(section, key)) or 0))
+            put(actor, kind, get(actor, kind) + points)
+            total = total + points
+        end
+    end
+    if total > 0 then
+        put(actor, "total", get(actor, "total") + total)
+        put(actor, "contracts", get(actor, "contracts") + 1)
+    end
+end
+
+local function pulse(actor, channel, amount)
+    if channel == "power" then actor.power = amount
+    elseif channel == "health" then actor.health = amount
+    else actor.radiation = -amount end
+end
+
+-- Deltas are applied by X-Ray, not absolute setters. No accumulated offline tick.
+function tick(actor)
+    if not ready(actor) or not actor:alive() then return end
+    local cooldown = get(actor, "cooldown")
+    if cooldown > 0 then put(actor, "cooldown", cooldown - 1) end
+    local class = get(actor, "class_id")
+    local bonuses = {{0.004, 0, -0.001}, {0.002, 0.001, -0.002},
+                     {-0.002, 0.001, 0.003}, {-0.004, 0.003, 0.001}}
+    for i, channel in ipairs(channels) do
+        local skill = get(actor, node_key(2, i)) + get(actor, node_key(2, i + 3))
+        local spec = get(actor, node_key(3, i))
+        local amount = skill * 0.00025 + spec * 0.00045 + (bonuses[class] and bonuses[class][i] or 0)
+        -- Penalties affect stamina or existing irradiation, never inflict damage by themselves.
+        if amount > 0 or (amount < 0 and channel == "power" and actor.power > 0.1) or
+            (amount < 0 and channel == "radiation" and actor.radiation > 0.02) then
+            pulse(actor, channel, amount)
+        end
+    end
+end
+
+local function join(parts) return table.concat(parts, "\\n") end
+local function selected(row, index) return row == index - 1 and ">  " or "    " end
+
+function screen(page, row, action)
+    local actor = db.actor
+    if page == 5 then
+        local id = articles[row % #articles + 1]
+        local locked = id == "echo" and (not ready(actor) or get(actor, "contracts") < 3)
+        local text = locked and tr("echo_locked") or tr("article_" .. id .. "_body")
+        return join({tr("encyclopedia") .. "  " .. (row % #articles + 1) .. "/" .. #articles,
+            "", tr("article_" .. id), "", text, "", tr("article_help")})
+    end
+    if not ready(actor) then return tr("unavailable") end
+    local class = get(actor, "class_id")
+    local total = get(actor, "total")
+    local rank = total >= 40 and 4 or total >= 20 and 3 or total >= 8 and 2 or 1
+    local lines = {tr("rank") .. ": " .. tr("rank_" .. rank),
+        tr("skill") .. ": " .. get(actor, "skill") .. "     " .. tr("class") .. ": " .. get(actor, "class") ..
+        "     " .. tr("ability") .. ": " .. get(actor, "ability"), ""}
+    if page == 0 then
+        lines[#lines+1] = tr("bio") .. ": " .. actor:character_name()
+        lines[#lines+1] = tr("bio_body")
+        lines[#lines+1] = tr("contracts") .. ": " .. get(actor,"contracts")
+        lines[#lines+1] = tr("class_title") .. ": " .. tr(class_names[class] or "unassigned")
+        if class > 0 then lines[#lines+1] = tr(class_names[class] .. "_desc") end
+    elseif page == 1 then
+        row = row % #class_names
+        if action == 1 and class == 0 then
+            class = row + 1
+            put(actor, "class_id", class)
+        end
+        lines[#lines+1] = tr("class_title") .. " / " .. tr("choose_once")
+        for i, name in ipairs(class_names) do
+            lines[#lines+1] = selected(row, i) .. tr(name) .. (class == i and " *" or "")
+            lines[#lines+1] = "        " .. tr(name .. "_desc")
+        end
+    else
+        local list = page == 2 and skills or page == 3 and branches[class] or page == 4 and abilities
+        local kind = currencies[page - 1]
+        lines[#lines+1] = tr(kind)
+        if not list then
+            lines[#lines+1] = tr("choose_once")
+        else
+            row = row % #list
+            local max = (page == 4 and 4 or 6)
+            local spent = 0
+            for i = 1, #list do spent = spent + get(actor, node_key(page, i)) end
+            for i, id in ipairs(list) do
+                local key = node_key(page, i)
+                local level = get(actor, key)
+                local cost = 1 + math.floor(level / 2)
+                local locked = level >= 2 and spent - level < (level - 1)
+                if i == row + 1 then
+                    if action == 1 and level < max and not locked and get(actor, kind) >= cost then
+                        put(actor, kind, get(actor, kind) - cost)
+                        level = level + 1
+                        put(actor, key, level)
+                        lines[2] = tr("skill") .. ": " .. get(actor,"skill") .. "     " .. tr("class") .. ": " .. get(actor,"class") .. "     " .. tr("ability") .. ": " .. get(actor,"ability")
+                    elseif action == 2 and page == 4 and level > 0 and get(actor, "cooldown") == 0 and actor:alive() then
+                        pulse(actor, channels[i], 0.08 + level * 0.04)
+                        put(actor, "cooldown", math.max(20, 70 - level * 10))
+                    end
+                end
+                local channel = channels[(i - 1) % 3 + 1]
+                lines[#lines+1] = selected(row, i) .. tr(id) .. "  " .. level .. "/" .. max .. "  [" .. tr(channel) .. "]" ..
+                    (level >= max and "" or locked and " / " .. tr("locked") or " / " .. tr("cost") .. ": " .. (1 + math.floor(level / 2)))
+            end
+            if page == 4 then lines[#lines+1] = tr("cooldown") .. ": " .. get(actor, "cooldown") end
+        end
+    end
+    lines[#lines+1] = ""
+    lines[#lines+1] = tr("help")
+    return join(lines)
+end

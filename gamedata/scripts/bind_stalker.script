@@ -244,6 +244,11 @@ end
 
 function actor_binder:update(delta)
 	object_binder.update(self, delta)
+	local progression_now = time_global()
+	if not self.progression_tick or progression_now - self.progression_tick >= 1000 then
+		self.progression_tick = progression_now
+		pda_progression.tick(self.object)
+	end
 
 	if string.find(command_line(), "-designer") then
 		return
