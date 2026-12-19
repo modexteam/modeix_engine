@@ -15,20 +15,153 @@
 #include "object_broker.h"
 #include "GametaskManager.h"
 #include "GameTask.h"
+#include "map_location.h"
+#include "map_manager.h"
+#include "../xrCore/EngineExternal.h"
+#include "../xrEngine/FontManager.h"
+#include "../xrEngine/string_table.h"
+#include "../xrUI/ui_base.h"
+#include "../xrUI/Widgets/UIDialogWnd.h"
+#include "../xrUI/Widgets/UIStaticItem.h"
+
+#include <algorithm>
+#include <cmath>
 
 #include "ui/UIActorMenu.h"
 #include "ui/UIPdaWnd.h"
 #include "ui/UIMessageBox.h"
 
 
+namespace QuestMarkerOptions
+{
+	int mode = All;
+	int size = 28;
+	int opacity = 100;
+	int distance = 1;
+}
+
+namespace
+{
+constexpr u32 markerAccent = 0xffffca68;
+
+void DrawMarkerText(CGameFont& font, float x, float y, u32 color, LPCSTR text)
+{
+	font.SetAligment(CGameFont::alCenter);
+	font.SetGradient(false);
+	font.SetColor(color);
+	font.OutI(x, y, "%s", text);
+}
+}
+
+class CQuestMarkerDialog final : public CUIDialogWnd
+{
+public:
+	bool NeedCursor() const override { return false; }
+	bool NeedCenterCursor() const override { return false; }
+
+	bool OnKeyboardAction(int key, EUIMessages action) override
+	{
+		if (action != WINDOW_KEY_PRESSED)
+			return false;
+
+		using namespace QuestMarkerOptions;
+		if (key == SDL_SCANCODE_J || key == SDL_SCANCODE_ESCAPE || get_binded_action(key) == kQUIT)
+			HideDialog();
+		else if (key == SDL_SCANCODE_UP)
+			m_row = (m_row + 3) % 4;
+		else if (key == SDL_SCANCODE_DOWN)
+			m_row = (m_row + 1) % 4;
+		else if (key == SDL_SCANCODE_LEFT || key == SDL_SCANCODE_RIGHT || key == SDL_SCANCODE_RETURN)
+		{
+			const int step = key == SDL_SCANCODE_LEFT ? -1 : 1;
+			switch (m_row)
+			{
+			case 0: mode = (mode + step + ModeCount) % ModeCount; break;
+			case 1: size = std::clamp(size + 4 * step, MinSize, MaxSize); break;
+			case 2: opacity = std::clamp(opacity + 10 * step, MinOpacity, 100); break;
+			case 3: distance = !distance; break;
+			}
+		}
+		return true;
+	}
+
+	void Draw() override
+	{
+		using namespace QuestMarkerOptions;
+		DrawQuad(512.f, 384.f, 550.f, 340.f, 0xf0182028, false);
+		DrawQuad(512.f, 216.f, 550.f, 3.f, markerAccent, false);
+		DrawMarker(-0.42f, -0.06f, markerAccent, 125);
+
+		auto& font = *UI().Font().pFontSystem;
+		const auto title = g_pStringTable->translate("st_quest_markers_title");
+		DrawMarkerText(font, 0.f, -0.36f, markerAccent, title.c_str());
+
+		const LPCSTR labels[] = {"st_quest_markers_mode", "st_quest_markers_size",
+			"st_quest_markers_opacity", "st_quest_markers_distance"};
+		const LPCSTR modes[] = {"st_quest_markers_off", "st_quest_markers_story", "st_quest_markers_all"};
+		const auto modeText = g_pStringTable->translate(modes[mode]);
+		const auto distanceText = g_pStringTable->translate(distance ? "st_quest_markers_on" : modes[Off]);
+		string32 sizeText, opacityText;
+		xr_sprintf(sizeText, "%d", size);
+		xr_sprintf(opacityText, "%d%%", opacity);
+		const LPCSTR values[] = {modeText.c_str(), sizeText, opacityText, distanceText.c_str()};
+		for (int row = 0; row < 4; ++row)
+		{
+			const auto label = g_pStringTable->translate(labels[row]);
+			string256 text;
+			xr_sprintf(text, "%s   %s: %s", row == m_row ? ">" : " ", label.c_str(), values[row]);
+			DrawMarkerText(font, 0.08f, -0.22f + row * 0.11f, row == m_row ? markerAccent : 0xffffffff, text);
+		}
+		const auto help = g_pStringTable->translate("st_quest_markers_help");
+		DrawMarkerText(font, 0.f, 0.30f, 0xffc4ced8, help.c_str());
+	}
+
+	void DrawMarker(float x, float y, u32 color, int meters)
+	{
+		const float size = float(QuestMarkerOptions::size);
+		const u32 alpha = u32(QuestMarkerOptions::opacity * 255 / 100) << 24;
+		DrawQuad((x + 1.f) * UI_BASE_WIDTH * 0.5f, (y + 1.f) * UI_BASE_HEIGHT * 0.5f,
+			size * UI().get_current_kx(), size, alpha | (color & 0x00ffffff), true);
+		if (!QuestMarkerOptions::distance)
+			return;
+
+		string32 text;
+		xr_sprintf(text, "%d m", meters);
+		auto& font = *UI().Font().pFontSystem16;
+		const float labelY = y + (size + 4.f) / UI_BASE_HEIGHT;
+		DrawMarkerText(font, x + 0.002f, labelY + 0.003f, alpha, text);
+		DrawMarkerText(font, x, labelY, alpha | 0x00ffffff, text);
+	}
+
+private:
+	void DrawQuad(float x, float y, float width, float height, u32 color, bool icon)
+	{
+		if (!m_atlasReady)
+		{
+			m_atlas.CreateShader("ui\\ui_quest_markers");
+			m_atlasReady = true;
+		}
+		m_atlas.SetTextureRect(icon ? Frect().set(0, 0, 64, 64) : Frect().set(80, 16, 112, 48));
+		m_atlas.SetTextureColor(color);
+		m_atlas.SetPos(x - width * 0.5f, y - height * 0.5f);
+		m_atlas.SetSize(Fvector2().set(width, height));
+		m_atlas.Render();
+	}
+
+	int m_row = 0;
+	bool m_atlasReady = false;
+	CUIStaticItem m_atlas;
+};
+
 CUIGameSP::CUIGameSP()
-:m_game(nullptr),m_game_objective(nullptr)
+:m_game(nullptr), m_questMarkers(new CQuestMarkerDialog), m_game_objective(nullptr)
 {
 	UIChangeLevelWnd= new CChangeLevelWnd	();
 }
 
 CUIGameSP::~CUIGameSP() 
 {
+	delete m_questMarkers;
 	delete_data(UIChangeLevelWnd);
 }
  
@@ -112,6 +245,12 @@ bool CUIGameSP::IR_UIOnKeyboardPress(int dik)
 		return false;
 	}
 
+	if (dik == SDL_SCANCODE_J && !TopInputReceiver())
+	{
+		StartDialog(m_questMarkers, true);
+		return true;
+	}
+
 	switch ( get_binded_action(dik) )
 	{
 	case kACTIVE_JOBS:
@@ -161,9 +300,60 @@ bool CUIGameSP::IR_UIOnKeyboardPress(int dik)
 
 	return false;
 }
-#ifdef DEBUG
 void CUIGameSP::Render()
 {
 	inherited::Render();
+	static const bool hideOnMaster = EngineExternal()[EEngineExternalUI::DisableHudRenderingOnMaster];
+	if (QuestMarkerOptions::mode == QuestMarkerOptions::Off || TopInputReceiver() ||
+		(hideOnMaster && g_SingleGameDifficulty == egdMaster) ||
+		!GameIndicatorsShown() || !psHUD_Flags.is(HUD_DRAW | HUD_DRAW_RT) || Device.dwPrecacheFrame)
+		return;
+
+	CObject* entity = Level().CurrentViewEntity();
+	CActor* actor = entity ? entity->cast_actor() : nullptr;
+	auto* tasks = Level().GameTaskManager();
+	if (!actor || !actor->g_Alive() || !tasks)
+		return;
+
+	// The map worker may update or detach linked locations. Copy positions under its lock.
+	struct Marker { Fvector position; u32 color; };
+	Marker markers[eTaskTypeCount];
+	int count = 0;
+	{
+		xrCriticalSectionGuard guard(Level().MapManager().UpdateCS);
+		CMapLocation* seen[eTaskTypeCount] = {};
+		const int slots = tasks->IsMultipleTask() && QuestMarkerOptions::mode == QuestMarkerOptions::All ? eTaskTypeCount : 1;
+		for (int i = 0; i < slots; ++i)
+		{
+			CGameTask* task = tasks->ActiveTask(static_cast<ETaskType>(i));
+			if (!task || task->GetTaskState() != eTaskStateInProgress ||
+				(QuestMarkerOptions::mode == QuestMarkerOptions::Story && task->GetTaskType() != eTaskTypeStoryline))
+				continue;
+			CMapLocation* location = task->LinkedMapLocation();
+			if (!location || std::find(seen, seen + count, location) != seen + count || !location->GetWorldMarkerPosition(markers[count].position))
+				continue;
+			seen[count] = location;
+			markers[count++].color = task->GetTaskType() == eTaskTypeStoryline ? markerAccent : 0xff8addff;
+		}
+	}
+
+	for (int i = count - 1; i >= 0; --i)
+	{
+		Fvector position = markers[i].position;
+		const float distance = actor->Position().distance_to(position);
+		position.y += 0.65f;
+		Fvector delta;
+		delta.sub(position, Device.vCameraPosition);
+		if (delta.dotproduct(Device.vCameraDirection) <= 0.05f)
+			continue;
+
+		// HUD projection deliberately does not sample scene depth: walls cannot hide the icon.
+		Fvector4 projected;
+		Device.mFullTransform.transform(projected, position);
+		if (!(projected.w > 0.f && projected.z >= 0.f && projected.z <= 1.f &&
+			std::abs(projected.x) <= 1.f && std::abs(projected.y) <= 1.f))
+			continue;
+
+		m_questMarkers->DrawMarker(projected.x, -projected.y, markers[i].color, iFloor(distance + 0.5f));
+	}
 }
-#endif

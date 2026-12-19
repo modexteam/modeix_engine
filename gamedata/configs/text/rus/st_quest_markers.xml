@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="st_quest_markers_title"><text>Метки заданий</text></string>
+	<string id="st_quest_markers_mode"><text>Отображение</text></string>
+	<string id="st_quest_markers_size"><text>Размер</text></string>
+	<string id="st_quest_markers_opacity"><text>Непрозрачность</text></string>
+	<string id="st_quest_markers_distance"><text>Расстояние</text></string>
+	<string id="st_quest_markers_off"><text>Выключено</text></string>
+	<string id="st_quest_markers_story"><text>Только сюжетные</text></string>
+	<string id="st_quest_markers_all"><text>Все отслеживаемые</text></string>
+	<string id="st_quest_markers_on"><text>Включено</text></string>
+	<string id="st_quest_markers_help"><text>Вверх / вниз: выбор    Влево / вправо: изменить    J / Esc: закрыть</text></string>
+</string_table>

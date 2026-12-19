@@ -354,6 +354,20 @@ void CMapLocation::CalcLevelName()
 	}
 }
 
+bool CMapLocation::GetWorldMarkerPosition(Fvector& position) const
+{
+	if (m_cached.m_updatedFrame == u32(-1) || !m_cached.m_Actuality || !SpotEnabled() ||
+		m_flags.test(ePosToActor) || m_cached.m_LevelName != Level().name())
+		return false;
+
+	if (m_owner_se_object && (!m_owner_se_object->m_flags.test(CSE_ALifeObject::flVisibleForMap) ||
+		(m_flags.test(eHideInOffline) && !m_owner_se_object->m_bOnline)))
+		return false;
+
+	position = m_position_global;
+	return true;
+}
+
 bool CMapLocation::Update() //returns actual
 {
 	if (m_cached.m_updatedFrame == Device.dwFrame)

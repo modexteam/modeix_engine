@@ -109,6 +109,7 @@ public:
 	const Fvector2&			GetPosition						()	{return m_cached.m_Position;}
 
 	u16						ObjectID						() {return m_objectID;}
+	bool GetWorldMarkerPosition(Fvector& position) const;
 	virtual		bool		Update							();
 	Fvector					GetLastPosition					() {return m_position_global;};
 	bool					Serializable					() const {return !!m_flags.test(eSerailizable);}

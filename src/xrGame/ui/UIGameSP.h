@@ -11,11 +11,22 @@ class CChangeLevelWnd;
 class CUIMessageBox;
 class CInventoryBox;
 class CInventoryOwner;
+class CQuestMarkerDialog;
+
+namespace QuestMarkerOptions
+{
+	enum Mode { Off, Story, All, ModeCount };
+	constexpr int MinSize = 16;
+	constexpr int MaxSize = 64;
+	constexpr int MinOpacity = 30;
+	extern int mode, size, opacity, distance;
+}
 
 class CUIGameSP : public CUIGameCustom
 {
 private:
 	game_cl_Single*		m_game;
+	CQuestMarkerDialog* m_questMarkers;
 	typedef CUIGameCustom inherited;
 public:
 	CUIGameSP									();
@@ -26,9 +37,7 @@ public:
 	virtual void _BCL	OnFrame					();
 
  
- #ifdef DEBUG
-	virtual void		Render					();
-#endif
+	void Render() override;
 
 
 	SDrawStaticStruct*	m_game_objective;

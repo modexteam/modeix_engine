@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<string_table>
+	<string id="st_quest_markers_title"><text>Quest markers</text></string>
+	<string id="st_quest_markers_mode"><text>Show</text></string>
+	<string id="st_quest_markers_size"><text>Size</text></string>
+	<string id="st_quest_markers_opacity"><text>Opacity</text></string>
+	<string id="st_quest_markers_distance"><text>Distance</text></string>
+	<string id="st_quest_markers_off"><text>Off</text></string>
+	<string id="st_quest_markers_story"><text>Story only</text></string>
+	<string id="st_quest_markers_all"><text>All tracked</text></string>
+	<string id="st_quest_markers_on"><text>On</text></string>
+	<string id="st_quest_markers_help"><text>Up / Down: select    Left / Right: change    J / Esc: close</text></string>
+</string_table>
