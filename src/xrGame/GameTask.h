@@ -98,6 +98,7 @@ public:
 	ETaskType				GetTaskType				() const					{return m_task_type;}
 
 	ETaskState				UpdateState				();
+	bool GetWorldMarkerPosition(Fvector& position) const;
 	IC CMapLocation*		LinkedMapLocation		() {return m_linked_map_location;}
 
 // for scripting access

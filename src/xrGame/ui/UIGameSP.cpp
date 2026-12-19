@@ -15,7 +15,6 @@
 #include "object_broker.h"
 #include "GametaskManager.h"
 #include "GameTask.h"
-#include "map_location.h"
 #include "map_manager.h"
 #include "../xrCore/EngineExternal.h"
 #include "../xrEngine/FontManager.h"
@@ -191,7 +190,6 @@ void CUIGameSP::OnFrame()
 		int dik = get_action_dik(kSCORES, 0);
 		if(dik && !pInput->iGetAsyncKeyState(dik))
 			b_remove=true;
-		
 		dik = get_action_dik(kSCORES, 1);
 		if(!b_remove && dik && !pInput->iGetAsyncKeyState(dik))
 			b_remove=true;
@@ -306,7 +304,7 @@ void CUIGameSP::Render()
 	static const bool hideOnMaster = EngineExternal()[EEngineExternalUI::DisableHudRenderingOnMaster];
 	if (QuestMarkerOptions::mode == QuestMarkerOptions::Off || TopInputReceiver() ||
 		(hideOnMaster && g_SingleGameDifficulty == egdMaster) ||
-		!GameIndicatorsShown() || !psHUD_Flags.is(HUD_DRAW | HUD_DRAW_RT) || Device.dwPrecacheFrame)
+		!GameIndicatorsShown() || !psHUD_Flags.test(HUD_DRAW | HUD_DRAW_RT) || Device.dwPrecacheFrame)
 		return;
 
 	CObject* entity = Level().CurrentViewEntity();
@@ -315,13 +313,12 @@ void CUIGameSP::Render()
 	if (!actor || !actor->g_Alive() || !tasks)
 		return;
 
-	// The map worker may update or detach linked locations. Copy positions under its lock.
+	// The map worker can clear a task target when its location is removed.
 	struct Marker { Fvector position; u32 color; };
 	Marker markers[eTaskTypeCount];
 	int count = 0;
 	{
 		xrCriticalSectionGuard guard(Level().MapManager().UpdateCS);
-		CMapLocation* seen[eTaskTypeCount] = {};
 		const int slots = tasks->IsMultipleTask() && QuestMarkerOptions::mode == QuestMarkerOptions::All ? eTaskTypeCount : 1;
 		for (int i = 0; i < slots; ++i)
 		{
@@ -329,10 +326,13 @@ void CUIGameSP::Render()
 			if (!task || task->GetTaskState() != eTaskStateInProgress ||
 				(QuestMarkerOptions::mode == QuestMarkerOptions::Story && task->GetTaskType() != eTaskTypeStoryline))
 				continue;
-			CMapLocation* location = task->LinkedMapLocation();
-			if (!location || std::find(seen, seen + count, location) != seen + count || !location->GetWorldMarkerPosition(markers[count].position))
+			if (!task->GetWorldMarkerPosition(markers[count].position))
 				continue;
-			seen[count] = location;
+			bool duplicate = false;
+			for (int j = 0; j < count; ++j)
+				duplicate |= markers[j].position.similar(markers[count].position);
+			if (duplicate)
+				continue;
 			markers[count++].color = task->GetTaskType() == eTaskTypeStoryline ? markerAccent : 0xff8addff;
 		}
 	}
@@ -350,7 +350,7 @@ void CUIGameSP::Render()
 		// HUD projection deliberately does not sample scene depth: walls cannot hide the icon.
 		Fvector4 projected;
 		Device.mFullTransform.transform(projected, position);
-		if (!(projected.w > 0.f && projected.z >= 0.f && projected.z <= 1.f &&
+		if (!(projected.w > 0.f && projected.z >= 0.f &&
 			std::abs(projected.x) <= 1.f && std::abs(projected.y) <= 1.f))
 			continue;
 

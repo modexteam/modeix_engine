@@ -138,6 +138,34 @@ void CGameTask::RemoveMapLocations(bool notify)
 	m_map_object_id			= u16(-1);
 }
 
+bool CGameTask::GetWorldMarkerPosition(Fvector& position) const
+{
+	// Stock task functors resolve textual story IDs to ALife object IDs before storing the target.
+	if (!m_map_location.size() || m_map_object_id == u16(-1))
+		return false;
+
+	if (CObject* target = Level().Objects.net_Find(m_map_object_id))
+	{
+		if (target == Level().CurrentViewEntity())
+			return false;
+		position = target->Position();
+		return true;
+	}
+
+	const auto* alife = ai().get_alife();
+	const auto* graph = ai().get_game_graph();
+	if (!alife || !graph)
+		return false;
+
+	const auto* target = alife->objects().object(m_map_object_id, true);
+	if (!target || !graph->valid_vertex_id(target->m_tGraphID) ||
+		graph->header().level(graph->vertex(target->m_tGraphID)->level_id()).name() != Level().name())
+		return false;
+
+	position = target->draw_level_position();
+	return true;
+}
+
 void CGameTask::ChangeMapLocation( LPCSTR new_map_location, u16 new_map_object_id )
 {
 	RemoveMapLocations	( false );
