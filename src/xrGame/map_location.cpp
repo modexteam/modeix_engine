@@ -356,7 +356,7 @@ void CMapLocation::CalcLevelName()
 
 bool CMapLocation::GetWorldMarkerPosition(Fvector& position) const
 {
-	if (m_cached.m_updatedFrame == u32(-1) || !m_cached.m_Actuality || !SpotEnabled() ||
+	if (m_cached.m_updatedFrame == u32(-1) || !m_cached.m_Actuality || !m_flags.test(eSpotEnabled) ||
 		m_flags.test(ePosToActor) || m_cached.m_LevelName != Level().name())
 		return false;
 
