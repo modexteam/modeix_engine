@@ -16,7 +16,6 @@
 #include "GametaskManager.h"
 #include "GameTask.h"
 #include "map_manager.h"
-#include "../xrCore/EngineExternal.h"
 #include "../xrEngine/FontManager.h"
 #include "../xrEngine/string_table.h"
 #include "../xrUI/ui_base.h"
@@ -37,6 +36,7 @@ namespace QuestMarkerOptions
 	int size = 28;
 	int opacity = 100;
 	int distance = 1;
+	int trace = 0;
 }
 
 namespace
@@ -301,17 +301,24 @@ bool CUIGameSP::IR_UIOnKeyboardPress(int dik)
 void CUIGameSP::Render()
 {
 	inherited::Render();
-	static const bool hideOnMaster = EngineExternal()[EEngineExternalUI::DisableHudRenderingOnMaster];
-	if (QuestMarkerOptions::mode == QuestMarkerOptions::Off || TopInputReceiver() ||
-		(hideOnMaster && g_SingleGameDifficulty == egdMaster) ||
-		!GameIndicatorsShown() || !psHUD_Flags.test(HUD_DRAW | HUD_DRAW_RT) || Device.dwPrecacheFrame)
+	const bool trace = QuestMarkerOptions::trace != 0;
+	QuestMarkerOptions::trace = 0;
+	if (QuestMarkerOptions::mode == QuestMarkerOptions::Off || TopInputReceiver() || Device.dwPrecacheFrame)
+	{
+		if (trace)
+			Msg("[quest markers] disabled, dialog open or level loading (mode=%d)", QuestMarkerOptions::mode);
 		return;
+	}
 
 	CObject* entity = Level().CurrentViewEntity();
 	CActor* actor = entity ? entity->cast_actor() : nullptr;
 	auto* tasks = Level().GameTaskManager();
 	if (!actor || !actor->g_Alive() || !tasks)
+	{
+		if (trace)
+			Msg("[quest markers] no living player camera or task manager");
 		return;
+	}
 
 	// The map worker can clear a task target when its location is removed.
 	struct Marker { Fvector position; u32 color; };
@@ -319,23 +326,41 @@ void CUIGameSP::Render()
 	int count = 0;
 	{
 		xrCriticalSectionGuard guard(Level().MapManager().UpdateCS);
-		const int slots = tasks->IsMultipleTask() && QuestMarkerOptions::mode == QuestMarkerOptions::All ? eTaskTypeCount : 1;
+		const auto add = [&](CGameTask* task, ETaskType type)
+		{
+			if (!task || task->GetTaskState() != eTaskStateInProgress || task->GetTaskType() != type)
+				return false;
+			const bool resolved = task->GetWorldMarkerPosition(markers[count].position);
+			if (trace)
+				Msg("[quest markers] task=%s target=%u same-level position=%d", task->GetID_script(),
+					unsigned(task->GetMarkerTargetID()), int(resolved));
+			if (!resolved)
+				return false;
+			for (int j = 0; j < count; ++j)
+				if (markers[j].position.similar(markers[count].position))
+					return true;
+			markers[count++].color = type == eTaskTypeStoryline ? markerAccent : 0xff8addff;
+			return true;
+		};
+		const int slots = QuestMarkerOptions::mode == QuestMarkerOptions::Story ? 1 : eTaskTypeCount;
 		for (int i = 0; i < slots; ++i)
 		{
-			CGameTask* task = tasks->ActiveTask(static_cast<ETaskType>(i));
-			if (!task || task->GetTaskState() != eTaskStateInProgress ||
-				(QuestMarkerOptions::mode == QuestMarkerOptions::Story && task->GetTaskType() != eTaskTypeStoryline))
+			const auto type = static_cast<ETaskType>(i);
+			CGameTask* tracked = tasks->ActiveTask(type);
+			if (add(tracked, type))
 				continue;
-			if (!task->GetWorldMarkerPosition(markers[count].position))
-				continue;
-			bool duplicate = false;
-			for (int j = 0; j < count; ++j)
-				duplicate |= markers[j].position.similar(markers[count].position);
-			if (duplicate)
-				continue;
-			markers[count++].color = task->GetTaskType() == eTaskTypeStoryline ? markerAccent : 0xff8addff;
+			// Some campaigns show quest spots without selecting a task in the PDA.
+			for (const auto& entry : tasks->GetGameTasks())
+			{
+				CGameTask* candidate = entry.getGameTask();
+				if (candidate != tracked && add(candidate, type))
+					break;
+			}
 		}
 	}
+
+	if (trace)
+		Msg("[quest markers] resolved positions=%d", count);
 
 	for (int i = count - 1; i >= 0; --i)
 	{
@@ -345,11 +370,17 @@ void CUIGameSP::Render()
 		Fvector delta;
 		delta.sub(position, Device.vCameraPosition);
 		if (delta.dotproduct(Device.vCameraDirection) <= 0.05f)
+		{
+			if (trace)
+				Msg("[quest markers] target behind camera");
 			continue;
+		}
 
 		// HUD projection deliberately does not sample scene depth: walls cannot hide the icon.
 		Fvector4 projected;
 		Device.mFullTransform.transform(projected, position);
+		if (trace)
+			Msg("[quest markers] projection x=%f y=%f z=%f w=%f", projected.x, projected.y, projected.z, projected.w);
 		if (!(projected.w > 0.f && projected.z >= 0.f &&
 			std::abs(projected.x) <= 1.f && std::abs(projected.y) <= 1.f))
 			continue;

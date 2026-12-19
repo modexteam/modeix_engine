@@ -2427,6 +2427,7 @@ void CCC_RegisterCommands()
 	CMD1(CCC_ChZLoggerTest, "chZLoggerTest");
 	CMD1(CCC_ConsoleColors, "get_console_colors");
 #endif
+	CMD4(CCC_Integer, "hud_quest_marker_trace", &QuestMarkerOptions::trace, 0, 1);
 	CMD4(CCC_Integer, "hud_quest_marker_mode", &QuestMarkerOptions::mode, QuestMarkerOptions::Off, QuestMarkerOptions::All);
 	CMD4(CCC_Integer, "hud_quest_marker_size", &QuestMarkerOptions::size, QuestMarkerOptions::MinSize, QuestMarkerOptions::MaxSize);
 	CMD4(CCC_Integer, "hud_quest_marker_opacity", &QuestMarkerOptions::opacity, QuestMarkerOptions::MinOpacity, 100);

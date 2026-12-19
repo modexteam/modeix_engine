@@ -19,7 +19,7 @@ namespace QuestMarkerOptions
 	constexpr int MinSize = 16;
 	constexpr int MaxSize = 64;
 	constexpr int MinOpacity = 30;
-	extern int mode, size, opacity, distance;
+	extern int mode, size, opacity, distance, trace;
 }
 
 class CUIGameSP : public CUIGameCustom
