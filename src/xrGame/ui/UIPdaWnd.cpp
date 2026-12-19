@@ -1,8 +1,6 @@
 #include "stdafx.h"
 #include "UIPdaWnd.h"
 #include "../PDA.h"
-#include "../Actor.h"
-#include "../Inventory.h"
 
 #include "../../xrUI/xrUIXmlParser.h"
 #include "../../xrUI/UIXmlInit.h"
@@ -128,19 +126,6 @@ void CUIPdaWnd::Init()
 		RearrangeTabButtons		(UITabControl);
 }
 
-bool CUIPdaWnd::TryDeactivateActive3DPda()
-{
-	CObject* control_entity = Level().CurrentControlEntity();
-	CActor* actor = control_entity ? control_entity->cast_actor() : nullptr;
-	CPda* pda = actor ? actor->GetPDA() : nullptr;
-
-	if (!actor || !pda || !pda->IsHudConfigured() || actor->inventory().ActiveItem() != pda)
-		return false;
-
-	actor->inventory().Action(kACTIVE_JOBS, CMD_START);
-	return true;
-}
-
 void CUIPdaWnd::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
 {
 	switch ( msg )
@@ -157,8 +142,7 @@ void CUIPdaWnd::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
 		{
 			if ( pWnd == m_btn_close )
 			{
-				if (!TryDeactivateActive3DPda())
-					HideDialog();
+				HideDialog();
 			}
 			break;
 		}
@@ -409,19 +393,15 @@ void RearrangeTabButtons(CUITabControl* pTab)
 	pTab->SetWndPos( pos );
 }
 
-
 bool CUIPdaWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 {
-	if (is_binded(kACTIVE_JOBS, dik))
+	if ( is_binded(kACTIVE_JOBS, dik) )
 	{
-		if (WINDOW_KEY_PRESSED == keyboard_action && !TryDeactivateActive3DPda())
+		if ( WINDOW_KEY_PRESSED == keyboard_action )
 			HideDialog();
 
 		return true;
-	}
+	}	
 
-	if (is_binded(kQUIT, dik) && WINDOW_KEY_PRESSED == keyboard_action && TryDeactivateActive3DPda())
-		return true;
-
-	return inherited::OnKeyboardAction(dik, keyboard_action);
+	return inherited::OnKeyboardAction(dik,keyboard_action);
 }
