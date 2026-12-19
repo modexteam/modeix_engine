@@ -24,7 +24,6 @@
 #include "WeaponMagazined.h"
 #include "Car.h"
 #include "Grenade.h"
-#include "PDA.h"
 #include "../xrScripts/script_callback_ex.h"
 
 using namespace InventoryUtilities;
@@ -753,25 +752,8 @@ bool CInventory::Action(u16 cmd, u32 flags)
 				}
 			}
 		}break;
-	case kACTIVE_JOBS:
-		{
-			CPda* pda = pActor ? pActor->GetPDA() : nullptr;
-			if (pda && pda->IsHudConfigured())
-			{
-				b_send_event = true;
-				if (flags & CMD_START)
-					Activate(ActiveItem() == pda ? NO_ACTIVE_SLOT : PDA_SLOT);
-			}
-		}break;
 	}
 
-
-	if (b_send_event && cmd == kACTIVE_JOBS)
-	{
-		if (g_pGameLevel && OnClient() && pActor)
-			SendActionEvent(cmd, flags);
-		return true;
-	}
 
 	if (b_send_event && g_pGameLevel && OnClient() && pActor)
 	{
