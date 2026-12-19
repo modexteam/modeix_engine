@@ -2,8 +2,6 @@
 #include "pch_script.h"
 #include "UIGameSP.h"
 #include "Actor.h"
-#include "Inventory.h"
-#include "PDA.h"
 #include "Level.h"
 #include "../xrEngine/xr_input.h"
 
@@ -81,32 +79,6 @@ void CUIGameSP::OnFrame()
 
 bool CUIGameSP::IR_UIOnKeyboardPress(int dik) 
 {
-	if (!Device.Paused())
-	{
-		const u32 action = get_binded_action(dik);
-		if (action == kACTIVE_JOBS || action == kQUIT)
-		{
-			CObject* current_entity = Level().CurrentEntity();
-			const bool is_controlled_entity = current_entity &&
-				current_entity == Level().CurrentControlEntity();
-			CActor* pActor = is_controlled_entity ? current_entity->cast_actor() : nullptr;
-			CPda* pda = pActor ? pActor->GetPDA() : nullptr;
-
-			if (pActor && pActor->g_Alive() && pda && pda->IsHudConfigured())
-			{
-				const bool pda_active = pActor->inventory().ActiveItem() == pda;
-				const bool can_open_pda = action == kACTIVE_JOBS && (!pActor->pda_disabled() || pda_active);
-				const bool can_close_pda = action == kQUIT && pda_active;
-
-				if (can_open_pda || can_close_pda)
-				{
-					pActor->inventory().Action(kACTIVE_JOBS, CMD_START);
-					return true;
-				}
-			}
-		}
-	}
-
 	if(inherited::IR_UIOnKeyboardPress(dik)) return true;
 	if( Device.Paused()		) return false;
 
