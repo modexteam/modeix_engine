@@ -1,0 +1,14 @@
+<w>
+    <root x="65" y="120" width="890" height="540"/>
+    <summary x="0" y="0" width="480" height="510">
+        <text font="letterica18" complex_mode="1" align="l" vert_align="t" r="218" g="239" b="232"/>
+    </summary>
+    <icon_static x="0" y="0" width="165" height="108"/>
+    <rank_static x="173" y="8" width="150" height="30">
+        <text font="letterica16" complex_mode="1" align="l"/>
+    </rank_static>
+    <community_static x="173" y="47" width="150" height="30">
+        <text font="letterica16" complex_mode="1" align="l"/>
+    </community_static>
+    <biography_list x="0" y="128" width="330" height="360" left_ident="8" scroll_profile="default"/>
+</w>

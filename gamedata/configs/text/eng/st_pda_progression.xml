@@ -60,4 +60,11 @@
 	<string id="st_pr_article_echo"><text>Zone Echo: the silent relay</text></string>
 	<string id="st_pr_article_echo_body"><text>Field note: west of the rusted antenna, an operator logged the same burst at every emission. On the final recording, the signal ended before it began. The operator never made another entry.</text></string>
 	<string id="st_pr_echo_locked"><text>This field record unlocks after three contracts with progression rewards.</text></string>
+	<string id="st_pr_map"><text>Map</text></string>
+	<string id="st_pr_statistics"><text>Statistics</text></string>
+	<string id="st_pr_history"><text>History</text></string>
+	<string id="st_pr_research"><text>Research</text></string>
+	<string id="st_pr_maxed"><text>Complete</text></string>
+	<string id="st_pr_selected_class"><text>Selected</text></string>
+	<string id="st_pr_research_help"><text>Left / Right: tree. Click or Up / Down: select.\nEnter: research. Space: use ability.</text></string>
 </string_table>

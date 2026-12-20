@@ -1,6 +1,9 @@
 #include "stdafx.h"
 #include "UIPdaWnd.h"
 #include "../../xrEngine/xr_input.h"
+#include "../../xrEngine/xr_level_controller.h"
+#include "UICharacterInfo.h"
+#include "../Actor.h"
 #include "../PDA.h"
 
 #include "../../xrUI/xrUIXmlParser.h"
@@ -30,12 +33,163 @@
 #include "UIFactionWarWnd.h"
 #include "UIScriptWnd.h"
 #include "UIPdaContactsWnd.h"
+#include <algorithm>
 
 #define PDA_XML		"pda.xml"
 
 u32 g_pda_info_state = 0;
 
 void RearrangeTabButtons(CUITabControl* pTab);
+
+namespace
+{
+constexpr LPCSTR researchAtlas = "ui\\ui_pda_research";
+constexpr int researchCards = 6;
+
+class CResearchTile final : public CUIStatic
+{
+public:
+	bool OnMouseDown(int button) override
+	{
+		if (button != MOUSE_1)
+			return false;
+		GetMessageTarget()->SendMessage(this, BUTTON_CLICKED);
+		return true;
+	}
+};
+
+void SetResearchTexture(CUIStatic& item, const Frect& rect)
+{
+	item.InitTexture(researchAtlas);
+	item.GetUIStaticItem().SetTextureRect(rect);
+	item.SetStretchTexture(true);
+}
+}
+
+class CUIPdaResearch final : public CUIWindow
+{
+public:
+	void Init()
+	{
+		CUIXml xml;
+		xml.Load(CONFIG_PATH, UI_PATH, "pda_research.xml");
+		CUIXmlInit::InitWindow(xml, "root", 0, this);
+		m_header = UIHelper::CreateStatic(xml, "header", this);
+		m_detail = UIHelper::CreateStatic(xml, "detail", this);
+		UIHelper::CreateStatic(xml, "help", this);
+		const Frect solid = Frect().set(144, 80, 176, 112);
+		for (int i = 0; i < researchCards; ++i)
+		{
+			auto* tile = new CResearchTile();
+			m_tiles[i] = tile;
+			tile->SetAutoDelete(true);
+			AttachChild(tile);
+			tile->SetMessageTarget(this);
+			CUIXmlInit::InitStatic(xml, "card", 0, tile);
+			tile->SetWndPos(Fvector2().set(12.f + (i % 3) * 294.f, 76.f + (i / 3) * 153.f));
+			SetResearchTexture(*tile, solid);
+
+			auto* icon = new CUIStatic();
+			m_icons[i] = icon;
+			icon->SetAutoDelete(true);
+			tile->AttachChild(icon);
+			icon->SetWndPos(Fvector2().set(112.f, 14.f));
+			icon->SetWndSize(Fvector2().set(52.f, 52.f));
+			const float x = float(i % 4) * 64.f;
+			const float y = float(i / 4) * 64.f;
+			SetResearchTexture(*icon, Frect().set(x, y, x + 64.f, y + 64.f));
+		}
+	}
+
+	void Show(bool status) override
+	{
+		CUIWindow::Show(status);
+		if (status)
+			Refresh();
+	}
+
+	void Update() override
+	{
+		CUIWindow::Update();
+		if (Device.dwTimeGlobal - m_lastUpdate >= 1000)
+			Refresh();
+	}
+
+	void SendMessage(CUIWindow* sender, s16 message, void* data) override
+	{
+		if (message == BUTTON_CLICKED)
+			for (int i = 0; i < m_count; ++i)
+				if (sender == m_tiles[i])
+				{
+					m_row = i;
+					Refresh();
+					return;
+				}
+		CUIWindow::SendMessage(sender, message, data);
+	}
+
+	bool OnKeyboardAction(int key, EUIMessages action) override
+	{
+		if (action != WINDOW_KEY_PRESSED)
+			return false;
+		int purchase = 0;
+		switch (key)
+		{
+		case SDL_SCANCODE_LEFT: m_page = (m_page + 2) % 4 + 1; m_row = 0; break;
+		case SDL_SCANCODE_RIGHT: m_page = m_page % 4 + 1; m_row = 0; break;
+		case SDL_SCANCODE_UP: if (m_count) m_row = (m_row + m_count - 1) % m_count; break;
+		case SDL_SCANCODE_DOWN: if (m_count) m_row = (m_row + 1) % m_count; break;
+		case SDL_SCANCODE_RETURN: purchase = 1; break;
+		case SDL_SCANCODE_SPACE: purchase = 2; break;
+		default: return false;
+		}
+		Refresh(purchase);
+		return true;
+	}
+
+private:
+	void Refresh(int action = 0)
+	{
+		m_lastUpdate = Device.dwTimeGlobal;
+		auto& scripts = ai().script_engine();
+		luabind::functor<int> count;
+		luabind::functor<LPCSTR> header, card, detail, screen;
+		if (!scripts.functor("pda_progression.research_count", count) ||
+			!scripts.functor("pda_progression.research_header", header) ||
+			!scripts.functor("pda_progression.research_card", card) ||
+			!scripts.functor("pda_progression.research_detail", detail))
+		{
+			m_header->SetTextST("st_pr_unavailable");
+			return;
+		}
+		const int visibleCards = count(m_page);
+		m_count = std::clamp(visibleCards, 0, researchCards);
+		if (m_row >= m_count)
+			m_row = 0;
+		if (action && m_count && scripts.functor("pda_progression.screen", screen))
+			screen(m_page, m_row, action);
+		m_header->SetText(header(m_page));
+		m_detail->SetText(detail(m_page, m_row));
+		for (int i = 0; i < researchCards; ++i)
+		{
+			m_tiles[i]->Show(i < m_count);
+			if (i >= m_count)
+				continue;
+			m_tiles[i]->SetText(card(m_page, i + 1));
+			m_tiles[i]->SetTextureColor(i == m_row ? 0xff255b63 : 0xf01a2833);
+			m_icons[i]->SetTextureColor(i == m_row ? 0xffb0f3e4 : 0xff77a1b2);
+		}
+	}
+
+	CUIStatic* m_header = nullptr;
+	CUIStatic* m_detail = nullptr;
+	CResearchTile* m_tiles[researchCards] = {};
+	CUIStatic* m_icons[researchCards] = {};
+	int m_page = 1;
+	int m_row = 0;
+	int m_count = 0;
+	u32 m_lastUpdate = 0;
+};
 
 CUIPdaWnd::CUIPdaWnd()
 {
@@ -57,6 +211,12 @@ CUIPdaWnd::~CUIPdaWnd()
 	if (m_progressionView && UIMainPdaFrame->IsChild(m_progressionView))
 		UIMainPdaFrame->DetachChild(m_progressionView);
 	delete_data(m_progressionView);
+	if (m_ranksView && UIMainPdaFrame->IsChild(m_ranksView))
+		UIMainPdaFrame->DetachChild(m_ranksView);
+	delete_data(m_ranksView);
+	if (m_researchView && UIMainPdaFrame->IsChild(m_researchView))
+		UIMainPdaFrame->DetachChild(m_researchView);
+	delete_data(m_researchView);
 	delete_data( pUITaskWnd );
 	delete_data( pUIFactionWarWnd );
 	delete_data( UIPdaContactsWnd );
@@ -97,11 +257,28 @@ void CUIPdaWnd::Init()
 	AttachChild						(UITabControl);
 	CUIXmlInit::InitTabControl		(uiXml, "tab", 0, UITabControl);
 	UITabControl->SetMessageTarget	(this);
-	if (UITabControl->GetButtonById("eptProgression") || UITabControl->GetButtonById("eptEncyclopedia"))
+	if (UITabControl->GetButtonById("eptResearch"))
+	{
+		m_researchView = new CUIPdaResearch();
+		m_researchView->Init();
+	}
+	if (UITabControl->GetButtonById("eptEncyclopedia"))
 	{
 		CUIXml progressionXml;
 		progressionXml.Load(CONFIG_PATH, UI_PATH, "pda_progression.xml");
 		m_progressionView = UIHelper::CreateStatic(progressionXml, "body", nullptr);
+	}
+	if (UITabControl->GetButtonById("eptProgression"))
+	{
+		CUIXml ranksXml;
+		ranksXml.Load(CONFIG_PATH, UI_PATH, "pda_ranks.xml");
+		m_ranksView = new CUIWindow();
+		CUIXmlInit::InitWindow(ranksXml, "root", 0, m_ranksView);
+		m_rankSummary = UIHelper::CreateStatic(ranksXml, "summary", m_ranksView);
+		m_rankProfile = new CUICharacterInfo();
+		m_rankProfile->SetAutoDelete(true);
+		m_ranksView->AttachChild(m_rankProfile);
+		m_rankProfile->InitCharacterInfo(Fvector2().set(528.f, 0.f), Fvector2().set(335.f, 498.f), &ranksXml);
 	}
 
 	pUITaskWnd					= new CUITaskWnd();
@@ -132,7 +309,7 @@ void CUIPdaWnd::Init()
 	CUIXmlInit::InitStatic	( uiXml, "noice_static", 0, UINoice );
 
 	const static bool rearrangeButtons = EngineExternal()[EEngineExternalUI::PdaRearrangeTabButtons];
-	if (rearrangeButtons)
+	if (rearrangeButtons && !m_researchView)
 		RearrangeTabButtons		(UITabControl);
 }
 
@@ -214,14 +391,23 @@ void CUIPdaWnd::SetActiveSubdialog(const shared_str& section)
 		m_pActiveDialog->Show( false );
 	}
 
-	if (m_progressionView && (section == "eptProgression" || section == "eptEncyclopedia"))
+	if ((m_progressionView && section == "eptEncyclopedia") || (m_ranksView && section == "eptProgression") ||
+		(m_researchView && section == "eptResearch"))
 	{
-		m_pActiveDialog = m_progressionView;
-		UIMainPdaFrame->AttachChild(m_progressionView);
-		m_progressionView->Show(true);
+		if (section == "eptResearch")
+			m_pActiveDialog = m_researchView;
+		else if (section == "eptProgression")
+			m_pActiveDialog = m_ranksView;
+		else
+			m_pActiveDialog = m_progressionView;
+		UIMainPdaFrame->AttachChild(m_pActiveDialog);
+		m_pActiveDialog->Show(true);
 		m_sActiveSection = section;
 		m_progressionRow = 0;
-		RefreshProgression();
+		if (m_pActiveDialog == m_ranksView && Actor())
+			m_rankProfile->InitCharacter(Actor());
+		if (m_pActiveDialog == m_progressionView || m_pActiveDialog == m_ranksView)
+			RefreshProgression();
 		if (UITabControl->GetActiveId() != section)
 			UITabControl->SetActiveTab(section);
 		SetActiveCaption();
@@ -419,17 +605,18 @@ void RearrangeTabButtons(CUITabControl* pTab)
 	pTab->SetWndPos( pos );
 }
 
-void CUIPdaWnd::RefreshProgression(int action)
+void CUIPdaWnd::RefreshProgression()
 {
 	m_progressionRefresh = Device.dwTimeGlobal;
+	const bool encyclopedia = m_sActiveSection == "eptEncyclopedia";
+	CUIStatic* view = encyclopedia ? m_progressionView : m_rankSummary;
 	luabind::functor<LPCSTR> screen;
-	if (!ai().script_engine().functor("pda_progression.screen", screen))
+	if (!ai().script_engine().functor("pda_progression.read_page", screen))
 	{
-		m_progressionView->SetTextST("st_pr_unavailable");
+		view->SetTextST("st_pr_unavailable");
 		return;
 	}
-	const int page = m_sActiveSection == "eptEncyclopedia" ? 5 : m_progressionPage;
-	m_progressionView->SetText(screen(page, m_progressionRow, action));
+	view->SetText(screen(encyclopedia ? 5 : 0, m_progressionRow));
 }
 
 bool CUIPdaWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
@@ -442,29 +629,14 @@ bool CUIPdaWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 		return true;
 	}	
 
-	if (keyboard_action == WINDOW_KEY_PRESSED && m_progressionView && m_pActiveDialog == m_progressionView)
+	if (m_researchView && m_pActiveDialog == m_researchView && m_researchView->OnKeyboardAction(dik, keyboard_action))
+		return true;
+	if (keyboard_action == WINDOW_KEY_PRESSED && m_progressionView &&
+		m_pActiveDialog == m_progressionView && m_sActiveSection == "eptEncyclopedia" &&
+		(dik == SDL_SCANCODE_LEFT || dik == SDL_SCANCODE_RIGHT))
 	{
-		const bool encyclopedia = m_sActiveSection == "eptEncyclopedia";
-		int action = 0;
-		switch (dik)
-		{
-		case SDL_SCANCODE_LEFT:
-		case SDL_SCANCODE_RIGHT:
-			if (encyclopedia)
-				m_progressionRow = (m_progressionRow + (dik == SDL_SCANCODE_RIGHT ? 1 : 59)) % 60;
-			else
-			{
-				m_progressionPage = (m_progressionPage + (dik == SDL_SCANCODE_RIGHT ? 1 : 4)) % 5;
-				m_progressionRow = 0;
-			}
-			break;
-		case SDL_SCANCODE_UP: m_progressionRow = (m_progressionRow + 59) % 60; break;
-		case SDL_SCANCODE_DOWN: m_progressionRow = (m_progressionRow + 1) % 60; break;
-		case SDL_SCANCODE_RETURN: action = 1; break;
-		case SDL_SCANCODE_SPACE: action = 2; break;
-		default: return inherited::OnKeyboardAction(dik, keyboard_action);
-		}
-		RefreshProgression(action);
+		m_progressionRow = (m_progressionRow + (dik == SDL_SCANCODE_RIGHT ? 1 : 3)) % 4;
+		RefreshProgression();
 		return true;
 	}
 	return inherited::OnKeyboardAction(dik,keyboard_action);

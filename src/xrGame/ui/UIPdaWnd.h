@@ -8,6 +8,7 @@ class CUIFrameLineWnd;
 class CUI3tButton;
 class CUITabControl;
 class CUIStatic;
+class CUICharacterInfo;
 class CUITextWnd;
 class CUIXml;
 class CUIFrameWindow;
@@ -21,6 +22,7 @@ class CUIAnimatedStatic;
 class UIHint;
 class CMapSpot;
 class CUIPdaContactsWnd;
+class CUIPdaResearch;
 
 class CUIPdaWnd: public CUIDialogWnd
 {
@@ -45,10 +47,13 @@ protected:
 
 private:
 	CUIStatic* m_progressionView = nullptr;
-	int m_progressionPage = 0;
+	CUIWindow* m_ranksView = nullptr;
+	CUIStatic* m_rankSummary = nullptr;
+	CUICharacterInfo* m_rankProfile = nullptr;
+	CUIPdaResearch* m_researchView = nullptr;
 	int m_progressionRow = 0;
 	u32 m_progressionRefresh = 0;
-	void RefreshProgression(int action = 0);
+	void RefreshProgression();
 	bool m_isSetActiveSubdialog = false;
 	const char* m_onSetActiveSubdialog = {};
  bool m_bRenderOnHud = false;

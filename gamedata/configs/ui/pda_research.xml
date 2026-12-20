@@ -1,0 +1,15 @@
+<w>
+    <root x="65" y="111" width="894" height="568"/>
+    <header x="0" y="6" width="870" height="58">
+        <text font="letterica18" complex_mode="1" align="l" r="205" g="242" b="239"/>
+    </header>
+    <card x="0" y="0" width="276" height="141">
+        <text font="letterica16" complex_mode="1" align="c" y="77" r="234" g="238" b="243"/>
+    </card>
+    <detail x="14" y="399" width="850" height="64">
+        <text font="letterica16" complex_mode="1" align="l" r="222" g="232" b="238"/>
+    </detail>
+    <help x="14" y="469" width="850" height="50">
+        <text font="letterica16" complex_mode="1" align="l" r="154" g="179" b="187">st_pr_research_help</text>
+    </help>
+</w>

@@ -134,3 +134,89 @@ function screen(page, row, action)
     lines[#lines+1] = tr("help")
     return join(lines)
 end
+
+-- Explicit line boundaries supplement UI wrapping for font backends that do not split by width.
+local function wrap(text, limit)
+    local lines, line = {}, ""
+    for word in text:gmatch("%S+") do
+        if #line > 0 and #line + #word + 1 > limit then
+            lines[#lines+1], line = line, ""
+        end
+        line = line == "" and word or line .. " " .. word
+    end
+    lines[#lines+1] = line
+    return join(lines)
+end
+
+local function research_list(page, actor)
+    if page == 1 then return class_names end
+    if page == 2 then return skills end
+    if page == 3 then return branches[get(actor, "class_id")] or {} end
+    return abilities
+end
+
+function research_count(page)
+    local actor = db.actor
+    return ready(actor) and #research_list(page, actor) or 0
+end
+
+function research_card(page, index)
+    local actor = db.actor
+    if not ready(actor) then return "" end
+    local id = research_list(page, actor)[index]
+    if not id then return "" end
+    if page == 1 then
+        return join({tr(id), get(actor, "class_id") == index and tr("selected_class") or ""})
+    end
+    local owned = get(actor, node_key(page, index))
+    local cap = page == 4 and 4 or 6
+    return join({tr(id), string.rep("|", owned) .. string.rep("-", cap - owned) .. "  " .. owned .. "/" .. cap})
+end
+
+function research_header(page)
+    local actor = db.actor
+    local page_name = ({"class_title", "skill", "class", "ability"})[page]
+    if not ready(actor) then return tr("unavailable") end
+    return join({tr("research") .. "  /  " .. tr(page_name) .. "  " .. page .. "/4",
+        tr("skill") .. ": " .. get(actor,"skill") .. "    |    " .. tr("class") .. ": " .. get(actor,"class") ..
+        "    |    " .. tr("ability") .. ": " .. get(actor,"ability")})
+end
+
+function research_detail(page, row)
+    local actor = db.actor
+    if not ready(actor) then return tr("unavailable") end
+    local id = research_list(page, actor)[row + 1]
+    if not id then return tr("choose_once") end
+    if page == 1 then return wrap(tr(id .. "_desc") .. " " .. tr("choose_once"), 66) end
+    local level = get(actor, node_key(page, row + 1))
+    local channel = channels[row % #channels + 1]
+    local cap = page == 4 and 4 or 6
+    local count = 0
+    for i = 1, research_count(page) do
+        if i ~= row + 1 then count = count + get(actor, node_key(page, i)) end
+    end
+    local state = level >= cap and tr("maxed") or level >= 2 and count < level - 1 and tr("locked") or
+        tr("cost") .. ": " .. (1 + math.floor(level / 2))
+    local detail = tr(id) .. "  /  " .. tr(channel) .. "  /  " .. state
+    if page == 4 then detail = detail .. "  /  " .. tr("cooldown") .. ": " .. get(actor,"cooldown") end
+    return wrap(detail, 66)
+end
+
+
+function read_page(page, row)
+    if page == 5 then
+        local actor = db.actor
+        local id = articles[row % #articles + 1]
+        local locked = id == "echo" and (not ready(actor) or get(actor, "contracts") < 3)
+        return join({tr("encyclopedia") .. "  " .. (row % #articles + 1) .. "/" .. #articles,
+            "", tr("article_" .. id), "", wrap(locked and tr("echo_locked") or tr("article_" .. id .. "_body"), 64),
+            "", tr("article_help")})
+    end
+    local actor = db.actor
+    if not ready(actor) then return tr("unavailable") end
+    local total, class = get(actor,"total"), get(actor,"class_id")
+    local rank = total >= 40 and 4 or total >= 20 and 3 or total >= 8 and 2 or 1
+    return join({tr("rank") .. ": " .. tr("rank_" .. rank), "", wrap(actor:character_name(), 33),
+        tr("class_title") .. ": " .. tr(class_names[class] or "unassigned"),
+        tr("contracts") .. ": " .. get(actor,"contracts"), "", wrap(tr("bio_body"), 33)})
+end

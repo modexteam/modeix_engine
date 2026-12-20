@@ -60,4 +60,11 @@
 	<string id="st_pr_article_echo"><text>Эхо Зоны: молчаливый ретранслятор</text></string>
 	<string id="st_pr_article_echo_body"><text>Полевая запись: у ржавой антенны радист записывал один и тот же сигнал при каждом выбросе. На последней записи сигнал закончился раньше, чем начался. Других записей радист не оставил.</text></string>
 	<string id="st_pr_echo_locked"><text>Запись откроется после трёх заданий с баллами развития.</text></string>
+	<string id="st_pr_map"><text>Карта</text></string>
+	<string id="st_pr_statistics"><text>Статистика</text></string>
+	<string id="st_pr_history"><text>История</text></string>
+	<string id="st_pr_research"><text>Исследование</text></string>
+	<string id="st_pr_maxed"><text>Завершено</text></string>
+	<string id="st_pr_selected_class"><text>Выбран</text></string>
+	<string id="st_pr_research_help"><text>Влево / вправо: дерево. Клик или вверх / вниз: выбор.\nEnter: изучить. Пробел: применить умение.</text></string>
 </string_table>
