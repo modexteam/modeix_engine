@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "Actor.h"
+#include "ActorEffector.h"
 #include "CharacterPhysicsSupport.h"
 #include "PHMovementControl.h"
 #include "Level.h"
@@ -11,15 +12,36 @@
 // Detection and cubic interpolation adapted from Demonized's Ledge Grabbing
 // (MIT; see doc/licenses/demonized-ledge-grabbing.txt).
 u32 g_ledge_grab = 0;
+u32 g_ledge_grab_debug = 0;
 
 namespace
 {
-constexpr float ixLedgeMinRise = 1.40f;
+constexpr float ixLedgeMinRise = 0.65f;
 constexpr float ixLedgeMaxRise = 2.53f;
 constexpr float ixLedgeReach = 1.05f;
 constexpr float ixLedgeDuration = 0.70f;
 constexpr float ixLedgeStep = 0.10f;
 constexpr float ixLedgeFloorGap = 0.06f;
+constexpr LPCSTR ixLedgeCamera = "camera_effects\\modeix_ledge_climb.anm";
+
+class CIxLedgeCamera : public CAnimatorCamLerpEffectorConst
+{
+public:
+    BOOL ProcessCam(SCamEffectorInfo& info) override
+    {
+        const Fvector position = info.p;
+        const BOOL result = CAnimatorCamLerpEffectorConst::ProcessCam(info);
+        info.p = position; // Native movement already accounts for the climb's translation.
+        return result;
+    }
+};
+
+bool IxLedgeReject(LPCSTR reason)
+{
+    if (g_ledge_grab_debug)
+        Msg("* Ledge grab: %s", reason);
+    return false;
+}
 
 bool IxLedgeSolidTriangle(int id)
 {
@@ -27,20 +49,22 @@ bool IxLedgeSolidTriangle(int id)
     return !GMLib.GetMaterialByIdx(tri.material)->Flags.test(SGameMtl::flPassable);
 }
 
-bool IxLedgeSurface(const Fvector& from, const Fvector& direction, float length, float& distance, Fvector& normal)
+bool IxLedgeSurface(CDB::COLLIDER& query, const Fvector& from, const Fvector& direction, float length,
+    float& distance, Fvector& normal)
 {
     auto& space = Level().ObjectSpace;
-    collide::rq_result hit;
-    if (!space.RayPick(from, direction, length, collide::rqtStatic, hit, nullptr) || hit.element < 0 ||
-        !IxLedgeSolidTriangle(hit.element))
+    query.ray_query(space.GetStaticModel(), from, direction, length);
+    const CDB::RESULT* nearest = nullptr;
+    for (const auto& hit : query.r_vec())
+        if (hit.range >= 0.f && (!nearest || hit.range < nearest->range) && IxLedgeSolidTriangle(hit.id))
+            nearest = &hit;
+    if (!nearest)
         return false;
 
-    const auto& tri = space.GetStaticTris()[hit.element];
-    const auto* vertices = space.GetStaticVerts();
-    normal.mknormal(vertices[tri.verts[0]], vertices[tri.verts[1]], vertices[tri.verts[2]]);
+    normal.mknormal(nearest->verts[0], nearest->verts[1], nearest->verts[2]);
     if (normal.dotproduct(direction) > 0.f)
         normal.invert();
-    distance = hit.range;
+    distance = nearest->range;
     return true;
 }
 
@@ -53,7 +77,10 @@ bool IxLedgeClearance(CDB::COLLIDER& query, CActor& actor, const Fbox& actorBox,
     // Leave a small contact tolerance for ground and the face we're touching.
     body.min.add(Fvector().set(0.045f, 0.035f, 0.045f));
     body.max.sub(Fvector().set(0.045f, 0.035f, 0.045f));
-    if (!space.GetBoundingVolume().contains(body))
+    const auto& bounds = space.GetBoundingVolume();
+    // World geometry bounds aren't a ceiling. The actual overhead geometry is queried below.
+    if (!bounds.contains(body.min.x, feet.y, body.min.z) ||
+        !bounds.contains(body.max.x, feet.y, body.max.z))
         return false;
 
     Fvector center, halfSize;
@@ -112,14 +139,16 @@ bool CActor::TryStartLedgeGrab()
 {
     if (m_ledgeGrabActive)
         return true;
-    if (!g_ledge_grab || !IsGameTypeSingle() || !Local() || !g_Alive() || Holder() ||
+    if (!g_ledge_grab)
+        return false;
+    if (!IsGameTypeSingle() || !Local() || !g_Alive() || Holder() ||
         Level().IsDemoPlay() || Level().CurrentControlEntity() != this || !HUDview() || cam_active != eacFirstEye ||
         (mstate_real & (mcClimb | mcCrouch | mcFall)) || (CurrentGameUI() && CurrentGameUI()->TopInputReceiver()))
-        return false;
+        return IxLedgeReject("actor or camera not eligible");
 
     auto* movement = character_physics_support()->movement();
     if (movement->bNonInteractiveMode || !movement->CharacterExist() || movement->Environment() == CPHMovementControl::peInAir)
-        return false;
+        return IxLedgeReject("character not grounded or not interactive");
 
     Fvector start;
     movement->GetPosition(start);
@@ -132,17 +161,25 @@ bool CActor::TryStartLedgeGrab()
     const Fvector down{0.f, -1.f, 0.f};
     const float radius = _max((box.max.x - box.min.x) * 0.5f, (box.max.z - box.min.z) * 0.5f);
 
-    Fvector chest = start;
-    chest.y += 1.15f;
+    CDB::COLLIDER rayQuery;
+    rayQuery.ray_options(0); // Include both windings, then ignore passable triangles.
+    CDB::COLLIDER boxQuery;
+    boxQuery.box_options(CDB::OPT_FULL_TEST);
     Fvector normal;
-    float wallDistance;
-    // Donor thresholds: near-vertical wall (10 degrees), usable top (30 degrees).
-    if (!IxLedgeSurface(chest, forward, ixLedgeReach, wallDistance, normal) ||
-        _abs(normal.y) > 0.174f || wallDistance < radius - 0.06f)
-        return false;
+    float wallDistance = ixLedgeReach + 1.f;
+    for (float height : {0.36f, 0.60f, 0.88f, 1.15f, 1.45f})
+    {
+        Fvector origin = start;
+        origin.y += height;
+        float distance;
+        if (IxLedgeSurface(rayQuery, origin, forward, ixLedgeReach, distance, normal) &&
+            _abs(normal.y) <= 0.30f)
+            wallDistance = _min(wallDistance, distance);
+    }
+    if (wallDistance > ixLedgeReach)
+        return IxLedgeReject("no solid wall within reach");
 
-    CDB::COLLIDER query;
-    query.box_options(CDB::OPT_FULL_TEST);
+    LPCSTR rejection = "no walkable top in height range";
     // Like the donor, scan inward above the edge; accept only a supported flat landing.
     for (int i = 0; i != 4; ++i)
     {
@@ -150,10 +187,21 @@ bool CActor::TryStartLedgeGrab()
         probe.mad(start, forward, wallDistance + radius + 0.08f + float(i) * 0.10f);
         probe.y += ixLedgeMaxRise + 0.02f;
         float depth;
-        if (!IxLedgeSurface(probe, down, ixLedgeMaxRise - ixLedgeMinRise + 0.02f, depth, normal) || normal.y < 0.866f)
+        if (!IxLedgeSurface(rayQuery, probe, down, ixLedgeMaxRise - ixLedgeMinRise + 0.02f, depth, normal) || normal.y < 0.866f)
             continue;
         Fvector end = probe;
         end.y -= depth - ixLedgeFloorGap;
+
+        // Confirm that the measured top belongs to the face ahead, not a platform behind it.
+        Fvector edgeProbe = start;
+        edgeProbe.y = end.y - ixLedgeFloorGap - 0.10f;
+        float edgeDistance;
+        if (!IxLedgeSurface(rayQuery, edgeProbe, forward, ixLedgeReach + 0.20f, edgeDistance, normal) ||
+            _abs(normal.y) > 0.35f || _abs(edgeDistance - wallDistance) > 0.25f)
+        {
+            rejection = "top not connected to the facing edge";
+            continue;
+        }
 
         bool supported = true;
         for (int x : {-1, 1})
@@ -161,17 +209,23 @@ bool CActor::TryStartLedgeGrab()
             {
                 Fvector side{end.x + float(x) * radius * 0.65f, end.y + 0.12f, end.z + float(z) * radius * 0.65f};
                 float sideDepth;
-                if (!IxLedgeSurface(side, down, 0.31f, sideDepth, normal) || normal.y < 0.866f || _abs(sideDepth - 0.18f) > 0.10f)
+                if (!IxLedgeSurface(rayQuery, side, down, 0.31f, sideDepth, normal) || normal.y < 0.866f || _abs(sideDepth - 0.18f) > 0.10f)
                     supported = false;
             }
         if (!supported)
+        {
+            rejection = "landing is too narrow or uneven";
             continue;
+        }
 
         Fvector lift{start.x, end.y + 0.14f, start.z};
         Fvector cross{end.x, lift.y, end.z};
-        if (!IxLedgeClearSegment(query, *this, box, start, lift) || !IxLedgeClearSegment(query, *this, box, lift, cross) ||
-            !IxLedgeClearSegment(query, *this, box, cross, end))
+        if (!IxLedgeClearSegment(boxQuery, *this, box, start, lift) || !IxLedgeClearSegment(boxQuery, *this, box, lift, cross) ||
+            !IxLedgeClearSegment(boxQuery, *this, box, cross, end))
+        {
+            rejection = "climb path obstructed";
             continue;
+        }
 
         m_ledgeGrabPath[0] = start;
         m_ledgeGrabPath[1] = lift;
@@ -180,11 +234,29 @@ bool CActor::TryStartLedgeGrab()
         m_ledgeGrabBox = box;
         m_ledgeGrabElapsed = 0.f;
         m_ledgeGrabActive = true;
+        if (g_ledge_grab_debug)
+            Msg("* Ledge grab: caught edge, rise %.2f m, face distance %.2f m", end.y - start.y - ixLedgeFloorGap, edgeDistance);
+        if (HasCameraEffector() && FS.exist("$game_anims$", ixLedgeCamera))
+        {
+            auto* effect = new CIxLedgeCamera();
+            effect->SetType(eCELedgeGrab);
+            effect->SetCyclic(false);
+            effect->SetFactor(0.30f);
+            effect->Start(ixLedgeCamera);
+            Cameras().AddCamEffector(effect);
+        }
         StopAnyMove();
         movement->SetVelocity(Fvector().set(0.f, 0.f, 0.f));
         return true;
     }
-    return false;
+    return IxLedgeReject(rejection);
+}
+
+void CActor::CancelLedgeGrab()
+{
+    if (m_ledgeGrabActive && HasCameraEffector())
+        Cameras().RemoveCamEffector(eCELedgeGrab);
+    m_ledgeGrabActive = false;
 }
 
 bool CActor::UpdateLedgeGrab(float dt)
@@ -196,8 +268,8 @@ bool CActor::UpdateLedgeGrab(float dt)
     if (!g_ledge_grab || !g_Alive() || Holder() || !HUDview() || cam_active != eacFirstEye ||
         movement->bNonInteractiveMode || !movement->CharacterExist() || (CurrentGameUI() && CurrentGameUI()->TopInputReceiver()))
     {
-        m_ledgeGrabActive = false;
-        return false;
+        CancelLedgeGrab();
+        return IxLedgeReject("climb interrupted");
     }
 
     const auto sample = [this](float t)
@@ -220,14 +292,19 @@ bool CActor::UpdateLedgeGrab(float dt)
     if (physical.distance_to_sqr(current) > 0.12f * 0.12f ||
         !IxLedgeClearSegment(query, *this, m_ledgeGrabBox, physical, next))
     {
-        m_ledgeGrabActive = false;
-        return false;
+        CancelLedgeGrab();
+        return IxLedgeReject("climb interrupted");
     }
     StopAnyMove();
     movement->SetVelocity(Fvector().set(0.f, 0.f, 0.f));
     movement->SetPosition(next);
     Position().set(next);
     m_ledgeGrabElapsed = elapsed;
-    m_ledgeGrabActive = nextT < 1.f;
+    if (nextT >= 1.f)
+    {
+        CancelLedgeGrab();
+        if (g_ledge_grab_debug)
+            Msg("* Ledge grab: landed");
+    }
     return true;
 }

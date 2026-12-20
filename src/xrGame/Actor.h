@@ -691,6 +691,7 @@ virtual	bool				can_validate_position_on_spawn	(){return false;}
 private:
 	bool TryStartLedgeGrab();
 	bool UpdateLedgeGrab(float dt);
+	void CancelLedgeGrab();
 	bool m_ledgeGrabActive = false;
 	float m_ledgeGrabElapsed = 0.f;
 	Fvector m_ledgeGrabPath[4]{};

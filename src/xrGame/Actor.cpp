@@ -2453,7 +2453,7 @@ void CActor::SetPhPosition(const Fmatrix &transform)
 
 void CActor::ForceTransform(const Fmatrix& m)
 {
-	m_ledgeGrabActive = false;
+	CancelLedgeGrab();
 	//if( !g_Alive() )
 	//			return;
 	//VERIFY(_valid(m));
