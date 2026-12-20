@@ -2,6 +2,7 @@
 #include "pch_script.h"
 #include "Inventory.h"
 #include "Actor.h"
+#include "PDA.h"
 #include "CustomOutfit.h"
 #include "trade.h"
 #include "Weapon.h"
@@ -534,6 +535,21 @@ void CInventory::Activate_deffered	(u32 slot, u32 _frame)
 }*/
 
 
+bool CInventory::CanActivateSlot(u16 slot) const
+{
+	if (m_slots[slot].CanBeActivated())
+		return true;
+
+	// Legacy 2D PDA configs can mark this slot inactive.
+	if (slot == PDA_SLOT && m_pOwner->cast_actor())
+	{
+		auto* item = ItemFromSlot(slot);
+		auto* pda = item ? item->cast_pda() : nullptr;
+		return pda && pda->HasPdaScreen();
+	}
+	return false;
+}
+
 void CInventory::Activate(u16 slot, bool bForce, bool ForceHide)
 {	
 	if(!OnServer())
@@ -575,7 +591,7 @@ void CInventory::Activate(u16 slot, bool bForce, bool ForceHide)
 
 	//R_ASSERT2(slot<=LastSlot(), "wrong slot number");
 
-	if (slot != NO_ACTIVE_SLOT && !m_slots[slot].CanBeActivated()) 
+	if (slot != NO_ACTIVE_SLOT && !CanActivateSlot(slot))
 		return;
 
 	//активный слот не выбран
@@ -1563,7 +1579,7 @@ void CInventory::TryActivatePrevSlot()
 		PIItem prev_active_item = ItemFromSlot(PrevActiveSlot);
 		if (prev_active_item &&
 			!IsSlotBlocked(prev_active_item) &&
-			m_slots[PrevActiveSlot].CanBeActivated())
+			CanActivateSlot(PrevActiveSlot))
 		{
 #ifndef MASTER_GOLD
 			Msg("Set slots blocked: activating prev slot [%d], Frame[%d]", PrevActiveSlot, Device.dwFrame);
@@ -1588,7 +1604,7 @@ void CInventory::TryDeactivateActiveSlot(bool Force)
 		ItemFromSlot(NextActiveSlot) : nullptr;
 
 	if (active_item &&
-		(IsSlotBlocked(active_item) || !m_slots[ActiveSlot].CanBeActivated())
+		(IsSlotBlocked(active_item) || !CanActivateSlot(ActiveSlot))
 		)
 	{
 #ifndef MASTER_GOLD
@@ -1598,7 +1614,7 @@ void CInventory::TryDeactivateActiveSlot(bool Force)
 		Activate(NO_ACTIVE_SLOT, false, Force);
 		SetPrevActiveSlot	(ActiveSlot);
 	} else if (next_active_item &&
-		(IsSlotBlocked(next_active_item) || !m_slots[NextActiveSlot].CanBeActivated())
+		(IsSlotBlocked(next_active_item) || !CanActivateSlot(NextActiveSlot))
 		)
 	{
 		Activate			(NO_ACTIVE_SLOT);

@@ -510,8 +510,12 @@ void CUIPdaWnd::UpdatePdaEquip()
 	}
 	if (now - m_pdaEquipStarted >= 3000)
 	{
-		Msg("! 3D PDA: device did not reach screen-ready state (active=%u, next=%u, state=%u)",
-			unsigned(inventory.GetActiveSlot()), unsigned(inventory.GetNextActiveSlot()), unsigned(pda->GetState()));
+		auto* active = inventory.ActiveItem();
+		auto* activeHud = active ? active->cast_hud_item() : nullptr;
+		Msg("! 3D PDA: equip timeout (active=%u, next=%u, pda_state=%u, slot_allowed=%d, slot_blocked=%d, active_hud_state=%d)",
+			unsigned(inventory.GetActiveSlot()), unsigned(inventory.GetNextActiveSlot()), unsigned(pda->GetState()),
+			int(inventory.CanActivateSlot(PDA_SLOT)), int(inventory.IsSlotBlocked(pda)),
+			activeHud ? int(activeHud->GetState()) : -1);
 		m_pdaEquipPending = false;
 		m_pdaReleasePending = m_pdaRequestedSlot;
 		return;
