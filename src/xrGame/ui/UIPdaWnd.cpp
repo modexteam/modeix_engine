@@ -4,6 +4,11 @@
 #include "../../xrEngine/xr_level_controller.h"
 #include "UICharacterInfo.h"
 #include "../Actor.h"
+#include "../alife_simulator.h"
+#include "../alife_object_registry.h"
+#include "../../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
+#include "../../xrUI/Widgets/UIListBox.h"
+#include "../../xrUI/Widgets/UIListBoxItem.h"
 #include "../PDA.h"
 
 #include "../../xrUI/xrUIXmlParser.h"
@@ -45,6 +50,32 @@ namespace
 {
 constexpr LPCSTR researchAtlas = "ui\\ui_pda_research";
 constexpr int researchCards = 6;
+
+CUIListBox* CreatePdaList(CUIXml& xml, LPCSTR path, CUIWindow* parent, CUIWindow* listener)
+{
+	auto* list = new CUIListBox();
+	list->SetAutoDelete(true);
+	parent->AttachChild(list);
+	CUIXmlInit::InitListBox(xml, path, 0, list);
+	list->SetMessageTarget(listener);
+	list->SetImmediateSelection(false);
+	return list;
+}
+
+void ShowPdaText(CUIScrollView& view, LPCSTR text)
+{
+	view.Clear();
+	if (text && *text)
+	{
+		auto* line = new CUITextWnd();
+		line->SetWidth(view.GetDesiredChildWidth());
+		line->TextItemControl().SetTextComplexMode(true);
+		line->SetText(text);
+		line->AdjustHeightToText();
+		view.AddWindow(line, true);
+	}
+	view.ScrollToBegin();
+}
 
 class CResearchTile final : public CUIStatic
 {
@@ -266,7 +297,13 @@ void CUIPdaWnd::Init()
 	{
 		CUIXml progressionXml;
 		progressionXml.Load(CONFIG_PATH, UI_PATH, "pda_progression.xml");
-		m_progressionView = UIHelper::CreateStatic(progressionXml, "body", nullptr);
+		m_progressionView = new CUIWindow();
+		CUIXmlInit::InitWindow(progressionXml, "root", 0, m_progressionView);
+		m_articleList = CreatePdaList(progressionXml, "articles", m_progressionView, this);
+		m_articleDetail = new CUIScrollView();
+		m_articleDetail->SetAutoDelete(true);
+		m_progressionView->AttachChild(m_articleDetail);
+		CUIXmlInit::InitScrollView(progressionXml, "reader", 0, m_articleDetail);
 	}
 	if (UITabControl->GetButtonById("eptProgression"))
 	{
@@ -275,6 +312,11 @@ void CUIPdaWnd::Init()
 		m_ranksView = new CUIWindow();
 		CUIXmlInit::InitWindow(ranksXml, "root", 0, m_ranksView);
 		m_rankSummary = UIHelper::CreateStatic(ranksXml, "summary", m_ranksView);
+		m_rankList = CreatePdaList(ranksXml, "stalkers", m_ranksView, this);
+		m_rankBiography = new CUIScrollView();
+		m_rankBiography->SetAutoDelete(true);
+		m_ranksView->AttachChild(m_rankBiography);
+		CUIXmlInit::InitScrollView(ranksXml, "npc_biography", 0, m_rankBiography);
 		m_rankProfile = new CUICharacterInfo();
 		m_rankProfile->SetAutoDelete(true);
 		m_ranksView->AttachChild(m_rankProfile);
@@ -315,6 +357,21 @@ void CUIPdaWnd::Init()
 
 void CUIPdaWnd::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
 {
+	if (msg == LIST_ITEM_SELECT && pWnd == m_rankList)
+	{
+		ShowRankSelection();
+		return;
+	}
+	if (msg == LIST_ITEM_SELECT && pWnd == m_articleList)
+	{
+		const u32 row = m_articleList->GetSelectedIDX();
+		if (row != u32(-1))
+		{
+			m_progressionRow = int(row);
+			RefreshProgression();
+		}
+		return;
+	}
 	switch ( msg )
 	{
 	case TAB_CHANGED:
@@ -374,8 +431,6 @@ void CUIPdaWnd::Update()
 	inherited::Update();
 	if (m_pActiveDialog)
 		m_pActiveDialog->Update();
-	if (m_progressionView && m_pActiveDialog == m_progressionView && Device.dwTimeGlobal - m_progressionRefresh >= 1000)
-		RefreshProgression();
 	if (m_clock)
 		m_clock->TextItemControl().SetText(InventoryUtilities::GetGameTimeAsString(InventoryUtilities::etpTimeToMinutes).c_str());
 
@@ -404,10 +459,10 @@ void CUIPdaWnd::SetActiveSubdialog(const shared_str& section)
 		m_pActiveDialog->Show(true);
 		m_sActiveSection = section;
 		m_progressionRow = 0;
-		if (m_pActiveDialog == m_ranksView && Actor())
-			m_rankProfile->InitCharacter(Actor());
-		if (m_pActiveDialog == m_progressionView || m_pActiveDialog == m_ranksView)
-			RefreshProgression();
+		if (m_pActiveDialog == m_ranksView)
+			FillRankList();
+		if (m_pActiveDialog == m_progressionView)
+			FillArticleList();
 		if (UITabControl->GetActiveId() != section)
 			UITabControl->SetActiveTab(section);
 		SetActiveCaption();
@@ -605,18 +660,95 @@ void RearrangeTabButtons(CUITabControl* pTab)
 	pTab->SetWndPos( pos );
 }
 
-void CUIPdaWnd::RefreshProgression()
+void CUIPdaWnd::FillRankList()
 {
-	m_progressionRefresh = Device.dwTimeGlobal;
-	const bool encyclopedia = m_sActiveSection == "eptEncyclopedia";
-	CUIStatic* view = encyclopedia ? m_progressionView : m_rankSummary;
-	luabind::functor<LPCSTR> screen;
-	if (!ai().script_engine().functor("pda_progression.read_page", screen))
+	m_rankList->Clear();
+	if (!Actor() || !ai().get_alife())
+		return;
+
+	struct RankEntry { u16 id; int rank; xr_string name; };
+	xr_vector<RankEntry> entries;
+	for (const auto& [id, object] : ai().alife().objects().objects())
 	{
-		view->SetTextST("st_pr_unavailable");
+		if (auto* human = smart_cast<CSE_ALifeHumanStalker*>(object))
+		{
+			if (!human->m_character_name.empty() && human->g_Alive())
+				entries.push_back({id, human->m_rank, human->m_character_name});
+		}
+		else if (id == Actor()->ID())
+			entries.push_back({id, Actor()->Rank(), Actor()->Name()});
+	}
+	std::sort(entries.begin(), entries.end(), [](const RankEntry& a, const RankEntry& b)
+	{
+		return a.rank != b.rank ? a.rank > b.rank : a.id < b.id;
+	});
+	for (size_t i = 0; i < entries.size(); ++i)
+	{
+		const auto& entry = entries[i];
+		if (i >= 20 && entry.id != Actor()->ID())
+			continue;
+		shared_str label;
+		label.printf("%u. %s  [%d]", unsigned(i + 1), entry.name.c_str(), entry.rank);
+		m_rankList->AddTextItem(label.c_str())->SetTAG(entry.id);
+	}
+	m_rankList->SetSelectedTAG(Actor()->ID());
+	ShowRankSelection();
+}
+
+void CUIPdaWnd::ShowRankSelection()
+{
+	auto* entry = m_rankList->GetSelectedItem();
+	if (!entry || !Actor())
+		return;
+	const u16 id = u16(entry->GetTAG());
+	const bool player = id == Actor()->ID();
+	m_rankProfile->Show(player);
+	m_rankSummary->Show(player);
+	m_rankBiography->Show(!player);
+	if (player)
+	{
+		m_rankProfile->InitCharacter(Actor());
+		RefreshProgression();
 		return;
 	}
-	view->SetText(screen(encyclopedia ? 5 : 0, m_progressionRow));
+	if (!ai().get_alife())
+		return;
+	auto* trader = smart_cast<CSE_ALifeTraderAbstract*>(ai().alife().objects().object(id, true));
+	if (!trader || !trader->character_profile().size() || !trader->specific_character().size())
+	{
+		ShowPdaText(*m_rankBiography, nullptr);
+		return;
+	}
+	CCharacterInfo profile;
+	profile.Init(trader);
+	const auto bio = profile.Bio();
+	shared_str text;
+	text.printf("%s\\n\\n%s", trader->m_character_name.c_str(), bio.size() ? bio.c_str() : "");
+	ShowPdaText(*m_rankBiography, text.c_str());
+}
+
+void CUIPdaWnd::FillArticleList()
+{
+	m_articleList->Clear();
+	luabind::functor<LPCSTR> title;
+	if (!ai().script_engine().functor("pda_progression.article_title", title))
+		return;
+	for (int i = 0; i < 4; ++i)
+		m_articleList->AddTextItem(title(i));
+	m_articleList->SetSelectedIDX(0);
+	RefreshProgression();
+}
+
+void CUIPdaWnd::RefreshProgression()
+{
+	const bool encyclopedia = m_sActiveSection == "eptEncyclopedia";
+	luabind::functor<LPCSTR> screen;
+	if (!ai().script_engine().functor("pda_progression.read_page", screen))
+		return;
+	if (encyclopedia)
+		ShowPdaText(*m_articleDetail, screen(5, m_progressionRow));
+	else
+		m_rankSummary->SetText(screen(0, 0));
 }
 
 bool CUIPdaWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
@@ -636,6 +768,7 @@ bool CUIPdaWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 		(dik == SDL_SCANCODE_LEFT || dik == SDL_SCANCODE_RIGHT))
 	{
 		m_progressionRow = (m_progressionRow + (dik == SDL_SCANCODE_RIGHT ? 1 : 3)) % 4;
+		m_articleList->SetSelectedIDX(m_progressionRow);
 		RefreshProgression();
 		return true;
 	}

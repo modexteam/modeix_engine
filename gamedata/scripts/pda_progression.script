@@ -220,3 +220,8 @@ function read_page(page, row)
         tr("class_title") .. ": " .. tr(class_names[class] or "unassigned"),
         tr("contracts") .. ": " .. get(actor,"contracts"), "", wrap(tr("bio_body"), 33)})
 end
+
+function article_title(row)
+    local id = articles[row + 1]
+    return id and tr("article_" .. id) or ""
+end

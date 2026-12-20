@@ -9,6 +9,8 @@ class CUI3tButton;
 class CUITabControl;
 class CUIStatic;
 class CUICharacterInfo;
+class CUIListBox;
+class CUIScrollView;
 class CUITextWnd;
 class CUIXml;
 class CUIFrameWindow;
@@ -46,13 +48,19 @@ protected:
 	UIHint*					m_hint_wnd;
 
 private:
-	CUIStatic* m_progressionView = nullptr;
+	CUIWindow* m_progressionView = nullptr;
+	CUIListBox* m_articleList = nullptr;
+	CUIScrollView* m_articleDetail = nullptr;
+	CUIListBox* m_rankList = nullptr;
+	CUIScrollView* m_rankBiography = nullptr;
+	void FillRankList();
+	void ShowRankSelection();
+	void FillArticleList();
 	CUIWindow* m_ranksView = nullptr;
 	CUIStatic* m_rankSummary = nullptr;
 	CUICharacterInfo* m_rankProfile = nullptr;
 	CUIPdaResearch* m_researchView = nullptr;
 	int m_progressionRow = 0;
-	u32 m_progressionRefresh = 0;
 	void RefreshProgression();
 	bool m_isSetActiveSubdialog = false;
 	const char* m_onSetActiveSubdialog = {};
