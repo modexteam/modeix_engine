@@ -236,17 +236,28 @@ bool CPda::HasPdaScreen() const
 bool CPda::CanEquipPdaScreen() const
 {
 	if (!HasPdaScreen())
+	{
+		Msg("* 3D PDA: using 2D (g_3d_pda=%s, hud_configured=%d, pda_screen_rt=%d, renderer=%s)",
+			g_3d_pda ? "true" : "false", int(m_bHudConfigured), int(m_screenRenderTarget),
+			psDeviceFlags.test(rsR4) ? "R4" : psDeviceFlags.test(rsR2) ? "R2 (unsupported)" : "R1");
 		return false;
+	}
 
 	auto* hands = g_player_hud ? g_player_hud->GetModel() : nullptr;
 	if (!hands)
+	{
+		Msg("! 3D PDA: HUD hand model is not loaded; keeping the 2D PDA");
 		return false;
+	}
 
 	// Camera effects in anims/ are not cycles on the HUD hand skeleton.
 	for (LPCSTR alias : {"anm_show", "anm_idle", "anm_hide"})
 	{
 		if (!pSettings->line_exist(HudSection().c_str(), alias))
+		{
+			Msg("! 3D PDA: missing %s in [%s]; keeping the 2D PDA", alias, HudSection().c_str());
 			return false;
+		}
 		string512 motion;
 		_GetItem(pSettings->r_string(HudSection().c_str(), alias), 0, motion);
 		if (!hands->ID_Cycle_Safe(motion).valid())

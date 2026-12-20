@@ -405,7 +405,13 @@ void CUIPdaWnd::Show(bool status)
 	if(status)
 	{
 		InventoryUtilities::SendInfoToActor	("ui_pda");
-		if (auto* actor = Actor(); actor && actor->HUDview() && actor->GetPDA() && actor->GetPDA()->CanEquipPdaScreen())
+		auto* actor = Actor();
+		auto* pda = actor ? actor->GetPDA() : nullptr;
+		if (!pda)
+			Msg("* 3D PDA: no device in the actor's PDA slot; using 2D");
+		else if (!actor->HUDview())
+			Msg("* 3D PDA: first-person HUD is not active; using 2D");
+		else if (pda->CanEquipPdaScreen())
 		{
 			auto& inventory = actor->inventory();
 			if (inventory.GetActiveSlot() != PDA_SLOT)
@@ -413,6 +419,9 @@ void CUIPdaWnd::Show(bool status)
 				m_pdaRestoreSlot = inventory.GetActiveSlot();
 				inventory.Activate(PDA_SLOT);
 				m_pdaRequestedSlot = inventory.GetNextActiveSlot() == PDA_SLOT;
+				Msg("* 3D PDA: equip %s (active slot=%u, next slot=%u)",
+					m_pdaRequestedSlot ? "queued" : "rejected", unsigned(inventory.GetActiveSlot()),
+					unsigned(inventory.GetNextActiveSlot()));
 			}
 		}
 		
