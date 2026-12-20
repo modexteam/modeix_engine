@@ -215,6 +215,8 @@ void ApplySpawnIniToPhysicShell( CInifile const * ini, CPhysicsShell* physics_sh
 			{
 				physics_shell->SetIgnoreStatic();
 			}
+			if (ini->line_exist("collide", "ignore_dynamic"))
+				physics_shell->SetIgnoreDynamic();
 			if(ini->line_exist("collide","small_object"))
 			{
 				physics_shell->SetSmall();

@@ -109,6 +109,9 @@ void CPHObject::Collide()
 			{
 				CPHObject* obj2 = (*i)->dcast_CPHObject();
 				if (obj2 == this || !obj2->m_flags.test(st_dirty))		continue;
+				// Swept contacts must respect the same class filter as overlap contacts.
+				if (!CPHCollideValidator::DoCollide(*this, *obj2))
+					continue;
 				dGeomID	motion_ray = ph_world->GetMotionRayGeom();
 				dGeomRayMotionSetGeom(motion_ray, I.dGeom());
 				dGeomRayMotionsSet(motion_ray, (const dReal*)from, (const dReal*)&dir, magnitude);
