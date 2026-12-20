@@ -13,30 +13,30 @@ item_visual = dynamics\devices\dev_pda\dev_pda_hud.ogf
 
 hud_fov = 0.65
 
-hands_position = 0,0,0
-hands_position_16x9 = 0,0,0
+hands_position = -0.004,-0.046,0.100
+hands_position_16x9 = -0.004,-0.046,0.100
 hands_orientation = 0,0,0
 hands_orientation_16x9 = 0,0,0
 
-aim_hud_offset_pos = 0,-0.055,-0.12
-aim_hud_offset_rot = -0.4,0,0
+aim_hud_offset_pos = 0.001,-0.069,-0.19
+aim_hud_offset_rot = -0.4,0,0.01
 gl_hud_offset_pos = 0,0,0
 gl_hud_offset_rot = 0,0,0
 
-aim_hud_offset_pos_16x9 = 0,-0.055,-0.12
-aim_hud_offset_rot_16x9 = -0.4,0,0
+aim_hud_offset_pos_16x9 = 0.001,-0.069,-0.19
+aim_hud_offset_rot_16x9 = -0.4,0,0.01
 gl_hud_offset_pos_16x9 = 0,0,0
 gl_hud_offset_rot_16x9 = 0,0,0
 
-item_position = 0,0,0
+item_position = 0.009893,-0.000006,0.006493
 item_orientation = 0,0,0
 
-anm_show = pda_draw
-anm_show_empty = pda_draw_empty
-anm_idle = pda_idle
-anm_hide = pda_holster
-anm_hide_empty = pda_holster_empty
-anm_idle_aim = pda_idle_aim
-anm_idle_moving = pda_walk
-anm_idle_sprint = pda_sprint
-anm_empty = pda_dead
+anm_show = new_pda_draw, pda_draw
+anm_show_empty = new_pda_draw_empty, pda_draw_empty
+anm_idle = new_pda_idle, pda_idle
+anm_hide = new_pda_holster, pda_holster
+anm_hide_empty = new_pda_holster_empty, pda_holster_empty
+anm_idle_aim = new_pda_idle, pda_idle
+anm_idle_moving = new_pda_walk_new, pda_idle
+anm_idle_sprint = new_pda_run_new, pda_idle
+anm_empty = new_pda_dead
