@@ -696,7 +696,7 @@ void CUIPdaWnd::FillRankList()
 		if (auto* human = smart_cast<CSE_ALifeHumanStalker*>(object))
 		{
 			if (!human->m_character_name.empty() && human->g_Alive())
-				entries.push_back({id, human->m_rank, human->m_character_name});
+				entries.push_back({id, human->CSE_ALifeTraderAbstract::m_rank, human->m_character_name});
 		}
 		else if (id == Actor()->ID())
 			entries.push_back({id, Actor()->Rank(), Actor()->Name()});
