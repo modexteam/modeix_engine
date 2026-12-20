@@ -47,6 +47,8 @@ virtual bool render_item_3d_ui_query() override;
 	bool CanEquipPdaScreen() const;
 	bool CanRenderPdaScreen();
 	void DrawPdaScreen();
+	void UpdateHudAdditonal(Fmatrix& trans) override;
+	void PlayPdaClick(bool pressed);
 
 	virtual void 							OnH_A_Chield			();
 	virtual void 							OnH_B_Independent		(bool just_before_destroy);
@@ -101,4 +103,8 @@ protected:
 	shared_str								m_functor_str;
  bool m_bHudConfigured = false;
 	bool m_screenRenderTarget = false;
+	Fvector m_pdaFocusOffset{};
+	float m_pdaFocusBlend = 0.f;
+	u32 m_pdaFocusFrame = u32(-1);
+	void PlayPdaSound(LPCSTR alias);
 };

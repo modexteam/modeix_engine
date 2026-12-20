@@ -69,6 +69,10 @@ private:
 	bool m_pdaRequestedSlot = false;
 	bool m_pdaReleasePending = false;
 	bool m_pdaEquipPending = false;
+	bool m_pdaHeldMode = false;
+	bool m_pdaFocused = false;
+	bool m_pdaClickDown = false;
+	void ResetPdaInputMode(bool showFallbackCursor);
 	bool m_pdaScreenReported = false;
 	u32 m_pdaEquipStarted = 0;
 	u32 m_pdaEquipNextTry = 0;
@@ -107,7 +111,11 @@ void UpdatePdaEquip();
 
 	virtual void 			Update				();
 	virtual void 			Show				(bool status);
-	virtual bool			OnMouseAction				(float x, float y, EUIMessages mouse_action) {CUIDialogWnd::OnMouseAction(x,y,mouse_action);return true;} //always true because StopAnyMove() == false
+	bool OnMouseAction(float x, float y, EUIMessages mouse_action) override;
+	bool OnKeyboardHold(int dik) override;
+	bool NeedCursor() const override { return !m_pdaHeldMode || m_pdaFocused; }
+	bool RouteUnconsumedInputToLevel() const override { return m_pdaHeldMode; }
+	bool IsPdaFocused() const { return m_pdaHeldMode && m_pdaFocused; }
 	virtual bool			OnKeyboardAction			(int dik, EUIMessages keyboard_action);
 		
 			UIHint*			get_hint_wnd		() const { return m_hint_wnd; }
@@ -126,7 +134,7 @@ void UpdatePdaEquip();
 
 			void			SetActiveSubdialog	(const shared_str& section);
 			void			SetActiveSubdialog_script(LPCSTR section)				{ SetActiveSubdialog((const shared_str&)section); };
-	virtual bool			StopAnyMove			(){return false;}
+	bool StopAnyMove() override { return IsPdaFocused(); }
 
 			void			UpdatePda			();
 			void			UpdateRankingWnd	();

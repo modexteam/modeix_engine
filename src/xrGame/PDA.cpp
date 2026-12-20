@@ -64,7 +64,13 @@ void CPda::Load(LPCSTR section)
 	m_screenRenderTarget = m_bHudConfigured && READ_IF_EXISTS(pSettings, r_bool, section, "pda_screen_rt", false);
 
 	if (m_bHudConfigured)
+	{
 		CHudItem::Load(section);
+		m_pdaFocusOffset = READ_IF_EXISTS(pSettings, r_fvector3, section, "pda_focus_offset", Fvector().set(0.f, 0.015f, -0.12f));
+		for (LPCSTR key : {"snd_draw", "snd_holster", "snd_btn_press", "snd_btn_release"})
+			if (pSettings->line_exist(section, key))
+				m_sounds.LoadSound(section, key, key);
+	}
 
 	m_fRadius = pSettings->r_float(section, "radius");
 	m_functor_str = READ_IF_EXISTS(pSettings, r_string, section, "play_function", "");
@@ -161,7 +167,9 @@ void CPda::OnStateSwitch(u32 S)
 	{
 	case eShowing:
 	{
+		m_pdaFocusBlend = 0.f;
 		g_player_hud->attach_item(this);
+		PlayPdaSound("snd_draw");
 
 		if (PlayHUDMotion("anm_show", EHudMixType::eNoMix, S))
 			SetPending(TRUE);
@@ -175,6 +183,7 @@ void CPda::OnStateSwitch(u32 S)
 
 	case eHiding:
 	{
+		PlayPdaSound("snd_holster");
 		if (PlayHUDMotion("anm_hide", EHudMixType::eMixAll, S))
 			SetPending(TRUE);
 		else
@@ -284,6 +293,33 @@ bool CPda::CanRenderPdaScreen()
 		return false;
 	auto* ui = CurrentGameUI();
 	return ui && ui->PdaMenu().IsShown();
+}
+
+void CPda::PlayPdaSound(LPCSTR alias)
+{
+	if (m_sounds.FindSoundItem(alias, false))
+		m_sounds.PlaySound(alias, Position(), H_Root(), true);
+}
+
+void CPda::PlayPdaClick(bool pressed)
+{
+	PlayPdaSound(pressed ? "snd_btn_press" : "snd_btn_release");
+}
+
+void CPda::UpdateHudAdditonal(Fmatrix& trans)
+{
+	if (m_pdaFocusFrame != Device.dwFrame)
+	{
+		m_pdaFocusFrame = Device.dwFrame;
+		auto* ui = CurrentGameUI();
+		const bool focused = GetState() == eIdle && ui && ui->PdaMenu().IsPdaFocused() && HasPdaScreen();
+		m_pdaFocusBlend += (focused ? 1.f : -1.f) * Device.fTimeDelta / 0.20f;
+		clamp(m_pdaFocusBlend, 0.f, 1.f);
+	}
+	const float blend = m_pdaFocusBlend * m_pdaFocusBlend * (3.f - 2.f * m_pdaFocusBlend);
+	Fmatrix offset;
+	offset.translate(m_pdaFocusOffset.x * blend, m_pdaFocusOffset.y * blend, m_pdaFocusOffset.z * blend);
+	trans.mulB_43(offset);
 }
 
 void CPda::DrawPdaScreen()

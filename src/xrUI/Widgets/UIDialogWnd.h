@@ -24,6 +24,8 @@ public:
 	virtual bool StopAnyMove					()								{return true;}
 	virtual bool NeedCursor						()const							{return true;}
 	virtual bool NeedCenterCursor				()const							{return true;}
+	// Skip the legacy direct forwarding; CLevel will dispatch this input once.
+	virtual bool RouteUnconsumedInputToLevel() const { return false; }
 	virtual bool WorkInPause					()const							{return m_bWorkInPause;}
 	virtual bool Dispatch						(int cmd, int param)			{return true;}
     virtual void ShowOrHideDialog				(bool bDoHideIndicators);

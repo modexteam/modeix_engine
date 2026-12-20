@@ -423,6 +423,14 @@ void CUIPdaWnd::Show(bool status)
 		auto* actor = Actor();
 		auto* pda = actor ? actor->GetPDA() : nullptr;
 		m_pdaEquipPending = pda && actor->g_Alive() && actor->HUDview() && pda->CanEquipPdaScreen();
+		m_pdaHeldMode = m_pdaEquipPending;
+		m_pdaFocused = false;
+		m_pdaClickDown = false;
+		if (m_pdaHeldMode)
+		{
+			GetUICursor().Hide();
+			actor->StopAnyMove(); // Clear movement held before opening the PDA.
+		}
 		m_pdaScreenReported = false;
 		m_pdaEquipStarted = m_pdaEquipNextTry = Device.dwTimeGlobal;
 
@@ -438,6 +446,7 @@ void CUIPdaWnd::Show(bool status)
 		m_pdaEquipPending = false;
 		SetRenderOnHud(false);
 		m_pdaReleasePending = m_pdaRequestedSlot;
+		ResetPdaInputMode(false);
 		InventoryUtilities::SendInfoToActor	("ui_pda_hide");
 		CurrentGameUI()->UIMainIngameWnd->SetFlashIconState_(CUIMainIngameWnd::efiPdaTask, false);
 		if (m_pActiveDialog)
@@ -448,6 +457,15 @@ void CUIPdaWnd::Show(bool status)
 		g_btnHint->Discard					();
 		g_statHint->Discard					();
 	}
+}
+
+void CUIPdaWnd::ResetPdaInputMode(bool showFallbackCursor)
+{
+	m_pdaHeldMode = false;
+	m_pdaFocused = false;
+	m_pdaClickDown = false;
+	if (showFallbackCursor && GetHolder() && GetHolder()->TopInputReceiver() == this)
+		GetUICursor().Show();
 }
 
 void CUIPdaWnd::UpdatePdaEquip()
@@ -463,6 +481,16 @@ void CUIPdaWnd::UpdatePdaEquip()
 	{
 		actor->inventory().Activate(NO_ACTIVE_SLOT);
 		return;
+	}
+	if (m_pdaHeldMode && (!pda || !actor->g_Alive() || !actor->HUDview() || !pda->HasPdaScreen() ||
+		(!m_pdaEquipPending && !pda->CanRenderPdaScreen())))
+		ResetPdaInputMode(true);
+	if (m_pdaHeldMode && GetHolder() && GetHolder()->TopInputReceiver() == this)
+	{
+		if (m_pdaFocused)
+			GetUICursor().Show();
+		else
+			GetUICursor().Hide();
 	}
 	if (!m_pdaEquipPending && !m_pdaRequestedSlot)
 		return;
@@ -520,6 +548,7 @@ void CUIPdaWnd::UpdatePdaEquip()
 			activeHud ? int(activeHud->GetState()) : -1);
 		m_pdaEquipPending = false;
 		m_pdaReleasePending = m_pdaRequestedSlot;
+		ResetPdaInputMode(true);
 		return;
 	}
 	if (now < m_pdaEquipNextTry || m_pdaRequestedSlot || inventory.GetActiveSlot() == PDA_SLOT ||
@@ -706,7 +735,12 @@ void CUIPdaWnd::DrawOnHud()
     if (m_pdaScreenBackground)
         UIMainPdaFrame->TextureOn();
     if (GetHolder() && GetHolder()->TopInputReceiver() == this)
-        GetUICursor().DrawInRenderTarget();
+    {
+        if (IsPdaFocused())
+            GetUICursor().DrawInRenderTarget();
+        else
+            GetUICursor().SuppressSceneCursorForFrame();
+    }
 }
 
 void CUIPdaWnd::DrawContents()
@@ -888,15 +922,78 @@ void CUIPdaWnd::RefreshProgression()
 		m_rankSummary->SetText(screen(0, 0));
 }
 
+namespace
+{
+bool IsPdaWalkAction(EGameActions action)
+{
+	return action == kFWD || action == kBACK || action == kSPRINT_TOGGLE ||
+		action == kACCEL || action == kJUMP || action == kCROUCH;
+}
+}
+
+bool CUIPdaWnd::OnMouseAction(float x, float y, EUIMessages message)
+{
+	if (m_pdaHeldMode)
+	{
+		auto* actor = Actor();
+		auto* pda = actor ? actor->GetPDA() : nullptr;
+		if (message == WINDOW_RBUTTON_DOWN)
+		{
+			if (pda && pda->CanRenderPdaScreen())
+			{
+				m_pdaFocused = !m_pdaFocused;
+				if (m_pdaFocused)
+				{
+					actor->StopAnyMove();
+					GetUICursor().Show();
+				}
+				else
+				{
+					if (m_pdaClickDown)
+						CUIDialogWnd::OnMouseAction(x, y, WINDOW_LBUTTON_UP);
+					m_pdaClickDown = false;
+					GetUICursor().Hide();
+				}
+			}
+			return true;
+		}
+		if (message == WINDOW_RBUTTON_UP || !m_pdaFocused)
+			return true;
+		if (pda && (message == WINDOW_LBUTTON_DOWN || (m_pdaClickDown && message == WINDOW_LBUTTON_UP)))
+		{
+			m_pdaClickDown = message == WINDOW_LBUTTON_DOWN;
+			pda->PlayPdaClick(m_pdaClickDown);
+		}
+	}
+	CUIDialogWnd::OnMouseAction(x, y, message);
+	return true;
+}
+
+bool CUIPdaWnd::OnKeyboardHold(int dik)
+{
+	if (m_pdaHeldMode && !m_pdaFocused)
+		return !IsPdaWalkAction(get_binded_action(dik));
+	return CUIDialogWnd::OnKeyboardHold(dik);
+}
+
 bool CUIPdaWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 {
-	if ( is_binded(kACTIVE_JOBS, dik) )
+	if (is_binded(kACTIVE_JOBS, dik) || (m_pdaHeldMode && is_binded(kQUIT, dik)))
 	{
 		if ( WINDOW_KEY_PRESSED == keyboard_action )
 			HideDialog();
 
 		return true;
 	}	
+
+	if (m_pdaHeldMode)
+	{
+		const auto action = get_binded_action(dik);
+		if (action == kL_STRAFE || action == kR_STRAFE)
+			return true;
+		if (!m_pdaFocused && dik != SDL_SCANCODE_ESCAPE)
+			return !IsPdaWalkAction(action);
+	}
 
 	if (m_researchView && m_pActiveDialog == m_researchView && m_researchView->OnKeyboardAction(dik, keyboard_action))
 		return true;

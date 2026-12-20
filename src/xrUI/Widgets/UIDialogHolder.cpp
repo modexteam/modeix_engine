@@ -287,6 +287,8 @@ bool CDialogHolder::IR_UIOnKeyboardPress(int dik)
 
 	if (TIR->OnKeyboardAction(dik,	WINDOW_KEY_PRESSED))
 		return true;
+	if (TIR->RouteUnconsumedInputToLevel())
+		return TIR->StopAnyMove();
 
 	if (!TIR->StopAnyMove() && g_pGameLevel)
 	{
@@ -323,6 +325,8 @@ bool CDialogHolder::IR_UIOnKeyboardRelease(int dik)
 
 	if (TIR->OnKeyboardAction(dik,	WINDOW_KEY_RELEASED))
 		return true;
+	if (TIR->RouteUnconsumedInputToLevel())
+		return TIR->StopAnyMove();
 
 	if( !TIR->StopAnyMove() && g_pGameLevel )
 	{
@@ -346,6 +350,8 @@ bool CDialogHolder::IR_UIOnKeyboardHold(int dik)
 
 	if(TIR->OnKeyboardHold(dik)) 
 		return true;
+	if (TIR->RouteUnconsumedInputToLevel())
+		return TIR->StopAnyMove();
 
 	if(!TIR->StopAnyMove() && g_pGameLevel )
 	{
@@ -383,8 +389,9 @@ bool CDialogHolder::IR_UIOnMouseMove(int dx, int dy)
 		GetUICursor().UpdateCursorPosition(dx, dy);
 		Fvector2 cPos			= GetUICursor().GetCursorPosition();
 		TIR->OnMouseAction		(cPos.x, cPos.y , WINDOW_MOUSE_MOVE);
-	}else 
-	if(!TIR->StopAnyMove() && g_pGameLevel )
+	}else if (TIR->RouteUnconsumedInputToLevel())
+		return TIR->StopAnyMove();
+	else if(!TIR->StopAnyMove() && g_pGameLevel )
 	{
 		CObject* O				= g_pGameLevel->CurrentEntity();
 		if(O)
