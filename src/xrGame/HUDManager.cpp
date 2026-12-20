@@ -12,6 +12,7 @@
 #include "Spectator.h"
 #include "Car.h"
 #include "UIGameCustom.h"
+#include "ui/UIPdaWnd.h"
 #include "../../xrUI/UICursor.h"
 #include "../xrEngine/string_table.h"
 #include "game_cl_base.h"
@@ -39,6 +40,7 @@ CHUDManager::~CHUDManager()
 }
 #include "GametaskManager.h"
 //--------------------------------------------------------------------
+xrCriticalSection ui_lock;
 void CHUDManager::OnFrame()
 {
 	if(!b_online)						
@@ -46,6 +48,11 @@ void CHUDManager::OnFrame()
 
 	PROF_EVENT("CHUDManager::OnFrame");
 	m_pHUDTarget->CursorOnFrame();
+	{
+		xrCriticalSectionGuard guard(&ui_lock);
+		if (pUIGame)
+			pUIGame->PdaMenu().UpdatePdaEquip();
+	}
 
 	if (Device.IsEditorMode())
 	{
@@ -53,7 +60,6 @@ void CHUDManager::OnFrame()
 	}
 }
 
-xrCriticalSection ui_lock;
 void CHUDManager::OnFrameMT()
 {
 	if(!b_online)						

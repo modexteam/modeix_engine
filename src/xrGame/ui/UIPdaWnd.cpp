@@ -14,6 +14,7 @@
 
 #include "../../xrUI/xrUIXmlParser.h"
 #include "../../xrUI/UIXmlInit.h"
+#include "../../xrUI/ui_defs.h"
 #include "UIInventoryUtilities.h"
 
 #include "../Level.h"
@@ -256,6 +257,7 @@ CUIPdaWnd::~CUIPdaWnd()
 	delete_data( pUILogsWnd );
 	delete_data( m_hint_wnd );
 	delete_data( UINoice );
+	delete_data(m_pdaScreenBackground);
 }
 
 void CUIPdaWnd::Init()
@@ -269,6 +271,17 @@ void CUIPdaWnd::Init()
 	CUIXmlInit::InitWindow	(uiXml, "main", 0, this);
 
 	UIMainPdaFrame			= UIHelper::CreateStatic	( uiXml, "background_static", this );
+	if (FS.exist("$game_textures$", "pda\\pda_screen.dds"))
+	{
+		// This static is drawn only in the screen RT, never on the 2D menu.
+		m_pdaScreenBackground = new CUIStatic();
+		m_pdaScreenBackground->SetWndSize(Fvector2().set(UI_BASE_WIDTH, UI_BASE_HEIGHT));
+		m_pdaScreenBackground->SetWndPos(Fvector2().set(0.f, 0.f));
+		if (m_pdaScreenBackground->InitTexture("pda\\pda_screen", false))
+			m_pdaScreenBackground->SetStretchTexture(true);
+		else
+			xr_delete(m_pdaScreenBackground);
+	}
 	m_caption				= UIHelper::CreateStatic	( uiXml, "caption_static", this );
 	m_caption_const			= ( m_caption->TextItemControl()->GetText() );
 	if (uiXml.NavigateToNode("clock_wnd"))
@@ -405,26 +418,12 @@ void CUIPdaWnd::Show(bool status)
 	if(status)
 	{
 		InventoryUtilities::SendInfoToActor	("ui_pda");
-		auto* actor = Actor();
-		auto* pda = actor ? actor->GetPDA() : nullptr;
-		if (!pda)
-			Msg("* 3D PDA: no device in the actor's PDA slot; using 2D");
-		else if (!actor->HUDview())
-			Msg("* 3D PDA: first-person HUD is not active; using 2D");
-		else if (pda->CanEquipPdaScreen())
-		{
-			auto& inventory = actor->inventory();
-			if (inventory.GetActiveSlot() != PDA_SLOT)
-			{
-				m_pdaRestoreSlot = inventory.GetActiveSlot();
-				inventory.Activate(PDA_SLOT);
-				m_pdaRequestedSlot = inventory.GetNextActiveSlot() == PDA_SLOT;
-				Msg("* 3D PDA: equip %s (active slot=%u, next slot=%u)",
-					m_pdaRequestedSlot ? "queued" : "rejected", unsigned(inventory.GetActiveSlot()),
-					unsigned(inventory.GetNextActiveSlot()));
-			}
-		}
-		
+		// Equip on the main game frame, after the dialog holder finishes opening.
+		m_pdaEquipPending = true;
+		m_pdaEquipChecked = false;
+		m_pdaScreenReported = false;
+		m_pdaEquipStarted = m_pdaEquipNextTry = Device.dwTimeGlobal;
+
 		if (m_sActiveSection == nullptr || strcmp(m_sActiveSection.c_str(), "") == 0)
 		{
 			SetActiveSubdialog				("eptTasks");
@@ -434,6 +433,7 @@ void CUIPdaWnd::Show(bool status)
 			SetActiveSubdialog(m_sActiveSection);
 	}else
 	{
+		m_pdaEquipPending = false;
 		SetRenderOnHud(false);
 		if (m_pdaRequestedSlot)
 		{
@@ -455,6 +455,63 @@ void CUIPdaWnd::Show(bool status)
 		}
 		g_btnHint->Discard					();
 		g_statHint->Discard					();
+	}
+}
+
+void CUIPdaWnd::UpdatePdaEquip()
+{
+	if (!IsShown() || !m_pdaEquipPending || Device.Paused())
+		return;
+
+	auto* actor = Actor();
+	auto* pda = actor ? actor->GetPDA() : nullptr;
+	if (!pda || !actor->g_Alive() || !actor->HUDview())
+	{
+		Msg("* 3D PDA: no local first-person PDA; using 2D");
+		m_pdaEquipPending = false;
+		return;
+	}
+	if (!m_pdaEquipChecked)
+	{
+		m_pdaEquipChecked = true;
+		if (!pda->CanEquipPdaScreen())
+		{
+			m_pdaEquipPending = false;
+			return;
+		}
+	}
+	else if (!pda->HasPdaScreen())
+	{
+		m_pdaEquipPending = false;
+		return;
+	}
+
+	const u32 now = Device.dwTimeGlobal;
+	auto& inventory = actor->inventory();
+	if (inventory.GetActiveSlot() == PDA_SLOT && pda->CanRenderPdaScreen())
+	{
+		m_pdaEquipPending = false;
+		return;
+	}
+	if (now - m_pdaEquipStarted >= 3000)
+	{
+		Msg("! 3D PDA: device did not reach screen-ready state (active=%u, next=%u, state=%u)",
+			unsigned(inventory.GetActiveSlot()), unsigned(inventory.GetNextActiveSlot()), unsigned(pda->GetState()));
+		m_pdaEquipPending = false;
+		return;
+	}
+	if (now < m_pdaEquipNextTry || m_pdaRequestedSlot || inventory.GetActiveSlot() == PDA_SLOT ||
+		inventory.GetNextActiveSlot() == PDA_SLOT)
+		return;
+
+	m_pdaEquipNextTry = now + 200;
+	const auto previous = inventory.GetActiveSlot();
+	inventory.Activate(PDA_SLOT);
+	if (inventory.GetNextActiveSlot() == PDA_SLOT)
+	{
+		m_pdaRestoreSlot = previous;
+		m_pdaRequestedSlot = true;
+		Msg("* 3D PDA: equip queued (previous slot=%u)", unsigned(previous));
 	}
 }
 
@@ -601,10 +658,29 @@ void CUIPdaWnd::Draw()
     if (m_renderOnHudFrame == Device.dwFrame)
         return;
 
-    DrawOnHud();
+    DrawContents();
 }
 
 void CUIPdaWnd::DrawOnHud()
+{
+    if (!m_pdaScreenReported)
+    {
+        m_pdaScreenReported = true;
+        Msg("* 3D PDA: drawing models/pda screen (%s)",
+            m_pdaScreenBackground ? "pda/pda_screen.dds" : "screen DDS missing; using the standard PDA background");
+    }
+    if (m_pdaScreenBackground)
+    {
+        m_pdaScreenBackground->Draw();
+        // Hide only the old bezel texture, not its tab/content children.
+        UIMainPdaFrame->TextureOff();
+    }
+    DrawContents();
+    if (m_pdaScreenBackground)
+        UIMainPdaFrame->TextureOn();
+}
+
+void CUIPdaWnd::DrawContents()
 {
     inherited::Draw();
     DrawHint();

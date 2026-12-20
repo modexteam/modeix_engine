@@ -67,6 +67,13 @@ private:
 	u32 m_renderOnHudFrame = u32(-1);
 	u16 m_pdaRestoreSlot = u16(-1);
 	bool m_pdaRequestedSlot = false;
+	bool m_pdaEquipPending = false;
+	bool m_pdaEquipChecked = false;
+	bool m_pdaScreenReported = false;
+	u32 m_pdaEquipStarted = 0;
+	u32 m_pdaEquipNextTry = 0;
+	CUIStatic* m_pdaScreenBackground = nullptr;
+	void DrawContents();
 
 public:
 	CUITaskWnd*				pUITaskWnd;
@@ -96,6 +103,7 @@ void SetRenderOnHud(bool enabled)
 }
 
 void DrawOnHud();
+void UpdatePdaEquip();
 
 	virtual void 			Update				();
 	virtual void 			Show				(bool status);
