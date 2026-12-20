@@ -491,7 +491,23 @@ void CRender::Render()
 		ps_r_taa_jitter_full.set(ps_r_taa_jitter);
 	}
 
-	Target->u_setrt(Target->rt_Generic_0, Target->rt_Velocity, 0, 0);
+	// Populate the PDA material before submitting the first-person model.
+	if (g_hud && g_hud->RenderPdaScreenQuery())
+	{
+		GPU_EVENT(PDA_SCREEN);
+		Target->u_setrt(Target->rt_ui_pda, ref_rt(), ref_rt(), nullptr);
+		rmNormal();
+		RCache.set_CullMode(CULL_NONE);
+		RCache.set_Stencil(FALSE);
+		RCache.set_ColorWriteEnable();
+		const FLOAT clear[4] = {0.f, 0.f, 0.f, 1.f};
+		RContext->ClearRenderTargetView(Target->rt_ui_pda->pRT, clear);
+		g_hud->RenderPdaScreen();
+		Target->u_setrt(Target->rt_Generic_0, Target->rt_Velocity, 0, 0);
+		rmNormal();
+	}
+	else
+		Target->u_setrt(Target->rt_Generic_0, Target->rt_Velocity, 0, 0);
 
 	FLOAT ColorRGBA[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	RContext->ClearRenderTargetView(Target->rt_Generic_0->pRT, ColorRGBA);

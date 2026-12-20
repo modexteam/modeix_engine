@@ -50,9 +50,17 @@ void CPda::Load(LPCSTR section)
 {
 	CInventoryItemObject::Load(section);
 
-	m_bHudConfigured =
-		pSettings->line_exist(section, "hud") &&
-		pSettings->line_exist(section, "animation_slot");
+	m_bHudConfigured = false;
+	if (pSettings->line_exist(section, "hud") && pSettings->line_exist(section, "animation_slot"))
+	{
+		const auto hud = pSettings->r_string(section, "hud");
+		if (pSettings->section_exist(hud) && pSettings->line_exist(hud, "item_visual"))
+		{
+			string_path mesh;
+			m_bHudConfigured = !!FS.exist(mesh, "$game_meshes$", pSettings->r_string(hud, "item_visual"));
+		}
+	}
+	m_screenRenderTarget = m_bHudConfigured && READ_IF_EXISTS(pSettings, r_bool, section, "pda_screen_rt", false);
 
 	if (m_bHudConfigured)
 		CHudItem::Load(section);
@@ -127,9 +135,8 @@ void CPda::OnActiveItem()
 
 void CPda::OnHiddenItem()
 { 
-	CUIGameCustom* game_ui = CurrentGameUI();
-if (game_ui)
-    game_ui->PdaMenu().SetRenderOnHud(false);
+	if (auto* game_ui = CurrentGameUI())
+		game_ui->PdaMenu().SetRenderOnHud(false);
 	if (!m_bHudConfigured || !H_Parent() ||
 		H_Parent() != Level().CurrentControlEntity())
 		return;
@@ -210,30 +217,29 @@ void CPda::OnAnimationEnd(u32 state)
 
 bool CPda::render_item_3d_ui_query()
 {
-    CUIGameCustom* game_ui = CurrentGameUI();
-    if (!game_ui)
-        return false;
-
-    const bool active_hud_pda =
-        m_bHudConfigured &&
-        H_Parent() &&
-        H_Parent() == Level().CurrentControlEntity();
-
-    const bool render_on_hud =
-        active_hud_pda && game_ui->PdaMenu().IsShown();
-
-    game_ui->PdaMenu().SetRenderOnHud(render_on_hud);
-    return render_on_hud;
+	// The PDA uses a dedicated DX11 screen pass, not the detector HUD pass.
+	return false;
 }
 
 void CPda::render_item_3d_ui()
-{
-    if (!render_item_3d_ui_query())
-        return;
+{}
 
-    CUIGameCustom* game_ui = CurrentGameUI();
-    if (game_ui)
-        game_ui->PdaMenu().DrawOnHud();
+bool CPda::CanRenderPdaScreen()
+{
+	if (!m_screenRenderTarget || !H_Parent() || H_Parent() != Level().CurrentViewEntity() ||
+		H_Parent() != Level().CurrentControlEntity() || !HudItemData() || GetState() != eIdle)
+		return false;
+	auto* ui = CurrentGameUI();
+	return ui && ui->PdaMenu().IsShown();
+}
+
+void CPda::DrawPdaScreen()
+{
+	if (auto* ui = CurrentGameUI())
+	{
+		ui->PdaMenu().DrawOnHud();
+		ui->PdaMenu().SetRenderOnHud(true);
+	}
 }
 
 void CPda::shedule_Update(u32 dt)	

@@ -40,6 +40,8 @@ public:
 	virtual		void		RenderActiveItemUI		()=0;
 	virtual		bool		RenderActiveItemUIQuery	()=0;
 	virtual		void		net_Relcase				(CObject *object) = 0;
+	virtual bool RenderPdaScreenQuery() { return false; }
+	virtual void RenderPdaScreen() {}
 };
 
 extern ENGINE_API CCustomHUD* g_hud;

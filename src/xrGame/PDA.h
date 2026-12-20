@@ -43,6 +43,9 @@ public:
 	virtual void OnAnimationEnd(u32 state) override;
  virtual void render_item_3d_ui() override;
 virtual bool render_item_3d_ui_query() override;
+	bool HasPdaScreen() const { return m_screenRenderTarget; }
+	bool CanRenderPdaScreen();
+	void DrawPdaScreen();
 
 	virtual void 							OnH_A_Chield			();
 	virtual void 							OnH_B_Independent		(bool just_before_destroy);
@@ -96,4 +99,5 @@ protected:
 	bool									m_bTurnedOff;
 	shared_str								m_functor_str;
  bool m_bHudConfigured = false;
+	bool m_screenRenderTarget = false;
 };

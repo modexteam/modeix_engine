@@ -59,6 +59,7 @@ public:
 
 	// MRT-path
 	ref_rt						rt_Generic;
+	ref_rt rt_ui_pda;
 	ref_rt						rt_Back_Buffer;
 	ref_rt						rt_Back_Buffer_AA;
 	ref_rt						rt_Position;		// 64bit,	fat	(x,y,z,?)				(eye-space)

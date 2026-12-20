@@ -64,7 +64,9 @@ private:
 	void RefreshProgression();
 	bool m_isSetActiveSubdialog = false;
 	const char* m_onSetActiveSubdialog = {};
- bool m_bRenderOnHud = false;
+	u32 m_renderOnHudFrame = u32(-1);
+	u16 m_pdaRestoreSlot = u16(-1);
+	bool m_pdaRequestedSlot = false;
 
 public:
 	CUITaskWnd*				pUITaskWnd;
@@ -90,7 +92,7 @@ public:
 
 void SetRenderOnHud(bool enabled)
 {
-    m_bRenderOnHud = enabled;
+    m_renderOnHudFrame = enabled ? Device.dwFrame : u32(-1);
 }
 
 void DrawOnHud();

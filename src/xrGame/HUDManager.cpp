@@ -2,6 +2,8 @@
 #include "HUDManager.h"
 #include "HUDTarget.h"
 #include "Actor.h"
+#include "PDA.h"
+#include "../../xrUI/ui_base.h"
 #include "../xrEngine/IGame_Level.h"
 #include "../xrEngine/xr_input.h"
 #include "GamePersistent.h"
@@ -161,6 +163,29 @@ void   CHUDManager::RenderActiveItemUI()
 		return;
 
 	g_player_hud->render_item_ui		();
+}
+
+bool CHUDManager::RenderPdaScreenQuery()
+{
+	if (!b_online || !psHUD_Flags.test(HUD_DRAW_RT2) || !need_render_hud())
+		return false;
+	auto* actor = Actor();
+	auto* pda = actor ? actor->GetPDA() : nullptr;
+	return pda && pda->CanRenderPdaScreen();
+}
+
+void CHUDManager::RenderPdaScreen()
+{
+	xrCriticalSectionGuard guard(&ui_lock);
+	auto* actor = Actor();
+	auto* pda = actor ? actor->GetPDA() : nullptr;
+	if (pda && pda->CanRenderPdaScreen())
+	{
+		UI().pp_start();
+		pda->DrawPdaScreen();
+		UI().RenderFont();
+		UI().pp_stop();
+	}
 }
 
 extern ENGINE_API BOOL bShowPauseString;

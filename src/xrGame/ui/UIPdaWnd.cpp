@@ -4,6 +4,7 @@
 #include "../../xrEngine/xr_level_controller.h"
 #include "UICharacterInfo.h"
 #include "../Actor.h"
+#include "../Inventory.h"
 #include "../alife_simulator.h"
 #include "../alife_object_registry.h"
 #include "../../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
@@ -404,6 +405,16 @@ void CUIPdaWnd::Show(bool status)
 	if(status)
 	{
 		InventoryUtilities::SendInfoToActor	("ui_pda");
+		if (auto* actor = Actor(); actor && psDeviceFlags.test(rsR4) && actor->GetPDA() && actor->GetPDA()->HasPdaScreen())
+		{
+			auto& inventory = actor->inventory();
+			if (inventory.GetActiveSlot() != PDA_SLOT)
+			{
+				m_pdaRestoreSlot = inventory.GetActiveSlot();
+				inventory.Activate(PDA_SLOT);
+				m_pdaRequestedSlot = inventory.GetNextActiveSlot() == PDA_SLOT;
+			}
+		}
 		
 		if (m_sActiveSection == nullptr || strcmp(m_sActiveSection.c_str(), "") == 0)
 		{
@@ -414,6 +425,18 @@ void CUIPdaWnd::Show(bool status)
 			SetActiveSubdialog(m_sActiveSection);
 	}else
 	{
+		SetRenderOnHud(false);
+		if (m_pdaRequestedSlot)
+		{
+			m_pdaRequestedSlot = false;
+			if (auto* actor = Actor(); actor && actor->g_Alive())
+			{
+				auto& inventory = actor->inventory();
+				if (inventory.GetNextActiveSlot() == PDA_SLOT || inventory.GetActiveSlot() == PDA_SLOT)
+					inventory.Activate(m_pdaRestoreSlot == NO_ACTIVE_SLOT || inventory.ItemFromSlot(m_pdaRestoreSlot)
+						? m_pdaRestoreSlot : NO_ACTIVE_SLOT);
+			}
+		}
 		InventoryUtilities::SendInfoToActor	("ui_pda_hide");
 		CurrentGameUI()->UIMainIngameWnd->SetFlashIconState_(CUIMainIngameWnd::efiPdaTask, false);
 		if (m_pActiveDialog)
@@ -566,7 +589,7 @@ void CUIPdaWnd::Show_MapLegendWnd( bool status )
 
 void CUIPdaWnd::Draw()
 {
-    if (m_bRenderOnHud)
+    if (m_renderOnHudFrame == Device.dwFrame)
         return;
 
     DrawOnHud();
