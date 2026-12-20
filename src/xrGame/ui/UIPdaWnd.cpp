@@ -677,9 +677,14 @@ void CUIPdaWnd::Show_MapLegendWnd( bool status )
 
 void CUIPdaWnd::Draw()
 {
-    if (m_pdaEquipPending || m_renderOnHudFrame == Device.dwFrame)
+    if (m_renderOnHudFrame == Device.dwFrame)
         return;
-
+    if (m_pdaEquipPending)
+    {
+        if (GetHolder() && GetHolder()->TopInputReceiver() == this)
+            GetUICursor().SuppressSceneCursorForFrame();
+        return;
+    }
     DrawContents();
 }
 
