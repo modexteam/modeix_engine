@@ -34,3 +34,13 @@
 Первый слой в `$user$ui_pda` — `gamedata/textures/pda/pda_screen.dds`. Поверх него отрисовываются существующие вкладки, карта, текст и подсказки. Текстура рамки обычного 2D-ПДА пропускается только в этом проходе; дочерние элементы рамки сохраняются. Если DDS нет, используется стандартный фон. Материал OGF `models/pda` (в файле может быть записан как `models\pda`) читает результат через `models_pda.lua` активного рендера. Файлы модели и DDS не переписываются движком.
 
 При открытии меню попытка экипировки выполняется в игровом кадре и повторяется, если слот временно занят. В журнале `3D PDA:` отдельно видны постановка экипировки в очередь, тайм-аут ожидания и первый вызов отрисовки в текстуру. Если отрисовки нет, 2D-интерфейс не скрывается.
+
+### Сверка с Monolith Engine x64
+
+Ревизия донора: [`cb4ebe59`](https://github.com/themrdemonized/xray-monolith/tree/cb4ebe59a965a6369de9f555eef6c7e2c6ca376d).
+
+- [`PDA.cpp`](https://github.com/themrdemonized/xray-monolith/blob/cb4ebe59a965a6369de9f555eef6c7e2c6ca376d/src/xrGame/PDA.cpp): жизненным циклом управляет активный предмет HUD; показ, работа и уборка разделены состояниями и окончаниями анимаций. Игровой UI отдельно разрешает ввод. При отключении 3D устройство убирается.
+- [`UIPdaWnd.cpp`](https://github.com/themrdemonized/xray-monolith/blob/cb4ebe59a965a6369de9f555eef6c7e2c6ca376d/src/xrGame/ui/UIPdaWnd.cpp): окно рисуется не более одного раза за кадр; отдельная логика управляет джойстиком и пальцами.
+- [`FStaticRender_RenderTarget.cpp`](https://github.com/themrdemonized/xray-monolith/blob/cb4ebe59a965a6369de9f555eef6c7e2c6ca376d/src/Layers/xrRenderPC_R1/FStaticRender_RenderTarget.cpp) и [`FStaticRender.cpp`](https://github.com/themrdemonized/xray-monolith/blob/cb4ebe59a965a6369de9f555eef6c7e2c6ca376d/src/Layers/xrRenderPC_R1/FStaticRender.cpp): в R1 есть цель `$user$ui` и реализация `RenderToTarget(rtPDA)` через копирование из back buffer. В Mode-IX сохраняем отдельный прямой проход в `$user$ui_pda`, чтобы в текстуру прибора не попали сцена и посторонние HUD-элементы.
+
+Адаптирован принцип принадлежности экрана активному предмету: экран не обновляется, если КПК уже убирается или выбран другой слот. Восстановление слота выполняется в основном игровом кадре при закрытии окна, отключении 3D, потере первого лица или тайм-ауте экипировки. Если игрок уже запросил другой слот, этот выбор не отменяется. Это адаптация на коде Mode-IX, не перенос файлов Monolith. Батарея, зум, джойстик и привязки пальцев Monolith не скопированы.

@@ -4,6 +4,7 @@
 #include "../xrPhysics/PhysicsShell.h"
 #include "Entity.h"
 #include "Actor.h"
+#include "Inventory.h"
 
 #include "xrServer.h"
 #include "xrServer_Objects_ALife_Items.h"
@@ -271,8 +272,12 @@ bool CPda::CanEquipPdaScreen() const
 
 bool CPda::CanRenderPdaScreen()
 {
-	if (!HasPdaScreen() || !H_Parent() || H_Parent() != Level().CurrentViewEntity() ||
+	const auto* actor = Actor();
+	if (!HasPdaScreen() || !actor || H_Parent() != actor || H_Parent() != Level().CurrentViewEntity() ||
 		H_Parent() != Level().CurrentControlEntity() || !HudItemData() || GetState() != eIdle)
+		return false;
+	// A still-attached device can be on its way out while the active slot changes.
+	if (actor->inventory().ActiveItem() != this || actor->inventory().GetNextActiveSlot() != PDA_SLOT)
 		return false;
 	auto* ui = CurrentGameUI();
 	return ui && ui->PdaMenu().IsShown();

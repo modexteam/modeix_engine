@@ -67,6 +67,7 @@ private:
 	u32 m_renderOnHudFrame = u32(-1);
 	u16 m_pdaRestoreSlot = u16(-1);
 	bool m_pdaRequestedSlot = false;
+	bool m_pdaReleasePending = false;
 	bool m_pdaEquipPending = false;
 	bool m_pdaEquipChecked = false;
 	bool m_pdaScreenReported = false;

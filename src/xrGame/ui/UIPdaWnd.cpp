@@ -435,17 +435,7 @@ void CUIPdaWnd::Show(bool status)
 	{
 		m_pdaEquipPending = false;
 		SetRenderOnHud(false);
-		if (m_pdaRequestedSlot)
-		{
-			m_pdaRequestedSlot = false;
-			if (auto* actor = Actor(); actor && actor->g_Alive())
-			{
-				auto& inventory = actor->inventory();
-				if (inventory.GetNextActiveSlot() == PDA_SLOT || inventory.GetActiveSlot() == PDA_SLOT)
-					inventory.Activate(m_pdaRestoreSlot == NO_ACTIVE_SLOT || inventory.ItemFromSlot(m_pdaRestoreSlot)
-						? m_pdaRestoreSlot : NO_ACTIVE_SLOT);
-			}
-		}
+		m_pdaReleasePending = m_pdaRequestedSlot;
 		InventoryUtilities::SendInfoToActor	("ui_pda_hide");
 		CurrentGameUI()->UIMainIngameWnd->SetFlashIconState_(CUIMainIngameWnd::efiPdaTask, false);
 		if (m_pActiveDialog)
@@ -460,11 +450,36 @@ void CUIPdaWnd::Show(bool status)
 
 void CUIPdaWnd::UpdatePdaEquip()
 {
-	if (!IsShown() || !m_pdaEquipPending || Device.Paused())
+	if (Device.Paused() || (!m_pdaEquipPending && !m_pdaRequestedSlot))
 		return;
 
 	auto* actor = Actor();
 	auto* pda = actor ? actor->GetPDA() : nullptr;
+	if (m_pdaRequestedSlot && (!IsShown() || !pda || !actor->HUDview() || !pda->HasPdaScreen()))
+		m_pdaReleasePending = true;
+
+	if (m_pdaReleasePending)
+	{
+		if (actor && actor->g_Alive())
+		{
+			auto& inventory = actor->inventory();
+			// If the player has already selected something else, don't override it.
+			if (inventory.GetNextActiveSlot() == PDA_SLOT)
+			{
+				const u16 restore = m_pdaRestoreSlot && inventory.ItemFromSlot(m_pdaRestoreSlot)
+					? m_pdaRestoreSlot : NO_ACTIVE_SLOT;
+				inventory.Activate(restore);
+				if (inventory.GetNextActiveSlot() == PDA_SLOT)
+					return; // Busy HUD: retry on the next main game frame.
+			}
+		}
+		m_pdaReleasePending = false;
+		m_pdaRequestedSlot = false;
+		return;
+	}
+
+	if (!IsShown() || !m_pdaEquipPending)
+		return;
 	if (!pda || !actor->g_Alive() || !actor->HUDview())
 	{
 		Msg("* 3D PDA: no local first-person PDA; using 2D");
@@ -498,6 +513,7 @@ void CUIPdaWnd::UpdatePdaEquip()
 		Msg("! 3D PDA: device did not reach screen-ready state (active=%u, next=%u, state=%u)",
 			unsigned(inventory.GetActiveSlot()), unsigned(inventory.GetNextActiveSlot()), unsigned(pda->GetState()));
 		m_pdaEquipPending = false;
+		m_pdaReleasePending = m_pdaRequestedSlot;
 		return;
 	}
 	if (now < m_pdaEquipNextTry || m_pdaRequestedSlot || inventory.GetActiveSlot() == PDA_SLOT ||
