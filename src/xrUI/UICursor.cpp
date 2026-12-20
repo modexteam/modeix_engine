@@ -69,7 +69,7 @@ void CUICursor::InitInternal()
 u32 last_render_frame = 0;
 void CUICursor::OnRender	()
 {
-	if (m_targetRenderFrame == Device.dwFrame)
+	if (m_skipSceneFrame == Device.dwFrame)
 		return;
 
 	g_btnHint->OnRender();
@@ -100,7 +100,12 @@ void CUICursor::DrawInRenderTarget()
 	if (!IsVisible())
 		return;
 	DrawCursor();
-	m_targetRenderFrame = Device.dwFrame;
+	SuppressSceneCursorForFrame();
+}
+
+void CUICursor::SuppressSceneCursorForFrame()
+{
+	m_skipSceneFrame = Device.dwFrame;
 }
 
 void CUICursor::DrawCursor()

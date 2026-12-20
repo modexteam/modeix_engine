@@ -11,7 +11,7 @@ class UI_API CUICursor :
 	Fvector2		vPos;
 	Fvector2		vPrevPos;
 	CUIStatic*		m_static;
-	u32 m_targetRenderFrame = u32(-1);
+	u32 m_skipSceneFrame = u32(-1);
 	void DrawCursor();
 	void			InitInternal				();
 public:
@@ -19,6 +19,7 @@ public:
 	virtual			~CUICursor					();
 	virtual void	OnRender					();
 	void DrawInRenderTarget();
+	void SuppressSceneCursorForFrame();
 	
 	Fvector2		GetCursorPositionDelta		();
 
