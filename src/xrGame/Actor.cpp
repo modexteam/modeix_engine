@@ -1116,6 +1116,8 @@ void CActor::g_Physics			(Fvector& _accel, float jump, float dt)
 	if(m_hit_slowmo<0)			m_hit_slowmo = 0.f;
 
 	accel.mul					(1.f-m_hit_slowmo);
+	if (UpdateLedgeGrab(dt))
+		return;
 
 	if(g_Alive())
 	{
@@ -2451,6 +2453,7 @@ void CActor::SetPhPosition(const Fmatrix &transform)
 
 void CActor::ForceTransform(const Fmatrix& m)
 {
+	m_ledgeGrabActive = false;
 	//if( !g_Alive() )
 	//			return;
 	//VERIFY(_valid(m));

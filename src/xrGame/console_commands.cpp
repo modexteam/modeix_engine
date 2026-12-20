@@ -201,7 +201,8 @@ public:
 
 // console commands
 extern u32 g_3d_pda;
-static xr_token pda_3d_tokens[] = {{"false", 0}, {"true", 1}, {nullptr, 0}};
+extern u32 g_ledge_grab;
+static xr_token game_bool_tokens[] = {{"false", 0}, {"true", 1}, {nullptr, 0}};
 
 class CCC_GameDifficulty : public CCC_Token {
 public:
@@ -2442,7 +2443,8 @@ void CCC_RegisterCommands()
 	// game
 	CMD3(CCC_Mask, "g_crouch_toggle", &psActorFlags, AF_CROUCH_TOGGLE);
 	CMD1(CCC_GameDifficulty, "g_game_difficulty");
-	CMD3(CCC_Token, "g_3d_pda", &g_3d_pda, pda_3d_tokens);
+	CMD3(CCC_Token, "g_3d_pda", &g_3d_pda, game_bool_tokens);
+	CMD3(CCC_Token, "g_ledge_grab", &g_ledge_grab, game_bool_tokens);
 
 	CMD3(CCC_Mask, "g_backrun", &psActorFlags, AF_RUN_BACKWARD);
 

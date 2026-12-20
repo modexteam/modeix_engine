@@ -98,7 +98,8 @@ void CActor::IR_OnKeyboardPress(int cmd)
 	{
 	case kJUMP:		
 		{
-			mstate_wishful |= mcJump;
+			if (!TryStartLedgeGrab())
+				mstate_wishful |= mcJump;
 		}break;
 	case kSPRINT_TOGGLE:	
 		{

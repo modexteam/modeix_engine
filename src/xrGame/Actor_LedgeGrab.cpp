@@ -1,0 +1,233 @@
+#include "StdAfx.h"
+#include "Actor.h"
+#include "CharacterPhysicsSupport.h"
+#include "PHMovementControl.h"
+#include "Level.h"
+#include "ui/UIGameCustom.h"
+#include "../xrEngine/CameraBase.h"
+#include "../xrEngine/GameMtlLib.h"
+#include "../xrCore/Collision/xrXRC.h"
+
+// Detection and cubic interpolation adapted from Demonized's Ledge Grabbing
+// (MIT; see doc/licenses/demonized-ledge-grabbing.txt).
+u32 g_ledge_grab = 0;
+
+namespace
+{
+constexpr float ixLedgeMinRise = 1.40f;
+constexpr float ixLedgeMaxRise = 2.53f;
+constexpr float ixLedgeReach = 1.05f;
+constexpr float ixLedgeDuration = 0.70f;
+constexpr float ixLedgeStep = 0.10f;
+constexpr float ixLedgeFloorGap = 0.06f;
+
+bool IxLedgeSolidTriangle(int id)
+{
+    const auto& tri = Level().ObjectSpace.GetStaticTris()[id];
+    return !GMLib.GetMaterialByIdx(tri.material)->Flags.test(SGameMtl::flPassable);
+}
+
+bool IxLedgeSurface(const Fvector& from, const Fvector& direction, float length, float& distance, Fvector& normal)
+{
+    auto& space = Level().ObjectSpace;
+    collide::rq_result hit;
+    if (!space.RayPick(from, direction, length, collide::rqtStatic, hit, nullptr) || hit.element < 0 ||
+        !IxLedgeSolidTriangle(hit.element))
+        return false;
+
+    const auto& tri = space.GetStaticTris()[hit.element];
+    const auto* vertices = space.GetStaticVerts();
+    normal.mknormal(vertices[tri.verts[0]], vertices[tri.verts[1]], vertices[tri.verts[2]]);
+    if (normal.dotproduct(direction) > 0.f)
+        normal.invert();
+    distance = hit.range;
+    return true;
+}
+
+bool IxLedgeClearance(CDB::COLLIDER& query, CActor& actor, const Fbox& actorBox, const Fvector& feet)
+{
+    auto& space = Level().ObjectSpace;
+    Fbox body;
+    body.min.add(feet, actorBox.min);
+    body.max.add(feet, actorBox.max);
+    // Leave a small contact tolerance for ground and the face we're touching.
+    body.min.add(Fvector().set(0.045f, 0.035f, 0.045f));
+    body.max.sub(Fvector().set(0.045f, 0.035f, 0.045f));
+    if (!space.GetBoundingVolume().contains(body))
+        return false;
+
+    Fvector center, halfSize;
+    body.get_CD(center, halfSize);
+    query.box_query(space.GetStaticModel(), center, halfSize);
+    for (int i = 0; i < query.r_count(); ++i)
+        if (IxLedgeSolidTriangle(query.r_begin()[i].id))
+            return false;
+
+    // Reject dynamic obstructions in the center and near the four corners.
+    const Fvector up{0.f, 1.f, 0.f};
+    for (int i = 0; i != 5; ++i)
+    {
+        Fvector probe{center.x, body.min.y, center.z};
+        if (i != 4)
+        {
+            probe.x += ((i & 1) ? 0.85f : -0.85f) * halfSize.x;
+            probe.z += ((i & 2) ? 0.85f : -0.85f) * halfSize.z;
+        }
+        collide::rq_result hit;
+        if (space.RayPick(probe, up, 2.f * halfSize.y, collide::rqtDyn, hit, &actor))
+            return false;
+    }
+    return true;
+}
+
+// Demonized's cubic Bézier interpolation, with repeated endpoints per leg
+// so the curve cannot cut through the corner of the obstacle.
+Fvector IxLedgeBezier(const Fvector& from, const Fvector& to, float t)
+{
+    clamp(t, 0.f, 1.f);
+    const float u = 1.f - t;
+    const float startWeight = u * u * u + 3.f * u * u * t;
+    const float endWeight = 3.f * u * t * t + t * t * t;
+    return {startWeight * from.x + endWeight * to.x,
+            startWeight * from.y + endWeight * to.y,
+            startWeight * from.z + endWeight * to.z};
+}
+
+bool IxLedgeClearSegment(CDB::COLLIDER& query, CActor& actor, const Fbox& box,
+    const Fvector& from, const Fvector& to)
+{
+    const int steps = 1 + int(from.distance_to(to) / ixLedgeStep);
+    for (int i = 1; i <= steps; ++i)
+    {
+        Fvector sample;
+        sample.lerp(from, to, float(i) / float(steps));
+        if (!IxLedgeClearance(query, actor, box, sample))
+            return false;
+    }
+    return true;
+}
+}
+
+bool CActor::TryStartLedgeGrab()
+{
+    if (m_ledgeGrabActive)
+        return true;
+    if (!g_ledge_grab || !IsGameTypeSingle() || !Local() || !g_Alive() || Holder() ||
+        Level().IsDemoPlay() || Level().CurrentControlEntity() != this || !HUDview() || cam_active != eacFirstEye ||
+        (mstate_real & (mcClimb | mcCrouch | mcFall)) || (CurrentGameUI() && CurrentGameUI()->TopInputReceiver()))
+        return false;
+
+    auto* movement = character_physics_support()->movement();
+    if (movement->bNonInteractiveMode || !movement->CharacterExist() || movement->Environment() == CPHMovementControl::peInAir)
+        return false;
+
+    Fvector start;
+    movement->GetPosition(start);
+    const Fbox box = movement->Box();
+    Fvector forward = cam_Active()->vDirection;
+    forward.y = 0.f;
+    if (forward.square_magnitude() < 0.01f)
+        return false;
+    forward.normalize();
+    const Fvector down{0.f, -1.f, 0.f};
+    const float radius = _max((box.max.x - box.min.x) * 0.5f, (box.max.z - box.min.z) * 0.5f);
+
+    Fvector chest = start;
+    chest.y += 1.15f;
+    Fvector normal;
+    float wallDistance;
+    // Donor thresholds: near-vertical wall (10 degrees), usable top (30 degrees).
+    if (!IxLedgeSurface(chest, forward, ixLedgeReach, wallDistance, normal) ||
+        _abs(normal.y) > 0.174f || wallDistance < radius - 0.06f)
+        return false;
+
+    CDB::COLLIDER query;
+    query.box_options(CDB::OPT_FULL_TEST);
+    // Like the donor, scan inward above the edge; accept only a supported flat landing.
+    for (int i = 0; i != 4; ++i)
+    {
+        Fvector probe;
+        probe.mad(start, forward, wallDistance + radius + 0.08f + float(i) * 0.10f);
+        probe.y += ixLedgeMaxRise + 0.02f;
+        float depth;
+        if (!IxLedgeSurface(probe, down, ixLedgeMaxRise - ixLedgeMinRise + 0.02f, depth, normal) || normal.y < 0.866f)
+            continue;
+        Fvector end = probe;
+        end.y -= depth - ixLedgeFloorGap;
+
+        bool supported = true;
+        for (int x : {-1, 1})
+            for (int z : {-1, 1})
+            {
+                Fvector side{end.x + float(x) * radius * 0.65f, end.y + 0.12f, end.z + float(z) * radius * 0.65f};
+                float sideDepth;
+                if (!IxLedgeSurface(side, down, 0.31f, sideDepth, normal) || normal.y < 0.866f || _abs(sideDepth - 0.18f) > 0.10f)
+                    supported = false;
+            }
+        if (!supported)
+            continue;
+
+        Fvector lift{start.x, end.y + 0.14f, start.z};
+        Fvector cross{end.x, lift.y, end.z};
+        if (!IxLedgeClearSegment(query, *this, box, start, lift) || !IxLedgeClearSegment(query, *this, box, lift, cross) ||
+            !IxLedgeClearSegment(query, *this, box, cross, end))
+            continue;
+
+        m_ledgeGrabPath[0] = start;
+        m_ledgeGrabPath[1] = lift;
+        m_ledgeGrabPath[2] = cross;
+        m_ledgeGrabPath[3] = end;
+        m_ledgeGrabBox = box;
+        m_ledgeGrabElapsed = 0.f;
+        m_ledgeGrabActive = true;
+        StopAnyMove();
+        movement->SetVelocity(Fvector().set(0.f, 0.f, 0.f));
+        return true;
+    }
+    return false;
+}
+
+bool CActor::UpdateLedgeGrab(float dt)
+{
+    if (!m_ledgeGrabActive)
+        return false;
+
+    auto* movement = character_physics_support()->movement();
+    if (!g_ledge_grab || !g_Alive() || Holder() || !HUDview() || cam_active != eacFirstEye ||
+        movement->bNonInteractiveMode || !movement->CharacterExist() || (CurrentGameUI() && CurrentGameUI()->TopInputReceiver()))
+    {
+        m_ledgeGrabActive = false;
+        return false;
+    }
+
+    const auto sample = [this](float t)
+    {
+        if (t < 0.53f)
+            return IxLedgeBezier(m_ledgeGrabPath[0], m_ledgeGrabPath[1], t / 0.53f);
+        if (t < 0.90f)
+            return IxLedgeBezier(m_ledgeGrabPath[1], m_ledgeGrabPath[2], (t - 0.53f) / 0.37f);
+        return IxLedgeBezier(m_ledgeGrabPath[2], m_ledgeGrabPath[3], (t - 0.90f) / 0.10f);
+    };
+    const float t = _min(m_ledgeGrabElapsed / ixLedgeDuration, 1.f);
+    const Fvector current = sample(t);
+    const float elapsed = _min(m_ledgeGrabElapsed + _min(dt, 0.035f), ixLedgeDuration);
+    const float nextT = _min(elapsed / ixLedgeDuration, 1.f);
+    const Fvector next = sample(nextT);
+    Fvector physical;
+    movement->GetPosition(physical);
+    CDB::COLLIDER query;
+    query.box_options(CDB::OPT_FULL_TEST);
+    if (physical.distance_to_sqr(current) > 0.12f * 0.12f ||
+        !IxLedgeClearSegment(query, *this, m_ledgeGrabBox, physical, next))
+    {
+        m_ledgeGrabActive = false;
+        return false;
+    }
+    StopAnyMove();
+    movement->SetVelocity(Fvector().set(0.f, 0.f, 0.f));
+    movement->SetPosition(next);
+    Position().set(next);
+    m_ledgeGrabElapsed = elapsed;
+    m_ledgeGrabActive = nextT < 1.f;
+    return true;
+}

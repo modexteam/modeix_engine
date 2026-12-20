@@ -688,6 +688,13 @@ virtual	bool				can_validate_position_on_spawn	(){return false;}
 	//////////////////////////////////////////////////////////////////////////
 	// Actor physics
 	//////////////////////////////////////////////////////////////////////////
+private:
+	bool TryStartLedgeGrab();
+	bool UpdateLedgeGrab(float dt);
+	bool m_ledgeGrabActive = false;
+	float m_ledgeGrabElapsed = 0.f;
+	Fvector m_ledgeGrabPath[4]{};
+	Fbox m_ledgeGrabBox{};
 public:
 			void			g_Physics		(Fvector& accel, float jump, float dt);
 	virtual void			ForceTransform	(const Fmatrix &m);
