@@ -405,7 +405,7 @@ void CUIPdaWnd::Show(bool status)
 	if(status)
 	{
 		InventoryUtilities::SendInfoToActor	("ui_pda");
-		if (auto* actor = Actor(); actor && psDeviceFlags.test(rsR4) && actor->GetPDA() && actor->GetPDA()->HasPdaScreen())
+		if (auto* actor = Actor(); actor && actor->HUDview() && actor->GetPDA() && actor->GetPDA()->CanEquipPdaScreen())
 		{
 			auto& inventory = actor->inventory();
 			if (inventory.GetActiveSlot() != PDA_SLOT)

@@ -217,16 +217,50 @@ void CPda::OnAnimationEnd(u32 state)
 
 bool CPda::render_item_3d_ui_query()
 {
-	// The PDA uses a dedicated DX11 screen pass, not the detector HUD pass.
+	// The PDA uses a dedicated screen pass, not the detector HUD pass.
 	return false;
 }
 
 void CPda::render_item_3d_ui()
 {}
 
+u32 g_3d_pda = 0;
+
+bool CPda::HasPdaScreen() const
+{
+	// R1 is selected when neither the R2 nor the R4 renderer flag is set.
+	return g_3d_pda && m_screenRenderTarget &&
+		(psDeviceFlags.test(rsR4) || !psDeviceFlags.test(rsR2));
+}
+
+bool CPda::CanEquipPdaScreen() const
+{
+	if (!HasPdaScreen())
+		return false;
+
+	auto* hands = g_player_hud ? g_player_hud->GetModel() : nullptr;
+	if (!hands)
+		return false;
+
+	// Camera effects in anims/ are not cycles on the HUD hand skeleton.
+	for (LPCSTR alias : {"anm_show", "anm_idle", "anm_hide"})
+	{
+		if (!pSettings->line_exist(HudSection().c_str(), alias))
+			return false;
+		string512 motion;
+		_GetItem(pSettings->r_string(HudSection().c_str(), alias), 0, motion);
+		if (!hands->ID_Cycle_Safe(motion).valid())
+		{
+			Msg("! 3D PDA: missing HUD hand motion '%s'; keeping the 2D PDA", motion);
+			return false;
+		}
+	}
+	return true;
+}
+
 bool CPda::CanRenderPdaScreen()
 {
-	if (!m_screenRenderTarget || !H_Parent() || H_Parent() != Level().CurrentViewEntity() ||
+	if (!HasPdaScreen() || !H_Parent() || H_Parent() != Level().CurrentViewEntity() ||
 		H_Parent() != Level().CurrentControlEntity() || !HudItemData() || GetState() != eIdle)
 		return false;
 	auto* ui = CurrentGameUI();

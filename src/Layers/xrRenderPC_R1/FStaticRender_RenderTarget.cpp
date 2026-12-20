@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "FStaticRender_RenderTarget.h"
 #include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/CustomHUD.h"
 #include "../xrRender/blender_fxaa.h"
 
 static LPCSTR		RTname			= "$user$rendertarget";
@@ -56,6 +57,8 @@ BOOL CRenderTarget::Create()
 	while (rtHeight % 2)
 		rtHeight--;
 	Msg("* SSample: %dx%d", rtWidth, rtHeight);
+
+	RT_pda.create("$user$ui_pda", Device.TargetWidth, Device.TargetHeight, D3DFMT_A8R8G8B8);
 
 	// Bufferts
 	RT.create			(RTname,			rtWidth,rtHeight,D3DFMT_X8R8G8B8);
@@ -249,6 +252,22 @@ BOOL CRenderTarget::Perform		()
 #define SHOWX(a)	Msg			("%s %x",#a,a);
 void CRenderTarget::Begin		()
 {
+	// Update the texture before R1 submits the model that samples it.
+	const bool drawPda = RT_pda->pRT && RT_pda->valid() && g_hud && g_hud->RenderPdaScreenQuery();
+	D3DVIEWPORT9 savedViewport{};
+	if (drawPda)
+	{
+		CHK_DX(RDevice->GetViewport(&savedViewport));
+		RCache.set_ZB(nullptr);
+		RCache.set_RT(RT_pda->pRT);
+		const D3DVIEWPORT9 viewport{0, 0, Device.TargetWidth, Device.TargetHeight, 0.f, 1.f};
+		CHK_DX(RDevice->SetViewport(&viewport));
+		RCache.set_CullMode(CULL_NONE);
+		RCache.set_Stencil(FALSE);
+		RCache.set_ColorWriteEnable();
+		CHK_DX(RDevice->Clear(0, nullptr, D3DCLEAR_TARGET, D3DCOLOR_XRGB(0, 0, 0), 1.f, 0));
+		g_hud->RenderPdaScreen();
+	}
 	if (!Perform())	
 	{
 		// Base RT
@@ -263,6 +282,8 @@ void CRenderTarget::Begin		()
 		curWidth				= rtWidth;
 		curHeight				= rtHeight;
 	}
+	if (drawPda)
+		CHK_DX(RDevice->SetViewport(&savedViewport));
 	Device.Clear				();
 }
 

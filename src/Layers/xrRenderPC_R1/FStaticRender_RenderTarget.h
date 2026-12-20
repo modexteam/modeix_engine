@@ -17,6 +17,7 @@ private:
 	ref_rt				RTTemp;
 	ref_rt				RT_color_map;
 	ref_rt				RT_distort;
+	ref_rt RT_pda;
 
 	//FXAA
 	ref_shader s_fxaa;

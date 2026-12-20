@@ -43,7 +43,8 @@ public:
 	virtual void OnAnimationEnd(u32 state) override;
  virtual void render_item_3d_ui() override;
 virtual bool render_item_3d_ui_query() override;
-	bool HasPdaScreen() const { return m_screenRenderTarget; }
+	bool HasPdaScreen() const;
+	bool CanEquipPdaScreen() const;
 	bool CanRenderPdaScreen();
 	void DrawPdaScreen();
 
