@@ -1,40 +1,15 @@
-# ======================
-# speexdsp
-# ======================
-find_package(SpeexDSP QUIET)
+# Prefer an installed CMake package, then the distribution's pkg-config module.
+find_package(SpeexDSP CONFIG QUIET)
 
 if(NOT TARGET SpeexDSP::speexdsp)
+    find_package(PkgConfig QUIET)
     if(PkgConfig_FOUND)
-        pkg_check_modules(SPEEXDSP QUIET speexdsp)
+        pkg_check_modules(SPEEXDSP QUIET IMPORTED_TARGET speexdsp)
     endif()
 
-    if(SPEEXDSP_FOUND)
-        message(STATUS "Using system speexdsp from pkg-config")
-
-        add_library(SpeexDSP::speexdsp INTERFACE IMPORTED)
-        set_target_properties(SpeexDSP::speexdsp PROPERTIES
-            INTERFACE_INCLUDE_DIRECTORIES "${SPEEXDSP_INCLUDE_DIRS}"
-            INTERFACE_LINK_LIBRARIES "${SPEEXDSP_LIBRARIES}"
-        )
-    else()
-        message(STATUS "speexdsp not found, fetching from source...")
-        FetchContent_Declare(
-            speexdsp
-            GIT_REPOSITORY https://github.com/thewh1teagle/speexdsp.git
-            GIT_TAG        feat/add-cmake
-        )
-        FetchContent_MakeAvailable(speexdsp)
-
-        if(TARGET speexdsp)
-        target_include_directories(speexdsp PUBLIC
-            ${speexdsp_SOURCE_DIR}/include
-            ${speexdsp_SOURCE_DIR}/libspeexdsp
-        )
-
-        if(NOT TARGET SpeexDSP::speexdsp)
-            add_library(SpeexDSP::speexdsp ALIAS speexdsp)
-        endif()
-endif()
-        
+    if(NOT TARGET PkgConfig::SPEEXDSP)
+        message(FATAL_ERROR "SpeexDSP development files not found. On Debian/Ubuntu install pkg-config and libspeexdsp-dev, then rerun CMake.")
     endif()
+
+    add_library(SpeexDSP::speexdsp ALIAS PkgConfig::SPEEXDSP)
 endif()

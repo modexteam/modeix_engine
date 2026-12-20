@@ -141,7 +141,7 @@ jobs:
           chmod +x llvm.sh
           sudo ./llvm.sh 18
           sudo apt-get update
-          sudo apt-get install -y clang-18 lldb-18 lld-18 libc++-18-dev libc++abi-18-dev
+          sudo apt-get install -y clang-18 lldb-18 lld-18 libc++-18-dev libc++abi-18-dev pkg-config libspeexdsp-dev
 
       - name: Set Clang 18 as default
         run: |
