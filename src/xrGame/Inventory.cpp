@@ -537,7 +537,10 @@ void CInventory::Activate_deffered	(u32 slot, u32 _frame)
 
 bool CInventory::CanActivateSlot(u16 slot) const
 {
-	if (m_slots[slot].CanBeActivated())
+	const auto it = m_slots.find(slot);
+	if (it == m_slots.end())
+		return false;
+	if (it->second.CanBeActivated())
 		return true;
 
 	// Legacy 2D PDA configs can mark this slot inactive.
