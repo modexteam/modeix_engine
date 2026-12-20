@@ -411,7 +411,8 @@ bool CInventory::Slot(u16 slot_id, PIItem pIItem, bool bNotActivate, bool strict
 		m_slots[pIItem->CurrSlot()].m_pIItem = nullptr;
 	}
 
-	if (((m_iActiveSlot==slot_id) ||(m_iActiveSlot==NO_ACTIVE_SLOT) && m_iNextActiveSlot==NO_ACTIVE_SLOT) && (!bNotActivate))
+	const bool playerPdaSlot = slot_id == PDA_SLOT && m_pOwner->cast_actor();
+	if (!playerPdaSlot && (m_iActiveSlot == slot_id || (m_iActiveSlot == NO_ACTIVE_SLOT && m_iNextActiveSlot == NO_ACTIVE_SLOT)) && !bNotActivate)
 	{
 #ifdef DEBUG
 		Msg("---To Slot: activating slot [%d], Frame[%d]", slot_id, Device.dwFrame);

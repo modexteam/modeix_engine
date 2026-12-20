@@ -69,6 +69,9 @@ void CUICursor::InitInternal()
 u32 last_render_frame = 0;
 void CUICursor::OnRender	()
 {
+	if (m_targetRenderFrame == Device.dwFrame)
+		return;
+
 	g_btnHint->OnRender();
 	g_statHint->OnRender();
 
@@ -89,6 +92,19 @@ void CUICursor::OnRender	()
 	}
 #endif
 
+	DrawCursor();
+}
+
+void CUICursor::DrawInRenderTarget()
+{
+	if (!IsVisible())
+		return;
+	DrawCursor();
+	m_targetRenderFrame = Device.dwFrame;
+}
+
+void CUICursor::DrawCursor()
+{
 	m_static->SetWndPos	(vPos);
 	m_static->Update	();
 	m_static->Draw		();

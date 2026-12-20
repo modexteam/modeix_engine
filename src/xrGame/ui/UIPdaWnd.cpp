@@ -15,6 +15,7 @@
 #include "../../xrUI/xrUIXmlParser.h"
 #include "../../xrUI/UIXmlInit.h"
 #include "../../xrUI/ui_defs.h"
+#include "../../xrUI/UICursor.h"
 #include "UIInventoryUtilities.h"
 
 #include "../Level.h"
@@ -419,8 +420,9 @@ void CUIPdaWnd::Show(bool status)
 	{
 		InventoryUtilities::SendInfoToActor	("ui_pda");
 		// Equip on the main game frame, after the dialog holder finishes opening.
-		m_pdaEquipPending = true;
-		m_pdaEquipChecked = false;
+		auto* actor = Actor();
+		auto* pda = actor ? actor->GetPDA() : nullptr;
+		m_pdaEquipPending = pda && actor->g_Alive() && actor->HUDview() && pda->CanEquipPdaScreen();
 		m_pdaScreenReported = false;
 		m_pdaEquipStarted = m_pdaEquipNextTry = Device.dwTimeGlobal;
 
@@ -450,11 +452,20 @@ void CUIPdaWnd::Show(bool status)
 
 void CUIPdaWnd::UpdatePdaEquip()
 {
-	if (Device.Paused() || (!m_pdaEquipPending && !m_pdaRequestedSlot))
+	if (Device.Paused())
 		return;
 
 	auto* actor = Actor();
 	auto* pda = actor ? actor->GetPDA() : nullptr;
+	// A saved/auto-selected PDA isn't an open 3D PDA session.
+	if (!IsShown() && !m_pdaRequestedSlot && pda && actor->g_Alive() &&
+		actor->inventory().GetNextActiveSlot() == PDA_SLOT)
+	{
+		actor->inventory().Activate(NO_ACTIVE_SLOT);
+		return;
+	}
+	if (!m_pdaEquipPending && !m_pdaRequestedSlot)
+		return;
 	if (m_pdaRequestedSlot && (!IsShown() || !pda || !actor->HUDview() || !pda->HasPdaScreen()))
 		m_pdaReleasePending = true;
 
@@ -486,16 +497,7 @@ void CUIPdaWnd::UpdatePdaEquip()
 		m_pdaEquipPending = false;
 		return;
 	}
-	if (!m_pdaEquipChecked)
-	{
-		m_pdaEquipChecked = true;
-		if (!pda->CanEquipPdaScreen())
-		{
-			m_pdaEquipPending = false;
-			return;
-		}
-	}
-	else if (!pda->HasPdaScreen())
+	if (!pda->HasPdaScreen())
 	{
 		m_pdaEquipPending = false;
 		return;
@@ -503,7 +505,7 @@ void CUIPdaWnd::UpdatePdaEquip()
 
 	const u32 now = Device.dwTimeGlobal;
 	auto& inventory = actor->inventory();
-	if (inventory.GetActiveSlot() == PDA_SLOT && pda->CanRenderPdaScreen())
+	if (m_pdaScreenReported)
 	{
 		m_pdaEquipPending = false;
 		return;
@@ -675,7 +677,7 @@ void CUIPdaWnd::Show_MapLegendWnd( bool status )
 
 void CUIPdaWnd::Draw()
 {
-    if (m_renderOnHudFrame == Device.dwFrame)
+    if (m_pdaEquipPending || m_renderOnHudFrame == Device.dwFrame)
         return;
 
     DrawContents();
@@ -698,6 +700,8 @@ void CUIPdaWnd::DrawOnHud()
     DrawContents();
     if (m_pdaScreenBackground)
         UIMainPdaFrame->TextureOn();
+    if (GetHolder() && GetHolder()->TopInputReceiver() == this)
+        GetUICursor().DrawInRenderTarget();
 }
 
 void CUIPdaWnd::DrawContents()

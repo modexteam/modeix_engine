@@ -69,7 +69,6 @@ private:
 	bool m_pdaRequestedSlot = false;
 	bool m_pdaReleasePending = false;
 	bool m_pdaEquipPending = false;
-	bool m_pdaEquipChecked = false;
 	bool m_pdaScreenReported = false;
 	u32 m_pdaEquipStarted = 0;
 	u32 m_pdaEquipNextTry = 0;

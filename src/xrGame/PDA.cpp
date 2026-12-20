@@ -131,7 +131,9 @@ void CPda::OnActiveItem()
 		H_Parent() != Level().CurrentControlEntity())
 		return;
 
-	SwitchState(eShowing);
+	auto* ui = CurrentGameUI();
+	if (HasPdaScreen() && ui && ui->PdaMenu().IsShown())
+		SwitchState(eShowing);
 }
 
 void CPda::OnHiddenItem()
@@ -142,7 +144,8 @@ void CPda::OnHiddenItem()
 		H_Parent() != Level().CurrentControlEntity())
 		return;
 
-	SwitchState(eHiding);
+	if (!IsHidden() && !IsHiding())
+		SwitchState(eHiding);
 }
 
 void CPda::OnStateSwitch(u32 S)
