@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="doc/assets/mode-ix-banner.svg" alt="Mode-IX Engine — форк IX-Ray 1.3.4, мастерская s1lwin" width="960" />
+  <img src="../doc/assets/mode-ix-banner.svg" alt="Mode-IX Engine — форк IX-Ray 1.3.4, мастерская s1lwin" width="960" />
   <h1>Mode-IX Engine</h1>
   <p><strong>Глобальная переработка IX-Ray 1.3.4 под проекты модмейкера s1lwin</strong></p>
   <p>
