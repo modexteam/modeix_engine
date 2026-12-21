@@ -697,6 +697,7 @@ private:
 	Fvector m_ledgeGrabPath[4]{};
 	Fbox m_ledgeGrabBox{};
 public:
+	float LedgeGrabProgress() const;
 			void			g_Physics		(Fvector& accel, float jump, float dt);
 	virtual void			ForceTransform	(const Fmatrix &m);
 			void			SetPhPosition	(const Fmatrix& pos);

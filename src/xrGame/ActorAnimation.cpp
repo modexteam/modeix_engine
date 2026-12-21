@@ -357,6 +357,10 @@ void CActor::g_SetAnimation( u32 mstate_rl )
 
 		return;
 	}
+	// Select the existing CoP climb cycle for the model only; do not enter ladder physics.
+	if (m_ledgeGrabActive)
+		mstate_rl = mcClimb | mcFwd;
+
 	STorsoWpn::eMovingState	moving_idx 		= STorsoWpn::eIdle;
 	SActorState*					ST 		= 0;
 	SAnimState*						AS 		= 0;

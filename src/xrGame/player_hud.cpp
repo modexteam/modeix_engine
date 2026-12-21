@@ -3,6 +3,7 @@
 #include "HudItem.h"
 #include "../../xrUI/ui_base.h"
 #include "Actor.h"
+#include "LedgeGrabPose.h"
 #include "ActorCondition.h"
 #include "physic_item.h"
 #include "ActorEffector.h"
@@ -1609,6 +1610,19 @@ void player_hud::update(const Fmatrix& cam_trans)
 	update_additional				(trans);
 	update_weapon_build_sway		(trans);
 	update_bodding_hud				(trans);
+
+    if (const auto* actor = smart_cast<CActor*>(Level().CurrentViewEntity()))
+    {
+        const float progress = actor->LedgeGrabProgress();
+        if (progress >= 0.f && actor->HUDview() && !m_animator_item)
+        {
+            const auto pose = LedgeGrabPose::Sample(progress);
+            Fmatrix offset;
+            offset.setHPB(0.f, pose.pitch, 0.f);
+            offset.c.set(0.f, pose.up, pose.forward);
+            trans.mulB_43(offset);
+        }
+    }
 
 
 	{

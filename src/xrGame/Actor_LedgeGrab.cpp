@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "Actor.h"
+#include "LedgeGrabPose.h"
 #include "ActorEffector.h"
 #include "CharacterPhysicsSupport.h"
 #include "PHMovementControl.h"
@@ -19,7 +20,6 @@ namespace
 constexpr float ixLedgeMinRise = 0.65f;
 constexpr float ixLedgeMaxRise = 2.53f;
 constexpr float ixLedgeReach = 1.45f;
-constexpr float ixLedgeDuration = 0.70f;
 constexpr float ixLedgeStep = 0.10f;
 constexpr float ixLedgeFloorGap = 0.06f;
 constexpr LPCSTR ixLedgeCamera = "camera_effects\\modeix_ledge_climb.anm";
@@ -288,6 +288,11 @@ bool CActor::TryStartLedgeGrab()
     return IxLedgeReject(rejection ? rejection : "no solid wall within reach (1.45 m)");
 }
 
+float CActor::LedgeGrabProgress() const
+{
+    return m_ledgeGrabActive ? m_ledgeGrabElapsed / LedgeGrabPose::duration : -1.f;
+}
+
 void CActor::CancelLedgeGrab()
 {
     if (m_ledgeGrabActive && HasCameraEffector())
@@ -316,10 +321,10 @@ bool CActor::UpdateLedgeGrab(float dt)
             return IxLedgeBezier(m_ledgeGrabPath[1], m_ledgeGrabPath[2], (t - 0.53f) / 0.37f);
         return IxLedgeBezier(m_ledgeGrabPath[2], m_ledgeGrabPath[3], (t - 0.90f) / 0.10f);
     };
-    const float t = _min(m_ledgeGrabElapsed / ixLedgeDuration, 1.f);
+    const float t = _min(m_ledgeGrabElapsed / LedgeGrabPose::duration, 1.f);
     const Fvector current = sample(t);
-    const float elapsed = _min(m_ledgeGrabElapsed + _min(dt, 0.035f), ixLedgeDuration);
-    const float nextT = _min(elapsed / ixLedgeDuration, 1.f);
+    const float elapsed = _min(m_ledgeGrabElapsed + _min(dt, 0.035f), LedgeGrabPose::duration);
+    const float nextT = _min(elapsed / LedgeGrabPose::duration, 1.f);
     const Fvector next = sample(nextT);
     Fvector physical;
     movement->GetPosition(physical);
