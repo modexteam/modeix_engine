@@ -2,7 +2,13 @@
 
 namespace LedgeGrabPose
 {
-constexpr float duration = 0.70f;
+inline float GripWeight(float progress)
+{
+    const float t = progress < 0.32f ? (progress - 0.15f) / 0.17f : (0.78f - progress) / 0.18f;
+    if (t <= 0.f) return 0.f;
+    if (t >= 1.f) return 1.f;
+    return t * t * (3.f - 2.f * t);
+}
 
 struct Pose
 {

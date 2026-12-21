@@ -1680,6 +1680,22 @@ bool player_hud::UpdateParkourHands(const Fmatrix& camera, float progress)
     const Fvector defaultOffset{0.f, 0.f, -0.1f};
     offset.c = READ_IF_EXISTS(pSettings, r_fvector3, "parkour", "hands_offset", defaultOffset);
     m_parkourHandsTransform.mul(camera, offset);
+    if (const auto* actor = Actor())
+    {
+        const auto left = bones->LL_BoneID("l_hand");
+        const auto right = bones->LL_BoneID("r_hand");
+        Fvector palms;
+        palms.lerp(bones->LL_GetTransform(left).c, bones->LL_GetTransform(right).c, 0.5f);
+        Fvector worldPalms;
+        m_parkourHandsTransform.transform_tiny(worldPalms, palms);
+        Fvector correction;
+        correction.sub(actor->LedgeGrabGripPoint(), worldPalms);
+        const float limit = ParkourSettings::Number("hands_grip_limit", 0.65f, 0.f, 1.2f);
+        if (correction.square_magnitude() > limit * limit)
+            correction.normalize().mul(limit);
+        const float weight = LedgeGrabPose::GripWeight(progress);
+        m_parkourHandsTransform.c.mad(correction, weight);
+    }
     return true;
 }
 

@@ -6,6 +6,11 @@
 int main()
 {
     using LedgeGrabPose::Sample;
+    using LedgeGrabPose::GripWeight;
+    assert(GripWeight(0.f) == 0.f && GripWeight(1.f) == 0.f);
+    assert(GripWeight(0.25f) > 0.f && GripWeight(0.25f) < 1.f);
+    assert(GripWeight(0.45f) == 1.f);
+    assert(GripWeight(0.7f) > 0.f && GripWeight(0.7f) < 1.f);
     for (const float time : {-1.f, 0.f, 1.f, 2.f})
     {
         const auto pose = Sample(time);

@@ -1,16 +1,18 @@
 [parkour]
 min_height = 0.65
-max_height = 2.53
+max_height = 3.10
 reach = 1.45
 clearance_step = 0.10
 landing_gap = 0.06
-duration = 0.70
+duration = 1.20
+duration_per_meter = 0.18
 camera_motion = camera_effects\modeix_ledge_climb.anm
 camera_strength = 0.30
 hands_omf = anomaly_weapons\hud_hands_animation\climbing_in
 hands_motion = climbing_in
 ; Optional override visual, otherwise use the current Mode-IX HUD hands.
 ; hands_visual = ...
+hands_grip_limit = 0.65
 hands_offset = 0, 0, -0.10
 sound_enabled = true
 sound_fraction = 0.30232558 ; Demonized cue: frame 26 of 86

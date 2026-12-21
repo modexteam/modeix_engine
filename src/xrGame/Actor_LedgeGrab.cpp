@@ -148,7 +148,7 @@ bool CActor::TryStartLedgeGrab()
         return IxLedgeReject("physics character is non-interactive");
 
     const float ixLedgeMinRise = ParkourSettings::Number("min_height", 0.65f, 0.25f, 2.5f);
-    const float ixLedgeMaxRise = ParkourSettings::Number("max_height", 2.53f, ixLedgeMinRise, 3.5f);
+    const float ixLedgeMaxRise = ParkourSettings::Number("max_height", 3.10f, ixLedgeMinRise, 3.5f);
     const float ixLedgeReach = ParkourSettings::Number("reach", 1.45f, 0.3f, 2.f);
     const float ixLedgeFloorGap = ParkourSettings::Number("landing_gap", 0.06f, 0.02f, 0.12f);
     Fvector start;
@@ -193,7 +193,7 @@ bool CActor::TryStartLedgeGrab()
         Fvector forward;
         forward.mad(facing, right, angle).normalize();
         float wallDistance = ixLedgeReach + 1.f;
-        for (float height : {0.24f, 0.45f, 0.65f, 0.85f, 1.05f, 1.25f, 1.45f})
+        for (float height : {0.24f, 0.45f, 0.65f, 0.85f, 1.05f, 1.25f, 1.45f, 1.70f, 1.95f, 2.20f, 2.45f, 2.70f})
         {
             Fvector origin = start;
             origin.y += height;
@@ -235,6 +235,18 @@ bool CActor::TryStartLedgeGrab()
                 continue;
             }
 
+            // Find the walkable top just behind the measured face, not at the feet destination.
+            Fvector grip;
+            grip.mad(start, forward, edgeDistance + 0.09f);
+            grip.y = end.y + 0.17f;
+            float gripDepth;
+            if (!IxLedgeSurface(rayQuery, grip, down, 0.36f, gripDepth, normal) || normal.y < 0.866f)
+            {
+                rejection = "no support immediately behind the lip";
+                continue;
+            }
+            grip.y -= gripDepth;
+
             bool supported = true;
             for (int x : {-1, 1})
                 for (int z : {-1, 1})
@@ -259,13 +271,15 @@ bool CActor::TryStartLedgeGrab()
                 continue;
             }
 
+            m_ledgeGrabGrip = grip;
             m_ledgeGrabPath[0] = start;
             m_ledgeGrabPath[1] = lift;
             m_ledgeGrabPath[2] = cross;
             m_ledgeGrabPath[3] = end;
             m_ledgeGrabBox = box;
             m_ledgeGrabElapsed = 0.f;
-            m_ledgeGrabDuration = ParkourSettings::Duration();
+            m_ledgeGrabDuration = ParkourSettings::Duration() +
+                _max(0.f, end.y - start.y - 1.f) * ParkourSettings::Number("duration_per_meter", 0.18f, 0.f, 0.6f);
             m_ledgeGrabSoundPlayed = false;
             m_ledgeGrabSoundAt = ParkourSettings::Number("sound_fraction", 26.f / 86.f, 0.f, 1.f);
             m_ledgeGrabActive = true;

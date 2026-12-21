@@ -698,9 +698,11 @@ private:
 	float m_ledgeGrabSoundAt = 0.30f;
 	bool m_ledgeGrabSoundPlayed = false;
 	Fvector m_ledgeGrabPath[4]{};
+	Fvector m_ledgeGrabGrip{};
 	Fbox m_ledgeGrabBox{};
 public:
 	float LedgeGrabProgress() const;
+	const Fvector& LedgeGrabGripPoint() const { return m_ledgeGrabGrip; }
 			void			g_Physics		(Fvector& accel, float jump, float dt);
 	virtual void			ForceTransform	(const Fmatrix &m);
 			void			SetPhPosition	(const Fmatrix& pos);
