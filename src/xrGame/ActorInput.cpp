@@ -101,6 +101,7 @@ void CActor::IR_OnKeyboardPress(int cmd)
 	{
 	case kJUMP:		
 		{
+			m_ledgeGrabNextRetry = Device.dwTimeGlobal + 120;
 			if (!TryStartLedgeGrab())
 				mstate_wishful |= mcJump;
 			else
@@ -365,6 +366,16 @@ void CActor::IR_OnKeyboardHold(int cmd)
 	{
 		return;
 	}
+
+    // Keep the normal jump on press. Holding jump retries as the actor approaches the lip.
+    extern u32 g_ledge_grab;
+    if (cmd == kJUMP && g_ledge_grab && s32(Device.dwTimeGlobal - m_ledgeGrabNextRetry) >= 0)
+    {
+        m_ledgeGrabNextRetry = Device.dwTimeGlobal + 120;
+        if (TryStartLedgeGrab())
+            inventory().Action(kWPN_FIRE, CMD_STOP);
+        return;
+    }
 
 	float LookFactor = GetLookFactor();
 	switch(cmd)

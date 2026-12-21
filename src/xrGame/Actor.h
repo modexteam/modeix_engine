@@ -693,6 +693,7 @@ private:
 	bool UpdateLedgeGrab(float dt);
 	void CancelLedgeGrab();
 	bool m_ledgeGrabActive = false;
+	u32 m_ledgeGrabNextRetry = 0;
 	float m_ledgeGrabElapsed = 0.f;
 	float m_ledgeGrabDuration = 0.7f;
 	float m_ledgeGrabSoundAt = 0.30f;

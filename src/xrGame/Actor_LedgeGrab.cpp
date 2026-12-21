@@ -192,115 +192,141 @@ bool CActor::TryStartLedgeGrab()
     {
         Fvector forward;
         forward.mad(facing, right, angle).normalize();
-        float wallDistance = ixLedgeReach + 1.f;
-        for (float height : {0.24f, 0.45f, 0.65f, 0.85f, 1.05f, 1.25f, 1.45f, 1.70f, 1.95f, 2.20f, 2.45f, 2.70f})
+        // Reach is measured from the front of the collision box, not its centre.
+        const float bodyReach = _abs(forward.x) * (box.max.x - box.min.x) * 0.5f +
+            _abs(forward.z) * (box.max.z - box.min.z) * 0.5f;
+        const float maxDistance = ixLedgeReach + bodyReach;
+        constexpr float rayBackoff = 0.10f;
+        const auto face = [&](float y, float& distance, float& alignment)
         {
-            Fvector origin = start;
-            origin.y += height;
-            float distance;
-            if (IxLedgeSurface(rayQuery, origin, forward, ixLedgeReach, distance, normal) &&
-                _abs(normal.y) <= 0.35f)
-                wallDistance = _min(wallDistance, distance);
+            Fvector origin;
+            origin.mad(start, forward, -rayBackoff);
+            origin.y = y;
+            if (!IxLedgeSurface(rayQuery, origin, forward, maxDistance + rayBackoff, distance, normal))
+                return false;
+            distance -= rayBackoff;
+            alignment = -normal.dotproduct(forward);
+            return distance >= -0.025f && _abs(normal.y) <= 0.35f && alignment >= 0.40f;
+        };
+        constexpr float heights[] = {0.24f, 0.45f, 0.65f, 0.85f, 1.05f, 1.25f, 1.45f, 1.70f, 1.95f, 2.20f, 2.45f, 2.70f};
+        float wallDistances[sizeof(heights) / sizeof(*heights)];
+        int wallCount = 0;
+        for (float height : heights)
+        {
+            float distance, alignment;
+            if (face(start.y + height, distance, alignment))
+            {
+                bool duplicate = false;
+                for (int i = 0; i < wallCount; ++i)
+                    duplicate |= _abs(wallDistances[i] - distance) < 0.10f;
+                if (!duplicate)
+                    wallDistances[wallCount++] = distance;
+            }
             else if (g_ledge_grab_debug && !sawObject)
             {
+                Fvector origin = start;
+                origin.y += height;
                 collide::rq_result hit;
-                sawObject = Level().ObjectSpace.RayPick(origin, forward, ixLedgeReach, collide::rqtObject, hit, this);
+                sawObject = Level().ObjectSpace.RayPick(origin, forward, maxDistance, collide::rqtObject, hit, this);
             }
         }
-        if (wallDistance > ixLedgeReach)
+        if (!wallCount)
             continue;
-
-        if (!rejection)
-            rejection = "no walkable top in height range";
-        // Like the donor, scan inward above the edge; accept only a supported flat landing.
-        for (int i = 0; i != 4; ++i)
+        std::sort(wallDistances, wallDistances + wallCount);
+        for (int wall = 0; wall < wallCount; ++wall)
         {
-            Fvector probe;
-            probe.mad(start, forward, wallDistance + radius + 0.08f + float(i) * 0.10f);
-            probe.y += ixLedgeMaxRise + 0.02f;
-            float depth;
-            if (!IxLedgeSurface(rayQuery, probe, down, ixLedgeMaxRise - ixLedgeMinRise + 0.02f, depth, normal) || normal.y < 0.866f)
-                continue;
-            Fvector end = probe;
-            end.y -= depth - ixLedgeFloorGap;
-
-            // Confirm that the measured top belongs to the face ahead, not a platform behind it.
-            Fvector edgeProbe = start;
-            edgeProbe.y = end.y - ixLedgeFloorGap - 0.10f;
-            float edgeDistance;
-            if (!IxLedgeSurface(rayQuery, edgeProbe, forward, ixLedgeReach + 0.20f, edgeDistance, normal) ||
-                _abs(normal.y) > 0.35f || _abs(edgeDistance - wallDistance) > 0.25f)
+            const float wallDistance = wallDistances[wall];
+            if (!rejection)
+                rejection = "no walkable top in height range";
+            // Like the donor, scan inward above the edge; accept only a supported flat landing.
+            for (int i = 0; i != 4; ++i)
             {
-                rejection = "top not connected to the facing edge";
-                continue;
-            }
+                Fvector probe;
+                probe.mad(start, forward, wallDistance + bodyReach + 0.08f + float(i) * 0.12f);
+                probe.y += ixLedgeMaxRise + 0.02f;
+                float depth;
+                if (!IxLedgeSurface(rayQuery, probe, down, ixLedgeMaxRise - ixLedgeMinRise + 0.02f, depth, normal) || normal.y < 0.866f)
+                    continue;
+                Fvector end = probe;
+                end.y -= depth - ixLedgeFloorGap;
 
-            // Find the walkable top just behind the measured face, not at the feet destination.
-            Fvector grip;
-            grip.mad(start, forward, edgeDistance + 0.09f);
-            grip.y = end.y + 0.17f;
-            float gripDepth;
-            if (!IxLedgeSurface(rayQuery, grip, down, 0.36f, gripDepth, normal) || normal.y < 0.866f)
-            {
-                rejection = "no support immediately behind the lip";
-                continue;
-            }
-            grip.y -= gripDepth;
-
-            bool supported = true;
-            for (int x : {-1, 1})
-                for (int z : {-1, 1})
+                // Confirm that the measured top belongs to the face ahead, not a platform behind it.
+                float edgeDistance, alignment;
+                if (!face(end.y - ixLedgeFloorGap - 0.10f, edgeDistance, alignment) ||
+                    _abs(edgeDistance - wallDistance) > 0.35f ||
+                    (wallDistance + bodyReach + 0.08f + float(i) * 0.12f - edgeDistance) * alignment < radius * 0.8f)
                 {
-                    Fvector side{end.x + float(x) * radius * 0.65f, end.y + 0.12f, end.z + float(z) * radius * 0.65f};
-                    float sideDepth;
-                    if (!IxLedgeSurface(rayQuery, side, down, 0.31f, sideDepth, normal) || normal.y < 0.866f || _abs(sideDepth - 0.18f) > 0.10f)
-                        supported = false;
+                    rejection = "top not connected to the facing edge";
+                    continue;
                 }
-            if (!supported)
-            {
-                rejection = "landing is too narrow or uneven";
-                continue;
-            }
 
-            Fvector lift{start.x, end.y + 0.14f, start.z};
-            Fvector cross{end.x, lift.y, end.z};
-            if (!IxLedgeClearSegment(boxQuery, *this, box, start, lift) || !IxLedgeClearSegment(boxQuery, *this, box, lift, cross) ||
-                !IxLedgeClearSegment(boxQuery, *this, box, cross, end))
-            {
-                rejection = "climb path obstructed";
-                continue;
-            }
+                // Find the walkable top just behind the measured face, not at the feet destination.
+                Fvector grip;
+                grip.mad(start, forward, edgeDistance + 0.09f / alignment);
+                grip.y = end.y + 0.17f;
+                float gripDepth;
+                if (!IxLedgeSurface(rayQuery, grip, down, 0.36f, gripDepth, normal) || normal.y < 0.866f)
+                {
+                    rejection = "no support immediately behind the lip";
+                    continue;
+                }
+                grip.y -= gripDepth;
 
-            m_ledgeGrabGrip = grip;
-            m_ledgeGrabPath[0] = start;
-            m_ledgeGrabPath[1] = lift;
-            m_ledgeGrabPath[2] = cross;
-            m_ledgeGrabPath[3] = end;
-            m_ledgeGrabBox = box;
-            m_ledgeGrabElapsed = 0.f;
-            m_ledgeGrabDuration = ParkourSettings::Duration() +
-                _max(0.f, end.y - start.y - 1.f) * ParkourSettings::Number("duration_per_meter", 0.18f, 0.f, 0.6f);
-            m_ledgeGrabSoundPlayed = false;
-            m_ledgeGrabSoundAt = ParkourSettings::Number("sound_fraction", 26.f / 86.f, 0.f, 1.f);
-            m_ledgeGrabActive = true;
-            if (g_ledge_grab_debug)
-                Msg("* Ledge grab: caught edge, rise %.2f m, face distance %.2f m", end.y - start.y - ixLedgeFloorGap, edgeDistance);
-            const auto ixLedgeCamera = ParkourSettings::Text("camera_motion", "");
-            if (*ixLedgeCamera && HasCameraEffector() && FS.exist("$game_anims$", ixLedgeCamera))
-            {
-                auto* effect = new CIxLedgeCamera();
-                effect->SetType(eCELedgeGrab);
-                effect->SetCyclic(false);
-                effect->SetFactor(ParkourSettings::Number("camera_strength", 0.30f, 0.f, 1.f));
-                effect->Start(ixLedgeCamera);
-                Cameras().AddCamEffector(effect);
+                bool supported = true;
+                for (int x : {-1, 1})
+                    for (int z : {-1, 1})
+                    {
+                        Fvector side{end.x + float(x) * radius * 0.65f, end.y + 0.12f, end.z + float(z) * radius * 0.65f};
+                        float sideDepth;
+                        if (!IxLedgeSurface(rayQuery, side, down, 0.31f, sideDepth, normal) || normal.y < 0.866f || _abs(sideDepth - 0.18f) > 0.10f)
+                            supported = false;
+                    }
+                if (!supported)
+                {
+                    rejection = "landing is too narrow or uneven";
+                    continue;
+                }
+
+                Fvector lift{start.x, end.y + 0.14f, start.z};
+                Fvector cross{end.x, lift.y, end.z};
+                if (!IxLedgeClearSegment(boxQuery, *this, box, start, lift) || !IxLedgeClearSegment(boxQuery, *this, box, lift, cross) ||
+                    !IxLedgeClearSegment(boxQuery, *this, box, cross, end))
+                {
+                    rejection = "climb path obstructed";
+                    continue;
+                }
+
+                m_ledgeGrabGrip = grip;
+                m_ledgeGrabPath[0] = start;
+                m_ledgeGrabPath[1] = lift;
+                m_ledgeGrabPath[2] = cross;
+                m_ledgeGrabPath[3] = end;
+                m_ledgeGrabBox = box;
+                m_ledgeGrabElapsed = 0.f;
+                m_ledgeGrabDuration = ParkourSettings::Duration() +
+                    _max(0.f, end.y - start.y - 1.f) * ParkourSettings::Number("duration_per_meter", 0.18f, 0.f, 0.6f);
+                m_ledgeGrabSoundPlayed = false;
+                m_ledgeGrabSoundAt = ParkourSettings::Number("sound_fraction", 26.f / 86.f, 0.f, 1.f);
+                m_ledgeGrabActive = true;
                 if (g_ledge_grab_debug)
-                    Msg("* Ledge grab: camera animation started: %s", ixLedgeCamera);
+                    Msg("* Ledge grab: caught edge, rise %.2f m, face distance %.2f m", end.y - start.y - ixLedgeFloorGap, edgeDistance);
+                const auto ixLedgeCamera = ParkourSettings::Text("camera_motion", "");
+                if (*ixLedgeCamera && HasCameraEffector() && FS.exist("$game_anims$", ixLedgeCamera))
+                {
+                    auto* effect = new CIxLedgeCamera();
+                    effect->SetType(eCELedgeGrab);
+                    effect->SetCyclic(false);
+                    effect->SetFactor(ParkourSettings::Number("camera_strength", 0.30f, 0.f, 1.f));
+                    effect->Start(ixLedgeCamera);
+                    Cameras().AddCamEffector(effect);
+                    if (g_ledge_grab_debug)
+                        Msg("* Ledge grab: camera animation started: %s", ixLedgeCamera);
 
+                }
+                StopAnyMove();
+                movement->SetVelocity(Fvector().set(0.f, 0.f, 0.f));
+                return true;
             }
-            StopAnyMove();
-            movement->SetVelocity(Fvector().set(0.f, 0.f, 0.f));
-            return true;
         }
     }
     if (sawObject && !rejection)
