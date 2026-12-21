@@ -332,7 +332,8 @@ end
 --'-----------------------------------------------------------------------------
 function move_mgr:update_movement_state()
 	--printf("%s UPDATE movement state to %s", self.object:name(), self.cur_state_moving)
-	state_mgr.set_state(self.object, self.cur_state_moving, nil, nil, nil)
+	local walker_moving = self.suggested_state and self.suggested_state.walker_moving
+	state_mgr.set_state(self.object, walker_moving or self.cur_state_moving, nil, nil, nil)
 end
 
 function move_mgr:update_standing_state(look_pos, snd)

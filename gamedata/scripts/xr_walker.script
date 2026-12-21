@@ -197,6 +197,16 @@ function set_scheme(npc, ini, scheme, section, gulag_name)
 	st.suggested_state.moving  = utils.cfg_get_string(ini, section, "def_state_moving1", npc, false, "")
 	st.suggested_state.moving  = utils.cfg_get_string(ini, section, "def_state_moving", npc, false, "", st.suggested_state.moving)
 
+	-- Keep legacy movement defaults unless this walker section explicitly opts in.
+	local walker_type = utils.cfg_get_string(ini, section, "walker_type", npc, false, "")
+	if walker_type == "walk" then
+		st.suggested_state.walker_moving = "patrol"
+	elseif walker_type == "run" then
+		st.suggested_state.walker_moving = "run"
+	elseif walker_type and walker_type ~= "" then
+		printf("! [walker] invalid walker_type '%s' in [%s] for '%s'; expected walk or run", walker_type, section, npc:name())
+	end
+
 	st.path_walk_info = nil -- Будут инициализированы в reset(), сейчас пути могут быть еще
 	st.path_look_info = nil -- не загружены.
 end
