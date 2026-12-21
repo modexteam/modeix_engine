@@ -2,7 +2,8 @@
 
 English | [Русский](./doc/LICENSE.rus.md)
 
-Detail text of license for IX-Ray project
+Mode-IX Engine is a fork of IX-Ray 1.3.4. The original IX-Ray license text follows.
+See [NOTICE.md](./NOTICE.md) for project attribution and separate third-party notices.
 
 ## License
 
