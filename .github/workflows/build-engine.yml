@@ -2,6 +2,7 @@
 name: 'Build engine'
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - '**'
