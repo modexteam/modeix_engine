@@ -521,6 +521,14 @@ void CUIActorMenu::OnBtnExitClicked(CUIWindow* w, void* d)
 
 void CUIActorMenu::OnMesBoxYes( CUIWindow*, void* )
 {
+	if (m_repair_mode == InventoryWeaponRepair)
+	{
+		m_repair_mode = 0;
+		RepairInventoryWeapon();
+		UpdateItemsPlace();
+		return;
+	}
+
 	switch( m_currMenuMode )
 	{
 	case mmUndefined:
@@ -556,6 +564,9 @@ void CUIActorMenu::OnMesBoxYes( CUIWindow*, void* )
 
 void CUIActorMenu::OnMesBoxNo(CUIWindow*, void*)
 {
+	if (m_repair_mode == InventoryWeaponRepair)
+		m_repair_mode = 0;
+
 	switch(m_currMenuMode)
 	{
 	case mmUndefined:

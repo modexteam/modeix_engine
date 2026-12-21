@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_inv_weapon_repair">
+		<text>Repair</text>
+	</string>
+	<string id="ui_inv_weapon_repair_confirm">
+		<text>Restore this weapon to 100% condition? Cost: 0 RU.</text>
+	</string>
+</string_table>

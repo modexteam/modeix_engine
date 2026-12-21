@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "UIActorMenu.h"
+#include "../../xrEngine/string_table.h"
 #include "../Inventory.h"
 #include "../InventoryOwner.h"
 #include "UIInventoryUtilities.h"
@@ -954,6 +955,11 @@ void CUIActorMenu::ActivatePropertiesBox()
 	{
 		PropertiesBoxForSlots(item, b_show);
 		PropertiesBoxForWeapon(cell_item, item, b_show);
+		if (CanRepairInventoryWeapon(item))
+		{
+			m_UIPropertiesBox->AddItem("ui_inv_weapon_repair", nullptr, INVENTORY_REPAIR);
+			b_show = true;
+		}
 		PropertiesBoxForAddon(item, b_show);
 		PropertiesBoxForUsing(item, b_show);
 		PropertiesBoxForPlaying(item, b_show);
@@ -1324,6 +1330,39 @@ void CUIActorMenu::PropertiesBoxForDrop(CUICellItem* cell_item, PIItem item, boo
 	}
 }
 
+bool CUIActorMenu::CanRepairInventoryWeapon(PIItem item) const
+{
+	return m_currMenuMode == mmInventory && IsGameTypeSingle() && m_pActorInvOwner && item &&
+		item->cast_weapon() && item->GetCondition() < 1.f && item->object().H_Parent() &&
+		item->object().H_Parent()->ID() == m_pActorInvOwner->object_id();
+}
+
+void CUIActorMenu::RepairInventoryWeapon()
+{
+	PIItem item = CurrentIItem();
+	CUICellItem* cell = CurrentItem();
+	if (!CanRepairInventoryWeapon(item) || !cell || !cell->OwnerList())
+		return;
+
+	CWeapon* weapon = item->cast_weapon();
+	weapon->SetCondition(1.f);
+	weapon->SetMisfireStatus(false);
+	if (weapon->GetState() == CWeapon::eIdle)
+		weapon->SwitchState(CWeapon::eIdle);
+
+	// Remove the repaired weapon from a stack without changing the other weapons.
+	if (cell->ChildsCount())
+	{
+		auto* list = cell->OwnerList();
+		auto* repaired = list->RemoveItem(cell, false);
+		repaired->UpdateConditionProgressBar();
+		list->SetItem(repaired);
+	}
+	cell->UpdateConditionProgressBar();
+	UpdateConditionProgressBars();
+	InfoCurItem(cell);
+}
+
 void CUIActorMenu::PropertiesBoxForRepair(PIItem item, bool& b_show)
 {
 	CCustomOutfit* pOutfit = item->cast_outfit();
@@ -1578,11 +1617,18 @@ void CUIActorMenu::ProcessPropertiesBoxClicked(CUIWindow* w, void* d)
 			break;
 		}
 	case INVENTORY_REPAIR:
+		if (m_currMenuMode == mmInventory)
 		{
-			TryRepairItem(this,0);
-			return;
-			break;
+			if (CanRepairInventoryWeapon(item))
+			{
+				TryHidePropertiesBox();
+				m_repair_mode = InventoryWeaponRepair;
+				CallMessageBoxYesNo(CStringTable().translate("ui_inv_weapon_repair_confirm").c_str());
+			}
 		}
+		else if (m_currMenuMode == mmUpgrade)
+			TryRepairItem(this, 0);
+		return;
 	case INVENTORY_PLAY_ACTION:
 		{
 			if (CPda* pPda = item->cast_pda())

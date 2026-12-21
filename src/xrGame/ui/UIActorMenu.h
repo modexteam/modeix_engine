@@ -173,6 +173,9 @@ protected:
 	CUIStatic*					m_clock_value = nullptr;
 
 	u32							m_last_time;
+	static constexpr u8 InventoryWeaponRepair = 3;
+	bool CanRepairInventoryWeapon(PIItem item) const;
+	void RepairInventoryWeapon();
 	u8							m_repair_mode;
 	bool						m_item_info_view;
 	bool						m_highlight_clear;
