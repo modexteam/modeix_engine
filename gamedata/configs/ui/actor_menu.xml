@@ -17,9 +17,9 @@
 		<texture>ui_inGame2_left_side</texture>
 	</left_background>
 
-	<actor_preview x="22" y="14" width="300" height="420" stretch="1">
+	<actor_preview x="22" y="320" width="300" height="384" stretch="1">
 		<texture>ui\modeix_inspect_panel</texture>
-		<viewport x="10" y="10" width="280" height="400" stretch="1"/>
+		<viewport x="10" y="10" width="280" height="364" stretch="1"/>
 	</actor_preview>
 
     <!-- Player Information -->

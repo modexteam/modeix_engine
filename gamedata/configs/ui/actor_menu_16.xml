@@ -23,9 +23,9 @@
 	    </auto_static>
 	</left_background>
 
-	<actor_preview x="119" y="14" width="241" height="420" stretch="1">
+	<actor_preview x="119" y="320" width="241" height="384" stretch="1">
 		<texture>ui\modeix_inspect_panel</texture>
-		<viewport x="10" y="10" width="221" height="400" stretch="1"/>
+		<viewport x="10" y="10" width="221" height="364" stretch="1"/>
 	</actor_preview>
 
     <!-- Player Information -->

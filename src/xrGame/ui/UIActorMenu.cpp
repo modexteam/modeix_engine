@@ -254,9 +254,9 @@ void CUIActorMenu::Draw()
 	//CurrentGameUI()->UIMainIngameWnd->DrawZoneMap();
 	//CurrentGameUI()->UIMainIngameWnd->DrawMainIndicatorsForInventory();
 
+	PrepareActorPreview();
 	inherited::Draw	();
 	//m_ActorStateInfo->Draw();
-	DrawActorPreview();
 	m_ItemInfo->Draw();
 	m_hint_wnd->Draw();
 	DrawItemInspect();
@@ -1132,9 +1132,12 @@ void BindPreviewTexture(CUIStatic& window)
 }
 }
 
-void CUIActorMenu::DrawActorPreview()
+void CUIActorMenu::PrepareActorPreview()
 {
-    if (m_currMenuMode != mmInventory || !m_actorPreviewPanel || !m_pActorInvOwner ||
+    if (!m_actorPreviewPanel)
+        return;
+    m_actorPreviewPanel->Show(false);
+    if (m_currMenuMode != mmInventory || !m_pActorInvOwner ||
         !::Render->SupportsItemPreview())
         return;
     auto* object = m_pActorInvOwner->cast_game_object();
@@ -1164,8 +1167,9 @@ void CUIActorMenu::DrawActorPreview()
         BindPreviewTexture(*m_actorPreviewViewport);
         m_actorPreviewTextureReady = true;
     }
-    m_actorPreviewViewport->Show(rendered);
-    m_actorPreviewPanel->Draw();
+    // The panel is drawn by the normal child pass, below the properties box.
+    m_actorPreviewPanel->Show(rendered);
+    m_actorPreviewPanel->Enable(false);
 }
 
 void CUIActorMenu::DrawItemInspect()
