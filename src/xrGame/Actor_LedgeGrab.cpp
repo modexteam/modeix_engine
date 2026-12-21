@@ -267,10 +267,7 @@ bool CActor::TryStartLedgeGrab()
             m_ledgeGrabElapsed = 0.f;
             m_ledgeGrabDuration = ParkourSettings::Duration();
             m_ledgeGrabSoundPlayed = false;
-            m_ledgeGrabSoundAt = 0.30f;
-            luabind::functor<float> cue;
-            if (ai().script_engine().functor("modeix_parkour.sound_fraction", cue))
-                m_ledgeGrabSoundAt = cue();
+            m_ledgeGrabSoundAt = ParkourSettings::Number("sound_fraction", 26.f / 86.f, 0.f, 1.f);
             m_ledgeGrabActive = true;
             if (g_ledge_grab_debug)
                 Msg("* Ledge grab: caught edge, rise %.2f m, face distance %.2f m", end.y - start.y - ixLedgeFloorGap, edgeDistance);
@@ -283,6 +280,9 @@ bool CActor::TryStartLedgeGrab()
                 effect->SetFactor(ParkourSettings::Number("camera_strength", 0.30f, 0.f, 1.f));
                 effect->Start(ixLedgeCamera);
                 Cameras().AddCamEffector(effect);
+                if (g_ledge_grab_debug)
+                    Msg("* Ledge grab: camera animation started: %s", ixLedgeCamera);
+
             }
             StopAnyMove();
             movement->SetVelocity(Fvector().set(0.f, 0.f, 0.f));

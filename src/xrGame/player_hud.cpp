@@ -1626,7 +1626,10 @@ bool player_hud::UpdateParkourHands(const Fmatrix& camera, float progress)
         string_path motionFile, meshFile;
         if (!*omf || !FS.exist(motionFile, "$game_meshes$", omf, ".omf") ||
             !FS.exist(meshFile, "$game_meshes$", visualName, ".ogf"))
+        {
+            Msg("! Parkour: missing hands OMF or HUD visual (%s, %s); using procedural HUD", omf, visualName);
             return false;
+        }
         IRenderVisual* visual = ::Render->model_Create(visualName);
         if (!visual)
             return false;
@@ -1651,7 +1654,10 @@ bool player_hud::UpdateParkourHands(const Fmatrix& camera, float progress)
                     if (!animated->LL_PlayCycle(part, motion, FALSE, 1.f, 1.f, 0.f, TRUE, nullptr, nullptr))
                         started = false;
                 if (started)
+                {
                     m_parkourHands = animated;
+                    Msg("* Parkour: donor hands motion loaded on HUD visual %s", visualName);
+                }
             }
         }
         if (!m_parkourHands)
