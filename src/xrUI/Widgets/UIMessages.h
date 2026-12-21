@@ -137,4 +137,5 @@ enum EUIMessages
 	//CUITrackBar
 	TRACK_VALUE_CHANGED,
 
+	INVENTORY_INSPECT,
 };

@@ -20,6 +20,9 @@ protected:
 	enum					{ vertRenderFVF = D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1		};
 	enum					{ RM_SKINNING_SOFT, RM_SINGLE, RM_SKINNING_1B, RM_SKINNING_2B, RM_SKINNING_3B, RM_SKINNING_4B};
 
+public:
+	int PreviewSkinningMode() const { return int(RenderMode) - 1; }
+protected:
 	CKinematics*			Parent		;		// setted up by parent
 	ref_smem<vertBoned1W>	Vertices1W	;		// shared
 	ref_smem<vertBoned2W>	Vertices2W	;		// shared

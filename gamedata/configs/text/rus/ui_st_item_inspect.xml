@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="ui_inv_inspect"><text>Осмотреть</text></string>
+    <string id="ui_inv_inspect_close"><text>Закрыть [Esc]</text></string>
+    <string id="ui_inv_inspect_controls"><text>ЛКМ: вращение  /  ПКМ: наклон  /  Колесо: масштаб</text></string>
+    <string id="ui_inv_inspect_no_visual"><text>Модель предмета недоступна.</text></string>
+</string_table>

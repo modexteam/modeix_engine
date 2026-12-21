@@ -25,6 +25,9 @@
 #include "../eatable_item.h"
 #include "UITalkWnd.h"
 #include "../../xrUI/Widgets/UIProgressBar.h"
+#include "../../xrUI/Widgets/UIScrollView.h"
+#include "../../xrEngine/Render.h"
+#include "../../xrEngine/string_table.h"
 #include "../../xrUI/UICursor.h"
 #include "UICellItem.h"
 #include "UICharacterInfo.h"
@@ -139,6 +142,7 @@ void CUIActorMenu::SetInvBox(CInventoryBox* box)
 
 void CUIActorMenu::SetMenuMode(EMenuMode mode)
 {
+	CloseItemInspect();
 	SetCurrentItem( nullptr );
 	m_hint_wnd->set_text( nullptr );
 	
@@ -252,10 +256,13 @@ void CUIActorMenu::Draw()
 	//m_ActorStateInfo->Draw();
 	m_ItemInfo->Draw();
 	m_hint_wnd->Draw();
+	DrawItemInspect();
 }
 
 void CUIActorMenu::Update()
-{	
+{
+	if (m_inspectModel && m_inspectPanel)
+		m_inspectPanel->Update();
 	{ // all mode
 		m_last_time = Device.dwTimeGlobal;
 		m_ActorStateInfo->UpdateActorInfo( m_pActorInvOwner );
@@ -1050,4 +1057,136 @@ void CUIActorMenu::OnSuccessRepairMP(PIItem item)
 	{
 		SeparateUpgradeItem();
 	}
+}
+void CUIActorMenu::OpenItemInspect(PIItem item)
+{
+    TryHidePropertiesBox();
+    if (!item || !::Render->SupportsItemPreview())
+        return;
+    CloseItemInspect();
+    const auto load = [](LPCSTR name) -> IRenderVisual*
+    {
+        if (!name || !*name)
+            return nullptr;
+        string_path file;
+        if (!FS.exist(file, "$game_meshes$", name) && !FS.exist(file, "$game_meshes$", name, ".ogf"))
+            return nullptr;
+        return ::Render->model_Create(name);
+    };
+    const auto& section = item->m_section_id;
+    if (LPCSTR hud = READ_IF_EXISTS(pSettings, r_string, section, "hud", nullptr))
+        if (pSettings->section_exist(hud))
+            m_inspectModel = load(READ_IF_EXISTS(pSettings, r_string, hud, "item_visual", nullptr));
+    if (!m_inspectModel)
+        m_inspectModel = load(READ_IF_EXISTS(pSettings, r_string, section, "visual", nullptr));
+    if (!m_inspectModel && item->object().Visual())
+        m_inspectModel = ::Render->model_Duplicate(item->object().Visual());
+    if (!m_inspectModel)
+    {
+        CallMessageBoxOK(CStringTable().translate("ui_inv_inspect_no_visual").c_str());
+        return;
+    }
+    if (!m_inspectPanel)
+        InitItemInspect();
+    m_inspectTitle->SetText(item->NameItem());
+    m_inspectDescription->Clear();
+    const shared_str description = item->IsUsedAdditionalDescription() ? item->GetExtendedUnionDescription() : item->ItemDescription();
+    if (*description)
+    {
+        auto* text = new CUITextWnd();
+        text->SetFont(m_inspectFont);
+        text->SetTextColor(m_inspectTextColor);
+        text->SetWidth(m_inspectDescription->GetDesiredChildWidth());
+        text->SetTextComplexMode(true);
+        text->SetText(*description);
+        text->AdjustHeightToText();
+        m_inspectDescription->AddWindow(text, true);
+        m_inspectDescription->SetScrollPos(0);
+    }
+    m_inspectYaw = 0.4f;
+    m_inspectPitch = -0.15f;
+    m_inspectRoll = 0.f;
+    m_inspectZoom = 1.f;
+}
+
+void CUIActorMenu::CloseItemInspect()
+{
+    if (m_inspectModel)
+        ::Render->model_Delete(m_inspectModel);
+    m_inspectModel = nullptr;
+    m_inspectOrbit = m_inspectRolling = false;
+}
+
+void CUIActorMenu::DrawItemInspect()
+{
+    if (!m_inspectModel || !m_inspectPanel)
+        return;
+    Fmatrix rotation;
+    rotation.setHPB(m_inspectYaw, m_inspectPitch, m_inspectRoll);
+    const bool rendered = ::Render->RenderItemPreview(m_inspectModel, rotation, m_inspectZoom);
+    if (rendered && !m_inspectTextureReady)
+    {
+        // Render targets are not DDS files and must bypass the UI atlas/file lookup.
+        m_inspectViewport->CreateShader("$user$item_inspect", "hud\\default");
+        Frect rect;
+        rect.set(0.f, 0.f, 720.f, 360.f);
+        m_inspectViewport->SetTextureRect(rect);
+        m_inspectViewport->SetStretchTexture(true);
+        m_inspectTextureReady = true;
+    }
+    if (rendered && m_inspectTextureReady)
+    {
+        m_inspectViewport->TextureOn();
+        m_inspectViewport->SetText("");
+    }
+    else
+    {
+        m_inspectViewport->TextureOff();
+        m_inspectViewport->SetTextST("ui_inv_inspect_no_visual");
+    }
+    m_inspectPanel->Draw();
+}
+
+bool CUIActorMenu::ItemInspectMouse(EUIMessages action)
+{
+    const Fvector2 cursor = GetUICursor().GetCursorPosition();
+    Frect viewport, close, description;
+    m_inspectViewport->GetAbsoluteRect(viewport);
+    m_inspectClose->GetAbsoluteRect(close);
+    m_inspectDescription->GetAbsoluteRect(description);
+    if (action == WINDOW_LBUTTON_DOWN && close.in(cursor.x, cursor.y))
+        CloseItemInspect();
+    else if (action == WINDOW_LBUTTON_UP)
+        m_inspectOrbit = false;
+    else if (action == WINDOW_RBUTTON_UP)
+        m_inspectRolling = false;
+    else if (action == WINDOW_MOUSE_MOVE && (m_inspectOrbit || m_inspectRolling))
+    {
+        const float dx = cursor.x - m_inspectCursor.x;
+        const float dy = cursor.y - m_inspectCursor.y;
+        if (m_inspectOrbit)
+        {
+            m_inspectYaw = fmodf(m_inspectYaw + dx * 0.012f, PI_MUL_2);
+            m_inspectPitch = fmodf(m_inspectPitch + dy * 0.012f, PI_MUL_2);
+        }
+        if (m_inspectRolling)
+            m_inspectRoll = fmodf(m_inspectRoll + dx * 0.012f, PI_MUL_2);
+    }
+    else if (viewport.in(cursor.x, cursor.y))
+    {
+        if (action == WINDOW_LBUTTON_DOWN)
+            m_inspectOrbit = true;
+        else if (action == WINDOW_RBUTTON_DOWN)
+            m_inspectRolling = true;
+        else if (action == WINDOW_MOUSE_WHEEL_UP || action == WINDOW_MOUSE_WHEEL_DOWN)
+        {
+            m_inspectZoom *= action == WINDOW_MOUSE_WHEEL_UP ? 1.1f : 1.f / 1.1f;
+            clamp(m_inspectZoom, 0.65f, 1.45f);
+        }
+    }
+    else if (description.in(cursor.x, cursor.y) && (action == WINDOW_MOUSE_WHEEL_UP || action == WINDOW_MOUSE_WHEEL_DOWN))
+        m_inspectDescription->OnMouseAction(cursor.x - description.x1, cursor.y - description.y1, action);
+
+    m_inspectCursor = cursor;
+    return true;
 }

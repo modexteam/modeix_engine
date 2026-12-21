@@ -8,6 +8,7 @@
 #include "UIActorStateInfo.h"
 #include "UIItemInfo.h"
 #include "../../xrUI/Widgets/UIFrameLineWnd.h"
+#include "../../xrUI/Widgets/UIScrollView.h"
 #include "UIMessageBoxEx.h"
 #include "../../xrUI/Widgets/UIPropertiesBox.h"
 #include "../../xrUI/Widgets/UI3tButton.h"
@@ -47,6 +48,8 @@ CUIActorMenu::CUIActorMenu()
 
 CUIActorMenu::~CUIActorMenu()
 {
+	CloseItemInspect();
+	xr_delete(m_inspectPanel);
 	xr_delete			(m_message_box_yes_no);
 	xr_delete			(m_message_box_ok);
 	xr_delete			(m_UIPropertiesBox);
@@ -562,4 +565,31 @@ void CUIActorMenu::UpdateButtonsLayout()
 		m_QuickSlot4->SetTextST(tmp);
 
 	UpdateConditionProgressBars		();
+}
+void CUIActorMenu::InitItemInspect()
+{
+    CUIXml xml;
+    xml.Load(CONFIG_PATH, UI_PATH, "item_inspect.xml");
+    CUIXmlInit init;
+    m_inspectPanel = new CUIStatic();
+    init.InitStatic(xml, "panel", 0, m_inspectPanel);
+    const auto makeStatic = [&](LPCSTR path)
+    {
+        auto* item = new CUIStatic();
+        item->SetAutoDelete(true);
+        m_inspectPanel->AttachChild(item);
+        init.InitStatic(xml, path, 0, item);
+        return item;
+    };
+    m_inspectTitle = makeStatic("title");
+    m_inspectTitle->SetEllipsis(1, 0);
+    m_inspectViewport = makeStatic("viewport");
+    m_inspectViewport->TextureOff();
+    m_inspectClose = makeStatic("close");
+    makeStatic("controls");
+    m_inspectDescription = new CUIScrollView();
+    m_inspectDescription->SetAutoDelete(true);
+    m_inspectPanel->AttachChild(m_inspectDescription);
+    init.InitScrollView(xml, "description", 0, m_inspectDescription);
+    init.InitFont(xml, "description:font", 0, m_inspectTextColor, m_inspectFont);
 }

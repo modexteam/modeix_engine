@@ -303,6 +303,8 @@ public:
 	virtual void					Calculate				()											{};
 	virtual void					Render	()											{};
 	virtual void RenderToTarget(RRT target) {};
+	virtual bool SupportsItemPreview() const { return false; }
+	virtual bool RenderItemPreview(IRenderVisual*, const Fmatrix&, float) { return false; }
 	
 	virtual void					Screenshot				(ScreenshotMode mode=SM_NORMAL, LPCSTR name = 0) {};
 	virtual	void					Screenshot				(ScreenshotMode mode, CMemoryWriter& memory_writer) {};

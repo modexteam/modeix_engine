@@ -411,12 +411,20 @@ bool CUIActorMenu::OnItemFocusedUpdate(CUICellItem* itm)
 
 bool CUIActorMenu::OnMouseAction( float x, float y, EUIMessages mouse_action )
 {
+	if (m_inspectModel)
+		return ItemInspectMouse(mouse_action);
 	inherited::OnMouseAction( x, y, mouse_action );
 	return true; // no click`s
 }
 
 bool CUIActorMenu::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 {
+	if (m_inspectModel)
+	{
+		if (keyboard_action == WINDOW_KEY_PRESSED && (dik == SDL_SCANCODE_ESCAPE || is_binded(kINVENTORY, dik)))
+			CloseItemInspect();
+		return true;
+	}
 	InfoCurItem( nullptr );
 	if ( is_binded(kDROP, dik) )
 	{

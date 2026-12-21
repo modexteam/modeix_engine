@@ -87,8 +87,31 @@ public:
 		b_loaded			= FALSE	;
 	};
 
+	bool SupportsItemPreview() const override { return true; }
+	bool RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom) override;
+	ref_rt itemPreviewColor;
+#ifdef USE_DX11
+	ref_rt itemPreviewDepth;
+#else
+	ID3DDepthStencilView* itemPreviewDepth = nullptr;
+#endif
+	void ReleaseItemPreviewDepth()
+	{
+#ifdef USE_DX11
+		itemPreviewDepth.destroy();
+#else
+		_RELEASE(itemPreviewDepth);
+#endif
+	}
+	STextureList itemPreviewEmptyTextures;
+	xr_map<std::pair<int, shared_str>, ref_shader> itemPreviewMaterials;
+	void RenderItemPreviewVisual(dxRender_Visual* visual);
+
 	void		r_dsgraph_destroy()
 	{
+		itemPreviewMaterials.clear();
+		itemPreviewColor.destroy();
+		ReleaseItemPreviewDepth();
 		lstLODs.clear			();
 		lstLODgroups.clear		();
 		lstRenderables.clear	();

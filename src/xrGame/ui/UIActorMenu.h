@@ -17,6 +17,8 @@ class ui_actor_state_wnd;
 class CUIItemInfo;
 class CUIFrameLineWnd;
 class CUIStatic;
+class CUIScrollView;
+class IRenderVisual;
 class CUITextWnd;
 class CUI3tButton;
 class CInventoryOwner;
@@ -173,6 +175,24 @@ protected:
 	CUIStatic*					m_clock_value = nullptr;
 
 	u32							m_last_time;
+	void InitItemInspect();
+	void OpenItemInspect(PIItem item);
+	void CloseItemInspect();
+	void DrawItemInspect();
+	bool ItemInspectMouse(EUIMessages action);
+	IRenderVisual* m_inspectModel = nullptr;
+	CUIStatic* m_inspectPanel = nullptr;
+	CUIStatic* m_inspectViewport = nullptr;
+	CUIStatic* m_inspectTitle = nullptr;
+	CUIStatic* m_inspectClose = nullptr;
+	CUIScrollView* m_inspectDescription = nullptr;
+	CGameFont* m_inspectFont = nullptr;
+	u32 m_inspectTextColor = 0;
+	float m_inspectYaw = 0.f, m_inspectPitch = 0.f, m_inspectRoll = 0.f, m_inspectZoom = 1.f;
+	bool m_inspectTextureReady = false;
+	bool m_inspectOrbit = false, m_inspectRolling = false;
+	Fvector2 m_inspectCursor{};
+
 	static constexpr u8 InventoryWeaponRepair = 3;
 	bool CanRepairInventoryWeapon(PIItem item) const;
 	void RepairInventoryWeapon();

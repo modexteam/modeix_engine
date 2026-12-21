@@ -123,6 +123,7 @@ void CRender::destroy()
 
 void CRender::reset_begin()
 {
+	ReleaseItemPreviewDepth();
 	if (b_loaded)
 	{
 		Details->Unload();

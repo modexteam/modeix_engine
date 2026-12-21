@@ -10,6 +10,9 @@
 #include "FBasicVisual.h"
 #include "CHudInitializer.h"
 #include "SkeletonCustom.h"
+#include "SkeletonX.h"
+#include "FHierrarhyVisual.h"
+#include "../../xrEngine/Engine.h"
 using namespace		R_dsgraph;
 
 extern float		r_ssaDISCARD;
@@ -450,6 +453,9 @@ void	R_dsgraph_structure::r_dsgraph_render_subspace	(IRender_Sector* _sector, CF
 
 #include "FHierrarhyVisual.h"
 #include "SkeletonCustom.h"
+#include "SkeletonX.h"
+#include "FHierrarhyVisual.h"
+#include "../../xrEngine/Engine.h"
 #include "../../xrEngine/Fmesh.h"
 #include "FLOD.h"
 
@@ -522,3 +528,142 @@ void	R_dsgraph_structure::r_dsgraph_render_R1_box	(IRender_Sector* _S, Fbox& BB,
 	}
 }
 
+
+void R_dsgraph_structure::RenderItemPreviewVisual(dxRender_Visual* visual)
+{
+    switch (visual->getType())
+    {
+    case MT_SKELETON_ANIM:
+    case MT_SKELETON_RIGID:
+        if (auto* kinematics = visual->dcast_PKinematics())
+            kinematics->CalculateBones(TRUE);
+        [[fallthrough]];
+    case MT_HIERRARHY:
+        for (auto* child : static_cast<FHierrarhyVisual*>(visual)->children)
+            RenderItemPreviewVisual(child);
+        return;
+    default:
+        break;
+    }
+
+    if (!visual->shader._get())
+        return;
+    const auto* element = visual->shader->E[0]._get();
+    if (!element || element->passes.empty())
+        return;
+    const auto* textures = element->passes[0]->T._get();
+    if (!textures || textures->empty() || !textures->front().second._get())
+        return;
+    const shared_str name = textures->front().second->cName;
+    if (!*name || !strncmp(*name, "$user$", 6))
+        return; // Skip live screens and other scene-dependent layers.
+
+    const auto* skin = dynamic_cast<const CSkeletonX*>(visual);
+    if (!skin && visual->getType() != MT_NORMAL && visual->getType() != MT_PROGRESSIVE)
+        return;
+    const int skinning = skin ? skin->PreviewSkinningMode() : -1;
+    auto& material = itemPreviewMaterials[{skinning, name}];
+    if (!material._get())
+    {
+        const int previousSkinning = Engine.External.GetSkinningMode();
+        Engine.External.SetSkinningMode(skinning);
+        material.create("item_inspect", *name);
+        Engine.External.SetSkinningMode(previousSkinning);
+    }
+    if (!material._get() || !material->E[0]._get())
+        return;
+    const Fmatrix world = RCache.get_xform_world();
+    RCache.set_Element(material->E[0]);
+    RCache.set_CullMode(CULL_NONE);
+    visual->Render(1.f);
+    RCache.set_xform_world(world); // Rigid skinned meshes can change it.
+}
+
+bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom)
+{
+    if (!model)
+        return false;
+    constexpr u32 width = 720, height = 360;
+#ifdef USE_DX11
+    if (!itemPreviewColor._get())
+        itemPreviewColor.create("$user$item_inspect", width, height, DxgiFormat::DXGI_FORMAT_R8G8B8A8_UNORM);
+    if (!itemPreviewDepth._get())
+        itemPreviewDepth.create("$user$item_inspect_depth", width, height, DxgiFormat::DXGI_FORMAT_R24G8_TYPELESS);
+    if (!itemPreviewDepth._get() || !itemPreviewDepth->pZRT)
+        return false;
+#else
+    if (!itemPreviewColor._get())
+        itemPreviewColor.create("$user$item_inspect", width, height, D3DFMT_A8R8G8B8);
+    if (!itemPreviewDepth && FAILED(RDevice->CreateDepthStencilSurface(width, height, D3DFMT_D24S8,
+        D3DMULTISAMPLE_NONE, 0, TRUE, &itemPreviewDepth, nullptr)))
+        return false;
+#endif
+    if (!itemPreviewColor._get() || !itemPreviewColor->pRT)
+        return false;
+    const Fmatrix oldWorld = RCache.get_xform_world();
+    const Fmatrix oldView = RCache.get_xform_view();
+    const Fmatrix oldProjection = RCache.get_xform_project();
+    const u32 oldCull = RCache.get_CullMode();
+    auto* oldDepth = RCache.get_ZB();
+    auto* oldColor = RCache.get_RT();
+    RCache.set_Textures(&itemPreviewEmptyTextures);
+    RCache.set_ZB(nullptr);
+    ID3DRenderTargetView* otherTargets[3];
+    for (u32 i = 1; i < 4; ++i)
+    {
+        otherTargets[i - 1] = RCache.get_RT(i);
+        if (otherTargets[i - 1])
+            RCache.set_RT(nullptr, i);
+    }
+#ifdef USE_DX11
+    D3D_VIEWPORT oldViewport{};
+    UINT viewportCount = 1;
+    RContext->RSGetViewports(&viewportCount, &oldViewport);
+    RCache.set_RT(itemPreviewColor->pRT);
+    RCache.set_ZB(itemPreviewDepth->pZRT);
+    const D3D_VIEWPORT viewport{0.f, 0.f, float(width), float(height), 0.f, 1.f};
+    RContext->RSSetViewports(1, &viewport);
+    const float background[] = {0.025f, 0.035f, 0.043f, 1.f};
+    RContext->ClearRenderTargetView(itemPreviewColor->pRT, background);
+    RContext->ClearDepthStencilView(itemPreviewDepth->pZRT, D3D_CLEAR_DEPTH, 1.f, 0);
+#else
+    D3DVIEWPORT9 oldViewport{};
+    CHK_DX(RDevice->GetViewport(&oldViewport));
+    RCache.set_RT(itemPreviewColor->pRT);
+    RCache.set_ZB(itemPreviewDepth);
+    const D3DVIEWPORT9 viewport{0, 0, width, height, 0.f, 1.f};
+    CHK_DX(RDevice->SetViewport(&viewport));
+    CHK_DX(RDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, D3DCOLOR_XRGB(6, 9, 11), 1.f, 0));
+#endif
+    Fmatrix world = rotation, projection;
+    const auto& sphere = model->getVisData().sphere;
+    const float radius = _max(sphere.R, 0.01f);
+    const float distance = radius * (3.5f / zoom);
+    world.transform_dir(world.c, sphere.P);
+    world.c.invert();
+    world.c.z += distance;
+    projection.build_projection(deg2rad(40.f), float(height) / float(width), radius * 0.03f, distance + 2.f * radius);
+    RCache.set_Scissor(nullptr);
+    RCache.set_xform_world(world);
+    RCache.set_xform_view(Fidentity);
+    RCache.set_xform_project(projection);
+    RenderItemPreviewVisual(static_cast<dxRender_Visual*>(model));
+
+    RCache.set_ZB(nullptr);
+    RCache.set_RT(oldColor);
+    RCache.set_ZB(oldDepth);
+    for (u32 i = 1; i < 4; ++i)
+        if (otherTargets[i - 1])
+            RCache.set_RT(otherTargets[i - 1], i);
+#ifdef USE_DX11
+    if (viewportCount)
+        RContext->RSSetViewports(1, &oldViewport);
+#else
+    CHK_DX(RDevice->SetViewport(&oldViewport));
+#endif
+    RCache.set_xform_world(oldWorld);
+    RCache.set_xform_view(oldView);
+    RCache.set_xform_project(oldProjection);
+    RCache.set_CullMode(oldCull);
+    return true;
+}

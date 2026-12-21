@@ -955,6 +955,11 @@ void CUIActorMenu::ActivatePropertiesBox()
 	{
 		PropertiesBoxForSlots(item, b_show);
 		PropertiesBoxForWeapon(cell_item, item, b_show);
+		if (::Render->SupportsItemPreview())
+		{
+			m_UIPropertiesBox->AddItem("ui_inv_inspect", nullptr, INVENTORY_INSPECT);
+			b_show = true;
+		}
 		if (CanRepairInventoryWeapon(item))
 		{
 			m_UIPropertiesBox->AddItem("ui_inv_weapon_repair", nullptr, INVENTORY_REPAIR);
@@ -1616,6 +1621,9 @@ void CUIActorMenu::ProcessPropertiesBoxClicked(CUIWindow* w, void* d)
 			}
 			break;
 		}
+	case INVENTORY_INSPECT:
+		OpenItemInspect(item);
+		return;
 	case INVENTORY_REPAIR:
 		if (m_currMenuMode == mmInventory)
 		{

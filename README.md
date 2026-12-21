@@ -31,6 +31,7 @@
 | 👣 | Маршруты NPC | [`walker_type`: ходьба и бег](doc/walker-type.rus.md) |
 | 🧱 | Физические коллизии | [`ignore_dynamic` и `ignore_static`](doc/physics-collision-flags.rus.md) |
 | 🔧 | Ремонт оружия в инвентаре | Временное окно подтверждения бесплатного ремонта |
+| 🔍 | Осмотр предметов в 3D | [Выбор модели и управление](doc/item-inspection.rus.md) |
 
 Статус отдельных возможностей и ограничения описаны в их документации. Старые [журналы изменений](.github/CHANGELOG.md) и [список участников](.github/CONTRIBUTORS.md) содержат в том числе историю upstream.
 

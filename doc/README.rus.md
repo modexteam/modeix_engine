@@ -8,3 +8,4 @@
 - [Навыки и прогрессия](pda-progression.rus.md)
 - [Скорость NPC в схеме `walker`](walker-type.rus.md)
 - [Флаги физической коллизии](physics-collision-flags.rus.md)
+- [Осмотр предметов в 3D](item-inspection.rus.md)

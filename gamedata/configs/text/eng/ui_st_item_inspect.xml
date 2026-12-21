@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="ui_inv_inspect"><text>Inspect</text></string>
+    <string id="ui_inv_inspect_close"><text>Close [Esc]</text></string>
+    <string id="ui_inv_inspect_controls"><text>LMB: rotate  /  RMB: roll  /  Wheel: zoom</text></string>
+    <string id="ui_inv_inspect_no_visual"><text>Item model unavailable.</text></string>
+</string_table>
