@@ -2,8 +2,12 @@
 local grunt
 
 function sound_fraction()
-    local data = demonized_ledge_grabbing_animation_data.data
-    return data.gruntSoundFrame / data.animationFrameLength
+    -- Donor cue is frame 26 of 86; no runtime dependency on its curve module.
+    local ini = system_ini()
+    if ini:line_exist("parkour", "sound_fraction") then
+        return math.max(0, math.min(1, ini:r_float("parkour", "sound_fraction")))
+    end
+    return 26 / 86
 end
 
 function play_grunt()

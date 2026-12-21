@@ -316,7 +316,7 @@ bool CActor::UpdateLedgeGrab(float dt)
         movement->bNonInteractiveMode || !movement->CharacterExist() || (CurrentGameUI() && CurrentGameUI()->TopInputReceiver()))
     {
         CancelLedgeGrab();
-        return IxLedgeReject("climb interrupted");
+        return IxLedgeReject("climb interrupted: actor, camera or UI state changed");
     }
 
     const auto sample = [this](float t)
@@ -336,11 +336,17 @@ bool CActor::UpdateLedgeGrab(float dt)
     movement->GetPosition(physical);
     CDB::COLLIDER query;
     query.box_options(CDB::OPT_FULL_TEST);
-    if (physical.distance_to_sqr(current) > 0.12f * 0.12f ||
-        !IxLedgeClearSegment(query, *this, m_ledgeGrabBox, physical, next))
+    if (physical.distance_to_sqr(current) > 0.12f * 0.12f)
+    {
+        if (g_ledge_grab_debug)
+            Msg("* Ledge grab: climb interrupted: physics displaced the actor by %.3f m (progress %.2f)", physical.distance_to(current), t);
+        CancelLedgeGrab();
+        return false;
+    }
+    if (!IxLedgeClearSegment(query, *this, m_ledgeGrabBox, physical, next))
     {
         CancelLedgeGrab();
-        return IxLedgeReject("climb interrupted");
+        return IxLedgeReject("climb interrupted: path obstructed during motion");
     }
     StopAnyMove();
     movement->SetVelocity(Fvector().set(0.f, 0.f, 0.f));
