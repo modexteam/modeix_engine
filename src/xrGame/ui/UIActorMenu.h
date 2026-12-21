@@ -179,6 +179,10 @@ protected:
 	void OpenItemInspect(PIItem item);
 	void CloseItemInspect();
 	void DrawItemInspect();
+	void DrawActorPreview();
+	CUIStatic* m_actorPreviewPanel = nullptr;
+	CUIStatic* m_actorPreviewViewport = nullptr;
+	bool m_actorPreviewTextureReady = false;
 	bool ItemInspectMouse(EUIMessages action);
 	IRenderVisual* m_inspectModel = nullptr;
 	CUIStatic* m_inspectPanel = nullptr;

@@ -2,6 +2,7 @@
 #include "UIActorMenu.h"
 #include "UIActorStateInfo.h"
 #include "../Actor.h"
+#include "../../Include/xrRender/Kinematics.h"
 #include "UIGameSP.h"
 #include "../Inventory.h"
 #include "../inventory_item.h"
@@ -29,6 +30,7 @@
 #include "../../xrEngine/Render.h"
 #include "../../xrEngine/string_table.h"
 #include "../../xrUI/UICursor.h"
+#include "../../xrUI/ui_base.h"
 #include "UICellItem.h"
 #include "UICharacterInfo.h"
 #include "UIItemInfo.h"
@@ -254,6 +256,7 @@ void CUIActorMenu::Draw()
 
 	inherited::Draw	();
 	//m_ActorStateInfo->Draw();
+	DrawActorPreview();
 	m_ItemInfo->Draw();
 	m_hint_wnd->Draw();
 	DrawItemInspect();
@@ -1073,14 +1076,7 @@ void CUIActorMenu::OpenItemInspect(PIItem item)
             return nullptr;
         return ::Render->model_Create(name);
     };
-    const auto& section = item->m_section_id;
-    if (LPCSTR hud = READ_IF_EXISTS(pSettings, r_string, section, "hud", nullptr))
-        if (pSettings->section_exist(hud))
-            m_inspectModel = load(READ_IF_EXISTS(pSettings, r_string, hud, "item_visual", nullptr));
-    if (!m_inspectModel)
-        m_inspectModel = load(READ_IF_EXISTS(pSettings, r_string, section, "visual", nullptr));
-    if (!m_inspectModel && item->object().Visual())
-        m_inspectModel = ::Render->model_Duplicate(item->object().Visual());
+    m_inspectModel = load(READ_IF_EXISTS(pSettings, r_string, item->m_section_id, "visual", nullptr));
     if (!m_inspectModel)
     {
         CallMessageBoxOK(CStringTable().translate("ui_inv_inspect_no_visual").c_str());
@@ -1117,21 +1113,73 @@ void CUIActorMenu::CloseItemInspect()
     m_inspectOrbit = m_inspectRolling = false;
 }
 
+namespace
+{
+float PreviewAspect(CUIStatic& window)
+{
+    return UI().ClientToScreenScaledY(window.GetHeight()) /
+        UI().ClientToScreenScaledX(window.GetWidth());
+}
+
+void BindPreviewTexture(CUIStatic& window)
+{
+    window.CreateShader("$user$item_inspect", "hud\\default");
+    Frect rect;
+    rect.set(0.f, 0.f, 720.f, 360.f);
+    window.SetTextureRect(rect);
+    window.SetStretchTexture(true);
+    window.TextureOn();
+}
+}
+
+void CUIActorMenu::DrawActorPreview()
+{
+    if (m_currMenuMode != mmInventory || !m_actorPreviewPanel || !m_pActorInvOwner ||
+        !::Render->SupportsItemPreview())
+        return;
+    auto* object = m_pActorInvOwner->cast_game_object();
+    auto* actor = object ? object->cast_actor() : nullptr;
+    auto* visual = actor ? actor->Visual() : nullptr;
+    auto* skeleton = visual ? visual->dcast_PKinematics() : nullptr;
+    if (!skeleton)
+        return;
+
+    // Borrow the current world visuals for this draw only. Their animation and
+    // bone visibility are owned by gameplay, not by a second animation player.
+    skeleton->CalculateBones();
+    IRenderVisual* weaponVisual = nullptr;
+    Fmatrix weaponTransform;
+    if (auto* item = actor->inventory().ActiveItem())
+        if (auto* weapon = item->object().cast_weapon())
+            if (weapon->Visual() && weapon->GetInventoryPreviewTransform(*actor, *skeleton, weaponTransform))
+                weaponVisual = weapon->Visual();
+
+    Fmatrix rotation;
+    rotation.setHPB(deg2rad(155.f), deg2rad(-4.f), 0.f);
+    const float aspect = PreviewAspect(*m_actorPreviewViewport);
+    const bool rendered = ::Render->RenderItemPreview(visual, rotation, _min(0.91f, 1.25f * aspect), aspect,
+        weaponVisual, weaponVisual ? &weaponTransform : nullptr);
+    if (rendered && !m_actorPreviewTextureReady)
+    {
+        BindPreviewTexture(*m_actorPreviewViewport);
+        m_actorPreviewTextureReady = true;
+    }
+    m_actorPreviewViewport->Show(rendered);
+    m_actorPreviewPanel->Draw();
+}
+
 void CUIActorMenu::DrawItemInspect()
 {
     if (!m_inspectModel || !m_inspectPanel)
         return;
     Fmatrix rotation;
     rotation.setHPB(m_inspectYaw, m_inspectPitch, m_inspectRoll);
-    const bool rendered = ::Render->RenderItemPreview(m_inspectModel, rotation, m_inspectZoom);
+    const bool rendered = ::Render->RenderItemPreview(m_inspectModel, rotation, m_inspectZoom,
+        PreviewAspect(*m_inspectViewport));
     if (rendered && !m_inspectTextureReady)
     {
         // Render targets are not DDS files and must bypass the UI atlas/file lookup.
-        m_inspectViewport->CreateShader("$user$item_inspect", "hud\\default");
-        Frect rect;
-        rect.set(0.f, 0.f, 720.f, 360.f);
-        m_inspectViewport->SetTextureRect(rect);
-        m_inspectViewport->SetStretchTexture(true);
+        BindPreviewTexture(*m_inspectViewport);
         m_inspectTextureReady = true;
     }
     if (rendered && m_inspectTextureReady)

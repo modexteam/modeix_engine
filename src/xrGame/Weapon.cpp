@@ -238,6 +238,42 @@ void CWeapon::UpdateXForm	()
 		UpdatePosition(mRes);
 }
 
+bool CWeapon::GetInventoryPreviewTransform(CActor& actor, IKinematics& skeleton, Fmatrix& transform) const
+{
+    if (IsHidden() || !actor.g_Alive())
+        return false;
+
+    int left, right, alternate;
+    actor.g_WeaponBones(left, right, alternate);
+    if (HandDependence() == hd1Hand || GetState() == eReload)
+        left = alternate;
+
+    const int count = skeleton.LL_BoneCount();
+    if (right < 0 || right >= count)
+        return false;
+
+    const Fmatrix& hand = skeleton.LL_GetTransform(u16(right));
+    Fmatrix grip = hand;
+    if (left >= 0 && left < count)
+    {
+        Fvector forward, side, up;
+        forward.sub(skeleton.LL_GetTransform(u16(left)).c, hand.c);
+        if (forward.square_magnitude() > EPS_S)
+        {
+            forward.normalize();
+            side.crossproduct(hand.j, forward);
+            if (side.square_magnitude() > EPS_S)
+            {
+                side.normalize();
+                up.crossproduct(forward, side);
+                grip.set(side, up, forward, hand.c);
+            }
+        }
+    }
+    transform.mul_43(grip, m_Offset);
+    return true;
+}
+
 void CWeapon::UpdateFireDependencies_internal()
 {
 	if (Device.dwFrame!=dwFP_Frame) 

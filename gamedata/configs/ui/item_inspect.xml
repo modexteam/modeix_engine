@@ -1,6 +1,6 @@
 <w>
     <panel x="112" y="46" width="800" height="676" stretch="1">
-        <texture>ui_inGame2_hint_wnd_main_window</texture>
+        <texture>ui\modeix_inspect_panel</texture>
     </panel>
     <title x="26" y="16" width="620" height="32">
         <text font="letterica18" align="l" vert_align="c" r="232" g="221" b="199"/>

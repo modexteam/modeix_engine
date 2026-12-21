@@ -514,6 +514,7 @@ public:
 	virtual float				Weight			() const;		
 	virtual	u32					Cost			() const;
 public:
+    bool GetInventoryPreviewTransform(CActor& actor, IKinematics& skeleton, Fmatrix& transform) const;
     virtual EHandDependence		HandDependence		()	const		{	return eHandDependence;}
 			bool				IsSingleHanded		()	const		{	return m_bIsSingleHanded; }
 			void				SetMisfireStatus	(bool b)		{ bMisfire = b; }

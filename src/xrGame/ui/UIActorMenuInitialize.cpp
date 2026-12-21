@@ -50,6 +50,7 @@ CUIActorMenu::~CUIActorMenu()
 {
 	CloseItemInspect();
 	xr_delete(m_inspectPanel);
+	xr_delete(m_actorPreviewPanel);
 	xr_delete			(m_message_box_yes_no);
 	xr_delete			(m_message_box_ok);
 	xr_delete			(m_UIPropertiesBox);
@@ -74,6 +75,16 @@ void CUIActorMenu::Construct()
 
 	xml_init.InitWindow					(uiXml, "main", 0, this);
 	m_hint_wnd = UIHelper::CreateHint	(uiXml, "hint_wnd");
+	if (uiXml.NavigateToNode("actor_preview", 0))
+	{
+		m_actorPreviewPanel = new CUIStatic();
+		xml_init.InitStatic(uiXml, "actor_preview", 0, m_actorPreviewPanel);
+		m_actorPreviewViewport = new CUIStatic();
+		m_actorPreviewViewport->SetAutoDelete(true);
+		m_actorPreviewPanel->AttachChild(m_actorPreviewViewport);
+		xml_init.InitStatic(uiXml, "actor_preview:viewport", 0, m_actorPreviewViewport);
+		m_actorPreviewViewport->TextureOff();
+	}
 
 	m_LeftBackground					= new CUIStatic();
 	m_LeftBackground->SetAutoDelete		(true);

@@ -23,6 +23,11 @@
 	    </auto_static>
 	</left_background>
 
+	<actor_preview x="119" y="14" width="241" height="420" stretch="1">
+		<texture>ui\modeix_inspect_panel</texture>
+		<viewport x="10" y="10" width="221" height="400" stretch="1"/>
+	</actor_preview>
+
     <!-- Player Information -->
     <!-- Start -->
     <actor_ch_info x="657" y="10" width="257" height="89">

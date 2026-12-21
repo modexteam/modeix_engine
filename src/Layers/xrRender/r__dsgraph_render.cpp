@@ -536,7 +536,7 @@ void R_dsgraph_structure::RenderItemPreviewVisual(dxRender_Visual* visual)
     case MT_SKELETON_ANIM:
     case MT_SKELETON_RIGID:
         if (auto* kinematics = visual->dcast_PKinematics())
-            kinematics->CalculateBones(TRUE);
+            kinematics->CalculateBones();
         [[fallthrough]];
     case MT_HIERRARHY:
         for (auto* child : static_cast<FHierrarhyVisual*>(visual)->children)
@@ -579,7 +579,8 @@ void R_dsgraph_structure::RenderItemPreviewVisual(dxRender_Visual* visual)
     RCache.set_xform_world(world); // Rigid skinned meshes can change it.
 }
 
-bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom)
+bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom,
+    float aspect, IRenderVisual* attachment, const Fmatrix* attachmentTransform)
 {
     if (!model)
         return false;
@@ -623,7 +624,7 @@ bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix&
     RCache.set_ZB(itemPreviewDepth->pZRT);
     const D3D_VIEWPORT viewport{0.f, 0.f, float(width), float(height), 0.f, 1.f};
     RContext->RSSetViewports(1, &viewport);
-    const float background[] = {0.025f, 0.035f, 0.043f, 1.f};
+    const float background[] = {0.035f, 0.038f, 0.028f, 1.f};
     RContext->ClearRenderTargetView(itemPreviewColor->pRT, background);
     RContext->ClearDepthStencilView(itemPreviewDepth->pZRT, D3D_CLEAR_DEPTH, 1.f, 0);
 #else
@@ -633,7 +634,7 @@ bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix&
     RCache.set_ZB(itemPreviewDepth);
     const D3DVIEWPORT9 viewport{0, 0, width, height, 0.f, 1.f};
     CHK_DX(RDevice->SetViewport(&viewport));
-    CHK_DX(RDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, D3DCOLOR_XRGB(6, 9, 11), 1.f, 0));
+    CHK_DX(RDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, D3DCOLOR_XRGB(9, 10, 7), 1.f, 0));
 #endif
     Fmatrix world = rotation, projection;
     const auto& sphere = model->getVisData().sphere;
@@ -642,12 +643,19 @@ bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix&
     world.transform_dir(world.c, sphere.P);
     world.c.invert();
     world.c.z += distance;
-    projection.build_projection(deg2rad(40.f), float(height) / float(width), radius * 0.03f, distance + 2.f * radius);
+    projection.build_projection(deg2rad(40.f), aspect, radius * 0.03f, distance + 2.f * radius);
     RCache.set_Scissor(nullptr);
     RCache.set_xform_world(world);
     RCache.set_xform_view(Fidentity);
     RCache.set_xform_project(projection);
     RenderItemPreviewVisual(static_cast<dxRender_Visual*>(model));
+    if (attachment && attachmentTransform)
+    {
+        Fmatrix attachedWorld;
+        attachedWorld.mul_43(world, *attachmentTransform);
+        RCache.set_xform_world(attachedWorld);
+        RenderItemPreviewVisual(static_cast<dxRender_Visual*>(attachment));
+    }
 
     RCache.set_ZB(nullptr);
     RCache.set_RT(oldColor);

@@ -88,7 +88,8 @@ public:
 	};
 
 	bool SupportsItemPreview() const override { return true; }
-	bool RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom) override;
+	bool RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom, float aspect,
+		IRenderVisual* attachment, const Fmatrix* attachmentTransform) override;
 	ref_rt itemPreviewColor;
 #ifdef USE_DX11
 	ref_rt itemPreviewDepth;
