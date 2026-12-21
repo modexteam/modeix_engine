@@ -1,6 +1,8 @@
 #include "StdAfx.h"
 #include "Actor.h"
-#include "LedgeGrabPose.h"
+#include "ParkourSettings.h"
+#include "ai_space.h"
+#include "../xrScripts/script_engine.h"
 #include "ActorEffector.h"
 #include "CharacterPhysicsSupport.h"
 #include "PHMovementControl.h"
@@ -17,13 +19,6 @@ u32 g_ledge_grab_debug = 0;
 
 namespace
 {
-constexpr float ixLedgeMinRise = 0.65f;
-constexpr float ixLedgeMaxRise = 2.53f;
-constexpr float ixLedgeReach = 1.45f;
-constexpr float ixLedgeStep = 0.10f;
-constexpr float ixLedgeFloorGap = 0.06f;
-constexpr LPCSTR ixLedgeCamera = "camera_effects\\modeix_ledge_climb.anm";
-
 class CIxLedgeCamera : public CAnimatorCamLerpEffectorConst
 {
 public:
@@ -123,7 +118,7 @@ Fvector IxLedgeBezier(const Fvector& from, const Fvector& to, float t)
 bool IxLedgeClearSegment(CDB::COLLIDER& query, CActor& actor, const Fbox& box,
     const Fvector& from, const Fvector& to)
 {
-    const int steps = 1 + int(from.distance_to(to) / ixLedgeStep);
+    const int steps = 1 + int(from.distance_to(to) / ParkourSettings::Number("clearance_step", 0.10f, 0.04f, 0.15f));
     for (int i = 1; i <= steps; ++i)
     {
         Fvector sample;
@@ -152,6 +147,10 @@ bool CActor::TryStartLedgeGrab()
     if (movement->bNonInteractiveMode)
         return IxLedgeReject("physics character is non-interactive");
 
+    const float ixLedgeMinRise = ParkourSettings::Number("min_height", 0.65f, 0.25f, 2.5f);
+    const float ixLedgeMaxRise = ParkourSettings::Number("max_height", 2.53f, ixLedgeMinRise, 3.5f);
+    const float ixLedgeReach = ParkourSettings::Number("reach", 1.45f, 0.3f, 2.f);
+    const float ixLedgeFloorGap = ParkourSettings::Number("landing_gap", 0.06f, 0.02f, 0.12f);
     Fvector start;
     movement->GetPosition(start);
     const Fbox box = movement->Box();
@@ -266,15 +265,22 @@ bool CActor::TryStartLedgeGrab()
             m_ledgeGrabPath[3] = end;
             m_ledgeGrabBox = box;
             m_ledgeGrabElapsed = 0.f;
+            m_ledgeGrabDuration = ParkourSettings::Duration();
+            m_ledgeGrabSoundPlayed = false;
+            m_ledgeGrabSoundAt = 0.30f;
+            luabind::functor<float> cue;
+            if (ai().script_engine().functor("modeix_parkour.sound_fraction", cue))
+                m_ledgeGrabSoundAt = cue();
             m_ledgeGrabActive = true;
             if (g_ledge_grab_debug)
                 Msg("* Ledge grab: caught edge, rise %.2f m, face distance %.2f m", end.y - start.y - ixLedgeFloorGap, edgeDistance);
-            if (HasCameraEffector() && FS.exist("$game_anims$", ixLedgeCamera))
+            const auto ixLedgeCamera = ParkourSettings::Text("camera_motion", "");
+            if (*ixLedgeCamera && HasCameraEffector() && FS.exist("$game_anims$", ixLedgeCamera))
             {
                 auto* effect = new CIxLedgeCamera();
                 effect->SetType(eCELedgeGrab);
                 effect->SetCyclic(false);
-                effect->SetFactor(0.30f);
+                effect->SetFactor(ParkourSettings::Number("camera_strength", 0.30f, 0.f, 1.f));
                 effect->Start(ixLedgeCamera);
                 Cameras().AddCamEffector(effect);
             }
@@ -285,12 +291,12 @@ bool CActor::TryStartLedgeGrab()
     }
     if (sawObject && !rejection)
         return IxLedgeReject("hit an object collision form, not a static level wall");
-    return IxLedgeReject(rejection ? rejection : "no solid wall within reach (1.45 m)");
+    return IxLedgeReject(rejection ? rejection : "no solid wall within configured reach");
 }
 
 float CActor::LedgeGrabProgress() const
 {
-    return m_ledgeGrabActive ? m_ledgeGrabElapsed / LedgeGrabPose::duration : -1.f;
+    return m_ledgeGrabActive ? m_ledgeGrabElapsed / m_ledgeGrabDuration : -1.f;
 }
 
 void CActor::CancelLedgeGrab()
@@ -321,10 +327,10 @@ bool CActor::UpdateLedgeGrab(float dt)
             return IxLedgeBezier(m_ledgeGrabPath[1], m_ledgeGrabPath[2], (t - 0.53f) / 0.37f);
         return IxLedgeBezier(m_ledgeGrabPath[2], m_ledgeGrabPath[3], (t - 0.90f) / 0.10f);
     };
-    const float t = _min(m_ledgeGrabElapsed / LedgeGrabPose::duration, 1.f);
+    const float t = _min(m_ledgeGrabElapsed / m_ledgeGrabDuration, 1.f);
     const Fvector current = sample(t);
-    const float elapsed = _min(m_ledgeGrabElapsed + _min(dt, 0.035f), LedgeGrabPose::duration);
-    const float nextT = _min(elapsed / LedgeGrabPose::duration, 1.f);
+    const float elapsed = _min(m_ledgeGrabElapsed + _min(dt, 0.035f), m_ledgeGrabDuration);
+    const float nextT = _min(elapsed / m_ledgeGrabDuration, 1.f);
     const Fvector next = sample(nextT);
     Fvector physical;
     movement->GetPosition(physical);
@@ -341,6 +347,13 @@ bool CActor::UpdateLedgeGrab(float dt)
     movement->SetPosition(next);
     Position().set(next);
     m_ledgeGrabElapsed = elapsed;
+    if (!m_ledgeGrabSoundPlayed && nextT >= m_ledgeGrabSoundAt)
+    {
+        m_ledgeGrabSoundPlayed = true;
+        luabind::functor<void> sound;
+        if (ai().script_engine().functor("modeix_parkour.play_grunt", sound))
+            sound();
+    }
     if (nextT >= 1.f)
     {
         CancelLedgeGrab();

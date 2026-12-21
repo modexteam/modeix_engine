@@ -694,6 +694,9 @@ private:
 	void CancelLedgeGrab();
 	bool m_ledgeGrabActive = false;
 	float m_ledgeGrabElapsed = 0.f;
+	float m_ledgeGrabDuration = 0.7f;
+	float m_ledgeGrabSoundAt = 0.30f;
+	bool m_ledgeGrabSoundPlayed = false;
 	Fvector m_ledgeGrabPath[4]{};
 	Fbox m_ledgeGrabBox{};
 public:

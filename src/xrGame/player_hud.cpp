@@ -4,6 +4,8 @@
 #include "../../xrUI/ui_base.h"
 #include "Actor.h"
 #include "LedgeGrabPose.h"
+#include "ParkourSettings.h"
+#include "ParkourHandBones.h"
 #include "ActorCondition.h"
 #include "physic_item.h"
 #include "ActorEffector.h"
@@ -1279,6 +1281,7 @@ player_hud::player_hud(bool invert)
 
 player_hud::~player_hud()
 {
+	ReleaseParkourHands();
 	IRenderVisual* v			= m_model->dcast_RenderVisual();
 	::Render->model_Delete		(v);
 	m_model						= nullptr;
@@ -1324,6 +1327,7 @@ void player_hud::load(const shared_str& player_hud_sect)
 		return;
 	}
 
+	ReleaseParkourHands();
 	bool b_reload = (m_model != nullptr);
 
 	if(m_model)
@@ -1432,6 +1436,12 @@ void player_hud::render_item_ui()
 
 void player_hud::render_hud()
 {
+    if (m_parkourHandsVisible && Actor() && Actor()->LedgeGrabProgress() >= 0.f)
+    {
+        ::Render->set_Transform(&m_parkourHandsTransform);
+        ::Render->add_Visual(m_parkourHands->dcast_RenderVisual());
+        return;
+    }
 	bool b_r0 = (m_attached_items[0] && m_attached_items[0]->need_renderable());
 	bool b_r1 = (m_attached_items[1] && m_attached_items[1]->need_renderable());
 
@@ -1592,8 +1602,86 @@ void angle_inertion(Fvector& c_hpb, const Fvector& t_hpb, float speed)
 
 #include "Missile.h"
 
+void player_hud::ReleaseParkourHands()
+{
+    if (m_parkourHands)
+    {
+        IRenderVisual* visual = m_parkourHands->dcast_RenderVisual();
+        ::Render->model_Delete(visual);
+        m_parkourHands = nullptr;
+    }
+    m_parkourHandsTried = false;
+    m_parkourHandsVisible = false;
+}
+
+bool player_hud::UpdateParkourHands(const Fmatrix& camera, float progress)
+{
+    if (!m_parkourHandsTried)
+    {
+        m_parkourHandsTried = true;
+        if (!m_model || !pSettings->section_exist(m_sect_name))
+            return false;
+        LPCSTR omf = ParkourSettings::Text("hands_omf", "");
+        LPCSTR visualName = ParkourSettings::Text("hands_visual", pSettings->r_string(m_sect_name, "visual"));
+        string_path motionFile, meshFile;
+        if (!*omf || !FS.exist(motionFile, "$game_meshes$", omf, ".omf") ||
+            !FS.exist(meshFile, "$game_meshes$", visualName, ".ogf"))
+            return false;
+        IRenderVisual* visual = ::Render->model_Create(visualName);
+        if (!visual)
+            return false;
+        auto* animated = visual->dcast_PKinematicsAnimated();
+        auto* bones = animated ? animated->dcast_PKinematics() : nullptr;
+        bool compatible = bones && bones->LL_BoneCount() == sizeof(parkourHandBones) / sizeof(*parkourHandBones);
+        if (compatible)
+            for (const auto* name : parkourHandBones)
+                if (bones->LL_BoneID(name) == BI_NONE)
+                {
+                    compatible = false;
+                    break;
+                }
+        if (compatible && animated->partitions().count())
+        {
+            animated->append_motion_from_path(visualName, omf);
+            const auto motion = animated->ID_Cycle_Safe(ParkourSettings::Text("hands_motion", "climbing_in"));
+            if (motion.valid())
+            {
+                bool started = true;
+                for (u16 part = 0; part < animated->partitions().count(); ++part)
+                    if (!animated->LL_PlayCycle(part, motion, FALSE, 1.f, 1.f, 0.f, TRUE, nullptr, nullptr))
+                        started = false;
+                if (started)
+                    m_parkourHands = animated;
+            }
+        }
+        if (!m_parkourHands)
+        {
+            Msg("! Parkour: HUD visual '%s' cannot play the Demonized hands motion; using procedural HUD", visualName);
+            ::Render->model_Delete(visual);
+        }
+    }
+    if (!m_parkourHands)
+        return false;
+
+    for (u16 part = 0; part < m_parkourHands->partitions().count(); ++part)
+        if (auto* blend = m_parkourHands->LL_PartBlend(part, 0))
+            blend->timeCurrent = _min(progress * blend->timeTotal, _max(0.f, blend->timeTotal - 0.034f));
+    auto* bones = m_parkourHands->dcast_PKinematics();
+    bones->CalculateBones_Invalidate();
+    bones->CalculateBones(TRUE);
+    Fmatrix offset;
+    offset.identity();
+    const Fvector defaultOffset{0.f, 0.f, -0.1f};
+    offset.c = READ_IF_EXISTS(pSettings, r_fvector3, "parkour", "hands_offset", defaultOffset);
+    m_parkourHandsTransform.mul(camera, offset);
+    return true;
+}
+
 void player_hud::update(const Fmatrix& cam_trans)
 {
+    const auto* actor = Actor();
+    const float parkourProgress = actor && actor->HUDview() ? actor->LedgeGrabProgress() : -1.f;
+    m_parkourHandsVisible = parkourProgress >= 0.f && !m_animator_item && UpdateParkourHands(cam_trans, parkourProgress);
 	if (!m_attached_items[0] && !m_attached_items[1] && !m_animator_item)
 {
     m_weapon_build_sway_pos.set(0.f, 0.f, 0.f);
@@ -1611,17 +1699,13 @@ void player_hud::update(const Fmatrix& cam_trans)
 	update_weapon_build_sway		(trans);
 	update_bodding_hud				(trans);
 
-    if (const auto* actor = smart_cast<CActor*>(Level().CurrentViewEntity()))
+    if (parkourProgress >= 0.f && !m_parkourHandsVisible && !m_animator_item)
     {
-        const float progress = actor->LedgeGrabProgress();
-        if (progress >= 0.f && actor->HUDview() && !m_animator_item)
-        {
-            const auto pose = LedgeGrabPose::Sample(progress);
-            Fmatrix offset;
-            offset.setHPB(0.f, pose.pitch, 0.f);
-            offset.c.set(0.f, pose.up, pose.forward);
-            trans.mulB_43(offset);
-        }
+        const auto pose = LedgeGrabPose::Sample(parkourProgress);
+        Fmatrix offset;
+        offset.setHPB(0.f, pose.pitch, 0.f);
+        offset.c.set(0.f, pose.up, pose.forward);
+        trans.mulB_43(offset);
     }
 
 

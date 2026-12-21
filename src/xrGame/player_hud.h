@@ -359,6 +359,12 @@ private:
 	float m_bodding_hud_blend_speed = 5.0f;
 
 	IKinematicsAnimated*				m_model;
+	IKinematicsAnimated* m_parkourHands = nullptr;
+	bool m_parkourHandsTried = false;
+	bool m_parkourHandsVisible = false;
+	Fmatrix m_parkourHandsTransform;
+	void ReleaseParkourHands();
+	bool UpdateParkourHands(const Fmatrix& camera, float progress);
 	xr_vector<u16>						m_ancors;
 	attachable_hud_item*				m_attached_items[2];
 	animator_item*						m_animator_item = nullptr;

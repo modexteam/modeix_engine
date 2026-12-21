@@ -1,0 +1,17 @@
+-- Mode-IX adapter for the Demonized animation cue and grunt assets (MIT).
+local grunt
+
+function sound_fraction()
+    local data = demonized_ledge_grabbing_animation_data.data
+    return data.gruntSoundFrame / data.animationFrameLength
+end
+
+function play_grunt()
+    local ini = system_ini()
+    if not db.actor or not ini:line_exist("parkour", "sound_enabled") or
+        not ini:r_bool("parkour", "sound_enabled") then return end
+    local count = ini:r_u32("parkour", "sound_count")
+    if count < 1 then return end
+    grunt = sound_object(ini:r_string("parkour", "sound_prefix") .. math.random(count))
+    grunt:play(db.actor, 0, sound_object.s2d)
+end

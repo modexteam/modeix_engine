@@ -42,6 +42,9 @@ extern u32 hud_adj_mode;
 
 void CActor::IR_OnKeyboardPress(int cmd)
 {
+	if (m_ledgeGrabActive)
+		return;
+
 	if(hud_adj_mode && pInput->iGetAsyncKeyState(SDL_SCANCODE_LSHIFT))	return;
 
 	if (Remote())		return;
@@ -100,6 +103,8 @@ void CActor::IR_OnKeyboardPress(int cmd)
 		{
 			if (!TryStartLedgeGrab())
 				mstate_wishful |= mcJump;
+			else
+				inventory().Action(kWPN_FIRE, CMD_STOP);
 		}break;
 	case kSPRINT_TOGGLE:	
 		{
@@ -299,6 +304,9 @@ void CActor::IR_OnKeyboardRelease(int cmd)
 
 void CActor::IR_OnKeyboardHold(int cmd)
 {
+	if (m_ledgeGrabActive)
+		return;
+
 	if (hud_adj_mode && pInput->iGetAsyncKeyState(SDL_SCANCODE_LSHIFT))
 	{
 		if (pInput->iGetAsyncKeyState(SDL_SCANCODE_RIGHT))
