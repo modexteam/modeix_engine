@@ -67,4 +67,5 @@
 	<string id="st_pr_maxed"><text>Complete</text></string>
 	<string id="st_pr_selected_class"><text>Selected</text></string>
 	<string id="st_pr_research_help"><text>Left / Right: tree. Click or Up / Down: select.\nEnter: research. Space: use ability.</text></string>
+	<string id="st_pr_article_group"><text>The Zone</text></string>
 </string_table>

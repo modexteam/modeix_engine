@@ -60,6 +60,7 @@ private:
 	CUIStatic* m_rankSummary = nullptr;
 	CUICharacterInfo* m_rankProfile = nullptr;
 	CUIPdaResearch* m_researchView = nullptr;
+	xr_vector<shared_str> m_articleIds;
 	int m_progressionRow = 0;
 	void RefreshProgression();
 	bool m_isSetActiveSubdialog = false;

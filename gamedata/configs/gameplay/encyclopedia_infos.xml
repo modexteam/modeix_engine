@@ -1,5 +1,9 @@
-<?xml version='1.0' encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <encyclopedia>
-    
+    <article id="modeix_field_handbook" name="st_pr_article_intro" group="st_pr_article_group">
+        <text>st_pr_article_intro_body</text>
+    </article>
+    <article id="modeix_zone_echo" name="st_pr_article_echo" group="st_pr_article_group">
+        <text>st_pr_article_echo_body</text>
+    </article>
 </encyclopedia>
-

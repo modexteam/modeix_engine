@@ -11,6 +11,9 @@
 #include "../../xrUI/Widgets/UIListBox.h"
 #include "../../xrUI/Widgets/UIListBoxItem.h"
 #include "../PDA.h"
+#include "../encyclopedia_article.h"
+#include "../../xrEngine/string_table.h"
+#include "../../Include/xrRender/UIShader.h"
 
 #include "../../xrUI/xrUIXmlParser.h"
 #include "../../xrUI/UIXmlInit.h"
@@ -452,6 +455,8 @@ void CUIPdaWnd::Show(bool status)
 		if (m_pActiveDialog)
 		{
 			m_pActiveDialog->Show				(false);
+			if (UIMainPdaFrame->IsChild(m_pActiveDialog))
+				UIMainPdaFrame->DetachChild(m_pActiveDialog);
 			m_pActiveDialog = pUITaskWnd; //hack for script window
 		}
 		g_btnHint->Discard					();
@@ -853,16 +858,22 @@ void CUIPdaWnd::FillRankList()
 	{
 		return a.rank != b.rank ? a.rank > b.rank : a.id < b.id;
 	});
-	for (size_t i = 0; i < entries.size(); ++i)
+	const auto player = std::find_if(entries.begin(), entries.end(), [](const RankEntry& entry)
 	{
-		const auto& entry = entries[i];
-		if (i >= 20 && entry.id != Actor()->ID())
-			continue;
+		return entry.id == Actor()->ID();
+	});
+	const auto playerIndex = size_t(std::distance(entries.begin(), player));
+	for (size_t i = 0; i < entries.size() && i < 20; ++i)
+	{
+		// SoC/OGSR reserve the twentieth displayed row for the actor if needed.
+		const size_t place = i == 19 && player != entries.end() && playerIndex > i ? playerIndex : i;
+		const auto& entry = entries[place];
 		shared_str label;
-		label.printf("%u. %s  [%d]", unsigned(i + 1), entry.name.c_str(), entry.rank);
+		label.printf("%u. %s  [%d]", unsigned(place + 1), entry.name.c_str(), entry.rank);
 		m_rankList->AddTextItem(label.c_str())->SetTAG(entry.id);
 	}
-	m_rankList->SetSelectedTAG(Actor()->ID());
+	if (!entries.empty())
+		m_rankList->SetSelectedIDX(0);
 	ShowRankSelection();
 }
 
@@ -898,27 +909,159 @@ void CUIPdaWnd::ShowRankSelection()
 	ShowPdaText(*m_rankBiography, text.c_str());
 }
 
+namespace
+{
+// SoC/OGSR use <article> and <article_disable> in [info_portions].
+// CoP already saves acquired info portions, so the encyclopedia can resolve the
+// links against that registry without changing the save format.
+shared_str PdaArticleReadMarker(const shared_str& id)
+{
+	xr_string marker = "modeix_pda_read_";
+	marker += id.c_str();
+	return shared_str(marker.c_str());
+}
+
+struct PdaArticleLinks
+{
+	xr_vector<shared_str> unlock;
+	xr_vector<shared_str> disable;
+};
+
+xr_map<shared_str, PdaArticleLinks> LoadPdaArticleLinks()
+{
+	xr_map<shared_str, PdaArticleLinks> links;
+	const LPCSTR files = READ_IF_EXISTS(pSettings, r_string, "info_portions", "files", nullptr);
+	if (!files)
+		return links;
+	for (int i = 0; i < _GetItemCount(files); ++i)
+	{
+		string_path filename;
+		_GetItem(files, i, filename);
+		xr_string path = filename;
+		path += ".xml";
+		CUIXml xml;
+		xml.Load(CONFIG_PATH, "gameplay", path.c_str());
+		const int count = xml.GetNodesNum(xml.GetRoot(), "info_portion");
+		for (int row = 0; row < count; ++row)
+		{
+			auto* node = xml.NavigateToNode("info_portion", row);
+			const shared_str id = xml.ReadAttrib(node, "id", "");
+			if (!id.size())
+				continue;
+			for (LPCSTR tag : {"article", "article_disable"})
+				for (int n = 0; n < xml.GetNodesNum(node, tag); ++n)
+				{
+					const shared_str article = xml.Read(node, tag, n, "");
+					if (!article.size())
+						continue;
+					auto& link = links[article];
+					(!strcmp(tag, "article_disable") ? link.disable : link.unlock).push_back(id);
+				}
+		}
+	}
+	return links;
+}
+}
+
 void CUIPdaWnd::FillArticleList()
 {
 	m_articleList->Clear();
-	luabind::functor<LPCSTR> title;
-	if (!ai().script_engine().functor("pda_progression.article_title", title))
+	m_articleIds.clear();
+	ShowPdaText(*m_articleDetail, nullptr);
+	if (!Actor())
 		return;
-	for (int i = 0; i < 4; ++i)
-		m_articleList->AddTextItem(title(i));
-	m_articleList->SetSelectedIDX(0);
-	RefreshProgression();
+
+	struct Entry { shared_str id; xr_string group; xr_string title; };
+	xr_vector<Entry> entries;
+	const auto links = LoadPdaArticleLinks();
+	const auto known = [](const xr_vector<shared_str>& infos)
+	{
+		return std::any_of(infos.begin(), infos.end(), [](const shared_str& info) { return Actor()->HasInfo(info); });
+	};
+	CEncyclopediaArticle article;
+	CStringTable strings;
+	for (int i = 0; i <= CEncyclopediaArticle::GetMaxIndex(); ++i)
+	{
+		const auto* entry = CEncyclopediaArticle::GetByIndex(i);
+		auto* xml = entry->_xml;
+		xml->SetLocalRoot(xml->GetRoot());
+		auto* node = xml->NavigateToNode("article", entry->pos_in_file);
+		if (!node)
+			continue;
+		const auto link = links.find(entry->id);
+		if (link != links.end() && ((!link->second.unlock.empty() && !known(link->second.unlock)) || known(link->second.disable)))
+			continue;
+		const shared_str info = xml->ReadAttrib(node, "unlock_info", "");
+		const shared_str disable = xml->ReadAttrib(node, "disable_info", "");
+		if ((info.size() && !Actor()->HasInfo(info)) || (disable.size() && Actor()->HasInfo(disable)))
+			continue;
+		article.Load(entry->id);
+		const auto* data = article.data();
+		if (data->articleType != ARTICLE_DATA::eEncyclopediaArticle)
+			continue;
+		const auto title = strings.translate(data->name);
+		const auto group = data->group.size() ? strings.translate(data->group) : shared_str("");
+		entries.push_back({entry->id, group.c_str(), title.c_str()});
+	}
+	std::stable_sort(entries.begin(), entries.end(), [](const Entry& a, const Entry& b)
+	{
+		return a.group < b.group;
+	});
+	for (const auto& entry : entries)
+	{
+		xr_string label = entry.group;
+		if (!label.empty()) label += " / ";
+		label += entry.title;
+		auto* item = m_articleList->AddTextItem(label.c_str());
+		if (!Actor()->HasInfo(PdaArticleReadMarker(entry.id)))
+			item->SetTextColor(color_rgba(232, 195, 128, 255));
+		m_articleIds.push_back(entry.id);
+	}
+	if (!m_articleIds.empty())
+	{
+		m_progressionRow = 0;
+		m_articleList->SetSelectedIDX(0);
+		RefreshProgression();
+	}
 }
 
 void CUIPdaWnd::RefreshProgression()
 {
-	const bool encyclopedia = m_sActiveSection == "eptEncyclopedia";
-	luabind::functor<LPCSTR> screen;
-	if (!ai().script_engine().functor("pda_progression.read_page", screen))
+	if (m_sActiveSection == "eptEncyclopedia")
+	{
+		if (!Actor() || size_t(m_progressionRow) >= m_articleIds.size())
+			return;
+		CEncyclopediaArticle article;
+		const auto& id = m_articleIds[m_progressionRow];
+		const auto marker = PdaArticleReadMarker(id);
+		// Store UI state in the save-backed info registry without firing story callbacks.
+		if (!Actor()->HasInfo(marker))
+			Actor()->CInventoryOwner::OnReceiveInfo(marker);
+		if (auto* item = m_articleList->GetItemByIDX(m_progressionRow))
+			item->SetTextColor(m_articleList->GetTextColor());
+		article.Load(id);
+		auto* data = article.data();
+		CStringTable strings;
+		const auto title = strings.translate(data->name);
+		const auto text = strings.translate(data->text.c_str());
+		xr_string formatted = title.c_str();
+		formatted += "\\n\\n";
+		formatted += text.c_str();
+		ShowPdaText(*m_articleDetail, formatted.c_str());
+		auto& image = data->image;
+		if (image.GetShader() && image.GetShader()->inited())
+		{
+			auto* icon = new CUIStatic();
+			icon->SetShader(image.GetShader());
+			icon->SetTextureRect(image.GetUIStaticItem().GetTextureRect());
+			icon->SetWndSize(image.GetWndSize());
+			icon->TextureOn();
+			m_articleDetail->AddWindow(icon, true);
+		}
 		return;
-	if (encyclopedia)
-		ShowPdaText(*m_articleDetail, screen(5, m_progressionRow));
-	else
+	}
+	luabind::functor<LPCSTR> screen;
+	if (ai().script_engine().functor("pda_progression.read_page", screen))
 		m_rankSummary->SetText(screen(0, 0));
 }
 
@@ -998,10 +1141,11 @@ bool CUIPdaWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 	if (m_researchView && m_pActiveDialog == m_researchView && m_researchView->OnKeyboardAction(dik, keyboard_action))
 		return true;
 	if (keyboard_action == WINDOW_KEY_PRESSED && m_progressionView &&
-		m_pActiveDialog == m_progressionView && m_sActiveSection == "eptEncyclopedia" &&
+		m_pActiveDialog == m_progressionView && m_sActiveSection == "eptEncyclopedia" && !m_articleIds.empty() &&
 		(dik == SDL_SCANCODE_LEFT || dik == SDL_SCANCODE_RIGHT))
 	{
-		m_progressionRow = (m_progressionRow + (dik == SDL_SCANCODE_RIGHT ? 1 : 3)) % 4;
+		const int count = int(m_articleIds.size());
+		m_progressionRow = (m_progressionRow + (dik == SDL_SCANCODE_RIGHT ? 1 : count - 1)) % count;
 		m_articleList->SetSelectedIDX(m_progressionRow);
 		RefreshProgression();
 		return true;

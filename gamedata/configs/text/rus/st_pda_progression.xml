@@ -67,4 +67,5 @@
 	<string id="st_pr_maxed"><text>Завершено</text></string>
 	<string id="st_pr_selected_class"><text>Выбран</text></string>
 	<string id="st_pr_research_help"><text>Влево / вправо: дерево. Клик или вверх / вниз: выбор.\nEnter: изучить. Пробел: применить умение.</text></string>
+	<string id="st_pr_article_group"><text>Зона</text></string>
 </string_table>

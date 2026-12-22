@@ -35,7 +35,7 @@ CEncyclopediaArticle::CEncyclopediaArticle()
 
 CEncyclopediaArticle::~CEncyclopediaArticle()
 {
-	if( data()->image.GetParent() )
+	if( get_sd() && data()->image.GetParent() )
 		data()->image.GetParent()->DetachChild( &(data()->image) );
 }
 
@@ -73,7 +73,7 @@ void CEncyclopediaArticle::load_shared	(LPCSTR)
 	LPCSTR ltx = pXML->Read(pNode, "ltx", 0, nullptr);
 
 
-	if(ltx)
+	if(ltx && pSettings->section_exist(ltx))
 	{
 		const char* icons_texture = READ_IF_EXISTS(pSettings, r_string, ltx, "icons_texture", nullptr);
 		data()->image.SetShader(InventoryUtilities::GetEquipmentIconsShader(icons_texture));
@@ -123,6 +123,7 @@ void CEncyclopediaArticle::load_shared	(LPCSTR)
 	};
 
 	// Тип статьи
+	data()->articleType = ARTICLE_DATA::eInfoArticle;
 	xr_string atricle_type = pXML->ReadAttrib(pNode, "article_type", "encyclopedia");
 	if(0==_stricmp(atricle_type.c_str(),"encyclopedia")){
 		data()->articleType = ARTICLE_DATA::eEncyclopediaArticle;
