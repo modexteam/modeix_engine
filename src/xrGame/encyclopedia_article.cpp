@@ -95,9 +95,8 @@ void CEncyclopediaArticle::load_shared	(LPCSTR)
         {
             // Historical SoC XML uses doubled path separators. Atlas DDSs are
             // optional in CoP: an unavailable illustration must not hide the text.
-            const LPCSTR name = pXML->Read(tex, "");
             xr_string path;
-            for (; *name; ++name)
+            for (LPCSTR name = pXML->Read(tex, ""); *name; ++name)
                 if (*name != '\\' || path.empty() || path.back() != '\\')
                     path += *name;
             string_path file;
