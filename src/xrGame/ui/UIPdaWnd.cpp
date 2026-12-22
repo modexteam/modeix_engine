@@ -930,16 +930,13 @@ struct PdaArticleLinks
 xr_map<shared_str, PdaArticleLinks> LoadPdaArticleLinks()
 {
 	xr_map<shared_str, PdaArticleLinks> links;
-	xr_string files = READ_IF_EXISTS(pSettings, r_string, "info_portions", "files", "");
-	if (const LPCSTR extra = READ_IF_EXISTS(pSettings, r_string, "encyclopedia", "info_files", nullptr))
-	{
-		if (!files.empty()) files += ", ";
-		files += extra;
-	}
-	for (int i = 0; i < _GetItemCount(files.c_str()); ++i)
+	const LPCSTR files = READ_IF_EXISTS(pSettings, r_string, "info_portions", "files", nullptr);
+	if (!files)
+		return links;
+	for (int i = 0; i < _GetItemCount(files); ++i)
 	{
 		string_path filename;
-		_GetItem(files.c_str(), i, filename);
+		_GetItem(files, i, filename);
 		xr_string path = filename;
 		path += ".xml";
 		CUIXml xml;
@@ -977,13 +974,9 @@ void CUIPdaWnd::FillArticleList()
 	struct Entry { shared_str id; xr_string group; xr_string title; };
 	xr_vector<Entry> entries;
 	const auto links = LoadPdaArticleLinks();
-	const shared_str initialInfo = READ_IF_EXISTS(pSettings, r_string, "encyclopedia", "initial_info", "");
-	const auto known = [&initialInfo](const xr_vector<shared_str>& infos)
+	const auto known = [](const xr_vector<shared_str>& infos)
 	{
-		return std::any_of(infos.begin(), infos.end(), [&initialInfo](const shared_str& info)
-		{
-			return info == initialInfo || Actor()->HasInfo(info);
-		});
+		return std::any_of(infos.begin(), infos.end(), [](const shared_str& info) { return Actor()->HasInfo(info); });
 	};
 	CEncyclopediaArticle article;
 	CStringTable strings;

@@ -17,13 +17,15 @@ for name in files:
         articles[key] = entry
 assert len(articles) == 187
 
-links = ET.parse(configs / "gameplay" / "soc_encyclopedia_links.xml").getroot()
-initial = re.search(r"(?m)^initial_info\s*=\s*(\S+)", section)[1]
-starter = links.find(f"info_portion[@id='{initial}']")
-assert len(starter.findall("article")) == 81
-edges = [edge for info in links for edge in info]
-assert len(edges) == 187
-assert all(edge.tag in ("article", "article_disable") and edge.text in articles for edge in edges)
+assert "initial_info" not in section and "info_files" not in section
+assert not (configs / "gameplay" / "soc_encyclopedia_links.xml").exists()
+assert all(not (entry.get("unlock_info") or entry.get("disable_info")) for entry in articles.values())
+info_section = settings.split("[info_portions]", 1)[1].split("[", 1)[0]
+for name in re.search(r"(?m)^files\s*=\s*(.+)$", info_section)[1].split(", "):
+    # Imported IDs must never occur as visibility gates in active info files.
+    data = (configs / "gameplay" / f"{name.strip()}.xml").read_bytes().decode("cp1251")
+    gates = re.findall(r"<article(?:_disable)?>\s*([^<]+?)\s*</article(?:_disable)?>", data)
+    assert not articles.keys() & set(gates), name
 
 for lang in ("rus", "eng"):
     strings = ET.parse(configs / "text" / lang / "st_soc_encyclopedia.xml").getroot()
@@ -34,4 +36,4 @@ for lang in ("rus", "eng"):
         for key in (article.attrib["name"], article.attrib["group"], article.findtext("text")):
             assert not key.startswith("soc_enc_") or key in localized, key
 
-print("187 original articles, 187 info links, and 369 namespaced strings per language verified")
+print("187 ungated articles and 369 namespaced strings per language verified")
