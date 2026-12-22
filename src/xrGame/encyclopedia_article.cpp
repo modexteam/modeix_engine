@@ -73,7 +73,9 @@ void CEncyclopediaArticle::load_shared	(LPCSTR)
 	LPCSTR ltx = pXML->Read(pNode, "ltx", 0, nullptr);
 
 
-	if(ltx && pSettings->section_exist(ltx))
+	if (ltx && pSettings->section_exist(ltx) && pSettings->line_exist(ltx, "inv_grid_x") &&
+		pSettings->line_exist(ltx, "inv_grid_y") && pSettings->line_exist(ltx, "inv_grid_width") &&
+		pSettings->line_exist(ltx, "inv_grid_height"))
 	{
 		const char* icons_texture = READ_IF_EXISTS(pSettings, r_string, ltx, "icons_texture", nullptr);
 		data()->image.SetShader(InventoryUtilities::GetEquipmentIconsShader(icons_texture));
@@ -89,12 +91,29 @@ void CEncyclopediaArticle::load_shared	(LPCSTR)
 	}
 	else 
 	{
-		if( pXML->NavigateToNode(pNode,"texture",0) )
-		{
-			pXML->SetLocalRoot(pNode);
-			CUIXmlInit::InitTexture(*pXML, "", 0, &data()->image);
-			pXML->SetLocalRoot(pXML->GetRoot());
-		}
+        if (auto* tex = pXML->NavigateToNode(pNode, "texture", 0))
+        {
+            // Historical SoC XML uses doubled path separators. Atlas DDSs are
+            // optional in CoP: an unavailable illustration must not hide the text.
+            const LPCSTR name = pXML->Read(tex, "");
+            xr_string path;
+            for (; *name; ++name)
+                if (*name != '\\' || path.empty() || path.back() != '\\')
+                    path += *name;
+            string_path file;
+            if (!path.empty() && FS.exist(file, "$game_textures$", path.c_str(), ".dds"))
+            {
+                data()->image.CreateShader(path.c_str());
+                pXML->SetLocalRoot(pNode);
+                const float x = pXML->ReadAttribFlt("texture", 0, "x", 0.f);
+                const float y = pXML->ReadAttribFlt("texture", 0, "y", 0.f);
+                const float w = pXML->ReadAttribFlt("texture", 0, "width", 0.f);
+                const float h = pXML->ReadAttribFlt("texture", 0, "height", 0.f);
+                if (w > 0.f && h > 0.f)
+                    data()->image.SetTextureRect(Frect().set(x, y, x + w, y + h));
+                pXML->SetLocalRoot(pXML->GetRoot());
+            }
+        }
 	}
 
 	if(data()->image.GetShader() && data()->image.GetShader()->inited())

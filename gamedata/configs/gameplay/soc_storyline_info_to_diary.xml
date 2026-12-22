@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<encyclopedia>
+    <!--SoC d7b23596: original article IDs and content; localization IDs are namespaced.-->
+    <article id="about_enciclopedia" name="soc_enc_about_pda" article_type="encyclopedia" group="soc_enc_about_pda">
+        <text>soc_enc_about_enciclopedia</text>
+    </article>
+    <article id="mil_actor_main_quest" name="Military main task" group="Diary">
+        <texture x="50" y="150" width="50" height="50">ui\ui_icons_task</texture>
+        <text>mil_actor_main_quest</text>
+    </article>
+    <article id="rad_code_door_info" name="soc_enc_rad_code_door_info_name" group="Diary">
+        <texture x="400" y="250" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_rad_code_door_info</text>
+    </article>
+    <article id="stalker_story_1" name="soc_enc_stalker_story_1_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_1</text>
+    </article>
+    <article id="stalker_story_2" name="soc_enc_stalker_story_2_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_2</text>
+    </article>
+    <article id="stalker_story_3" name="soc_enc_stalker_story_3_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_3</text>
+    </article>
+    <article id="stalker_story_4" name="soc_enc_stalker_story_4_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_4</text>
+    </article>
+    <article id="stalker_story_5" name="soc_enc_stalker_story_5_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_5</text>
+    </article>
+    <article id="stalker_story_6" name="soc_enc_stalker_story_6_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_6</text>
+    </article>
+    <article id="stalker_story_7" name="soc_enc_stalker_story_7_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_7</text>
+    </article>
+    <article id="stalker_story_8" name="soc_enc_stalker_story_8_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_8</text>
+    </article>
+    <article id="stalker_story_9" name="soc_enc_stalker_story_9_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_9</text>
+    </article>
+    <article id="stalker_story_10" name="soc_enc_stalker_story_10_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_10</text>
+    </article>
+    <article id="stalker_story_11" name="soc_enc_stalker_story_11_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_11</text>
+    </article>
+    <article id="stalker_story_12" name="soc_enc_stalker_story_12_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_12</text>
+    </article>
+    <article id="stalker_story_13" name="soc_enc_stalker_story_13_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_13</text>
+    </article>
+    <article id="stalker_story_14" name="soc_enc_stalker_story_14_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_14</text>
+    </article>
+    <article id="stalker_story_15" name="soc_enc_stalker_story_15_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_15</text>
+    </article>
+    <article id="stalker_story_16" name="soc_enc_stalker_story_16_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_16</text>
+    </article>
+    <article id="stalker_story_17" name="soc_enc_stalker_story_17_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_17</text>
+    </article>
+    <article id="stalker_story_18" name="soc_enc_stalker_story_18_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_18</text>
+    </article>
+    <article id="stalker_story_19" name="soc_enc_stalker_story_19_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_19</text>
+    </article>
+    <article id="stalker_story_20" name="soc_enc_stalker_story_20_name" article_type="encyclopedia" group="soc_enc_Stories">
+        <text>soc_enc_stalker_story_20</text>
+    </article>
+</encyclopedia>

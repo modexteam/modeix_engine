@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<encyclopedia>
+    <!--SoC d7b23596: original article IDs and content; localization IDs are namespaced.-->
+    <article id="tutorial_binocular" name="soc_enc_binocular" group="soc_enc_tutorial">
+        <text>soc_enc_binoc_tutorial</text>
+    </article>
+    <article id="tutorial_crouch" name="soc_enc_crouch" group="soc_enc_tutorial">
+        <text>soc_enc_crouch_tutorial</text>
+    </article>
+    <article id="tutorial_hide_weapon" name="soc_enc_hide_weapon" group="soc_enc_tutorial">
+        <text>soc_enc_hide_weapon_tutorial</text>
+    </article>
+    <article id="tutorial_jump" name="soc_enc_jump" group="soc_enc_tutorial">
+        <text>soc_enc_jump_tutorial</text>
+    </article>
+    <article id="tutorial_overload" name="soc_enc_overload" group="soc_enc_tutorial">
+        <text>soc_enc_overload_tutorial</text>
+    </article>
+    <article id="tutorial_radiation" name="soc_enc_radiation" group="soc_enc_tutorial">
+        <text>soc_enc_radiation_tutorial</text>
+    </article>
+    <article id="tutorial_relation" name="soc_enc_relation" group="soc_enc_tutorial">
+        <text>soc_enc_relation_tutorial</text>
+    </article>
+    <article id="tutorial_sprint" name="soc_enc_sprint" group="soc_enc_tutorial">
+        <text>soc_enc_sprint_tutorial</text>
+    </article>
+    <article id="tutorial_weakness" name="soc_enc_weakness" group="soc_enc_tutorial">
+        <text>soc_enc_weakness_tutorial</text>
+    </article>
+    <article id="tutorial_weapon" name="soc_enc_weapon" group="soc_enc_tutorial">
+        <text>soc_enc_weapon_tutorial</text>
+    </article>
+    <article id="tutorial_wound" name="soc_enc_wound" group="soc_enc_tutorial">
+        <text>soc_enc_wound_tutorial</text>
+    </article>
+</encyclopedia>

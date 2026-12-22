@@ -1,0 +1,1114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<string_table>
+    <string id="soc_enc_Agroprom">
+        <text>Agroprom</text>
+    </string>
+    <string id="soc_enc_Ameba">
+        <text>Witches' Jelly</text>
+    </string>
+    <string id="soc_enc_Anomalies">
+        <text>Anomalies</text>
+    </string>
+    <string id="soc_enc_Antirad">
+        <text>Antiradiation drugs</text>
+    </string>
+    <string id="soc_enc_Arm-heavy">
+        <text>Heavy stalker gear</text>
+    </string>
+    <string id="soc_enc_Arm-light">
+        <text>Light stalker gear</text>
+    </string>
+    <string id="soc_enc_Arm-medium">
+        <text>Medium stalker gear</text>
+    </string>
+    <string id="soc_enc_Army">
+        <text>Army</text>
+    </string>
+    <string id="soc_enc_Artifacts">
+        <text>Artifacts </text>
+    </string>
+    <string id="soc_enc_Bald">
+        <text>Springboard</text>
+    </string>
+    <string id="soc_enc_Bandits">
+        <text>Bandits</text>
+    </string>
+    <string id="soc_enc_Bar">
+        <text>Bar</text>
+    </string>
+    <string id="soc_enc_Binocul">
+        <text>Binoculars</text>
+    </string>
+    <string id="soc_enc_Blind">
+        <text>Blind dog</text>
+    </string>
+    <string id="soc_enc_Bloodsucker">
+        <text>Bloodsucker</text>
+    </string>
+    <string id="soc_enc_Boar">
+        <text>Boar</text>
+    </string>
+    <string id="soc_enc_Bread">
+        <text>Bread</text>
+    </string>
+    <string id="soc_enc_Conserva">
+        <text>Tourist's Delight</text>
+    </string>
+    <string id="soc_enc_Controller">
+        <text>controller</text>
+    </string>
+    <string id="soc_enc_Crow">
+        <text>Crow</text>
+    </string>
+    <string id="soc_enc_Darkdolina">
+        <text>Dark Valley</text>
+    </string>
+    <string id="soc_enc_Detect1">
+        <text>Anomaly detector (DA-2)</text>
+    </string>
+    <string id="soc_enc_Duty">
+        <text>Duty faction</text>
+    </string>
+    <string id="soc_enc_Electra">
+        <text>"Электра"</text>
+    </string>
+    <string id="soc_enc_Escape">
+        <text>Outpost</text>
+    </string>
+    <string id="soc_enc_Flesh">
+        <text>Flesh</text>
+    </string>
+    <string id="soc_enc_Freedom">
+        <text>Freedom faction</text>
+    </string>
+    <string id="soc_enc_Fuzz">
+        <text>Burnt Fuzz</text>
+    </string>
+    <string id="soc_enc_Garbage">
+        <text>Garbage</text>
+    </string>
+    <string id="soc_enc_Gravi">
+        <text>Vortex</text>
+    </string>
+    <string id="soc_enc_Killers">
+        <text>Mercs</text>
+    </string>
+    <string id="soc_enc_Kolbasa">
+        <text>Diet sausage</text>
+    </string>
+    <string id="soc_enc_Lift">
+        <text>Elevator</text>
+    </string>
+    <string id="soc_enc_Locations">
+        <text>Locations</text>
+    </string>
+    <string id="soc_enc_Loners">
+        <text>Lone stalkers</text>
+    </string>
+    <string id="soc_enc_Meat">
+        <text>Whirligig</text>
+    </string>
+    <string id="soc_enc_Medkit">
+        <text>Medkit</text>
+    </string>
+    <string id="soc_enc_Military-loc">
+        <text>Army base</text>
+    </string>
+    <string id="soc_enc_Milstalkers">
+        <text>Military stalkers</text>
+    </string>
+    <string id="soc_enc_Mobile-groups">
+        <text>Research groups</text>
+    </string>
+    <string id="soc_enc_Mobile-labs">
+        <text>Mobile science lab</text>
+    </string>
+    <string id="soc_enc_Monolith">
+        <text>Monolith faction</text>
+    </string>
+    <string id="soc_enc_Mutants">
+        <text>Animals and mutants</text>
+    </string>
+    <string id="soc_enc_Poltergeist">
+        <text>Poltergeist</text>
+    </string>
+    <string id="soc_enc_Pripiat">
+        <text>Pripyat</text>
+    </string>
+    <string id="soc_enc_Pseudodog">
+        <text>Pseudodog</text>
+    </string>
+    <string id="soc_enc_Pseudogiant">
+        <text>Pseudogiant</text>
+    </string>
+    <string id="soc_enc_Radar">
+        <text>Выжигатель</text>
+    </string>
+    <string id="soc_enc_Radioactive">
+        <text>Source of radioactivity</text>
+    </string>
+    <string id="soc_enc_Rostok">
+        <text>Wild Territory</text>
+    </string>
+    <string id="soc_enc_Sci2">
+        <text>Scientific EXP-4</text>
+    </string>
+    <string id="soc_enc_Snork">
+        <text>Snork</text>
+    </string>
+    <string id="soc_enc_Social">
+        <text>Factions</text>
+    </string>
+    <string id="soc_enc_Stancia">
+        <text>Chernobyl NPP</text>
+    </string>
+    <string id="soc_enc_Stories">
+        <text>Local folklore</text>
+    </string>
+    <string id="soc_enc_Story-2006">
+        <text>2008, April 12, 14:33</text>
+    </string>
+    <string id="soc_enc_Story-2008">
+        <text>Year 2010</text>
+    </string>
+    <string id="soc_enc_Story-2010">
+        <text>Year 2011</text>
+    </string>
+    <string id="soc_enc_Story-raid">
+        <text>Army raid into the Zone. 2011</text>
+    </string>
+    <string id="soc_enc_Time">
+        <text>Time</text>
+    </string>
+    <string id="soc_enc_Tushkano">
+        <text>Rodent</text>
+    </string>
+    <string id="soc_enc_Vodka">
+        <text>Cossack vodka</text>
+    </string>
+    <string id="soc_enc_Weapons1">
+        <text>Weapon</text>
+    </string>
+    <string id="soc_enc_Yantar">
+        <text>Yantar</text>
+    </string>
+    <string id="soc_enc_Zharka">
+        <text>Burner</text>
+    </string>
+    <string id="soc_enc_Zombie">
+        <text>Zombie</text>
+    </string>
+    <string id="soc_enc_Zomstalkers">
+        <text>Zombified stalkers</text>
+    </string>
+    <string id="soc_enc_Zone-story">
+        <text>History of the Zone</text>
+    </string>
+    <string id="soc_enc_about_enciclopedia">
+        <text>This is the encyclopaedia. As you progress in the game, information about the world around you will be added here, sorted by topic.</text>
+    </string>
+    <string id="soc_enc_about_pda">
+        <text>About the encyclopaedia</text>
+    </string>
+    <string id="soc_enc_af-ameba-mica">
+        <text>Mica</text>
+    </string>
+    <string id="soc_enc_af-ameba-slime">
+        <text>Slime</text>
+    </string>
+    <string id="soc_enc_af-ameba-slug">
+        <text>Slug</text>
+    </string>
+    <string id="soc_enc_af-blood">
+        <text>Stone Blood</text>
+    </string>
+    <string id="soc_enc_af-cristall">
+        <text>Crystal</text>
+    </string>
+    <string id="soc_enc_af-cristall-flower">
+        <text>Stone Flower</text>
+    </string>
+    <string id="soc_enc_af-drops">
+        <text>Droplets</text>
+    </string>
+    <string id="soc_enc_af-dummy-battery">
+        <text>Battery</text>
+    </string>
+    <string id="soc_enc_af-dummy-dummy">
+        <text>Shell</text>
+    </string>
+    <string id="soc_enc_af-dummy-glassbeads">
+        <text>Mama's Beads</text>
+    </string>
+    <string id="soc_enc_af-dummy-pellicle">
+        <text>Pellicle</text>
+    </string>
+    <string id="soc_enc_af-dummy-spring">
+        <text>Spring</text>
+    </string>
+    <string id="soc_enc_af-electra-flash">
+        <text>Flash</text>
+    </string>
+    <string id="soc_enc_af-electra-moonlight">
+        <text>Moonlight</text>
+    </string>
+    <string id="soc_enc_af-electra-sparkler">
+        <text>Sparkler</text>
+    </string>
+    <string id="soc_enc_af-fireball">
+        <text>Fireball</text>
+    </string>
+    <string id="soc_enc_af-fuzz-kolobok">
+        <text>Doughboy</text>
+    </string>
+    <string id="soc_enc_af-gold-fish">
+        <text>Goldfish</text>
+    </string>
+    <string id="soc_enc_af-gravi">
+        <text>Gravi</text>
+    </string>
+    <string id="soc_enc_af-medusa">
+        <text>Jellyfish</text>
+    </string>
+    <string id="soc_enc_af-mincer-meat">
+        <text>Mean chunk</text>
+    </string>
+    <string id="soc_enc_af-night-star">
+        <text>Night Star</text>
+    </string>
+    <string id="soc_enc_af-rusty-kristall">
+        <text>Crystal Thorn</text>
+    </string>
+    <string id="soc_enc_af-rusty-sea-urchin">
+        <text>Urchin</text>
+    </string>
+    <string id="soc_enc_af-rusty-thorn">
+        <text>Thorn</text>
+    </string>
+    <string id="soc_enc_af-soul">
+        <text>Soul</text>
+    </string>
+    <string id="soc_enc_af-vyvert">
+        <text>Wrenched</text>
+    </string>
+    <string id="soc_enc_ammo-11.43x23-fmj">
+        <text>.45ACP rounds</text>
+    </string>
+    <string id="soc_enc_ammo-11.43x23-hydro">
+        <text>.45ACP Hydro-Shock rounds</text>
+    </string>
+    <string id="soc_enc_ammo-12x70-buck">
+        <text>12õ70 shot rounds</text>
+    </string>
+    <string id="soc_enc_ammo-12x76-dart">
+        <text>12x76 dart rounds</text>
+    </string>
+    <string id="soc_enc_ammo-12x76-zhekan">
+        <text>12x76 slug rounds</text>
+    </string>
+    <string id="soc_enc_ammo-5.45x39-ap">
+        <text>5.45x39 mm BP rounds</text>
+    </string>
+    <string id="soc_enc_ammo-5.45x39-fmj">
+        <text>5.45x39 mm rounds</text>
+    </string>
+    <string id="soc_enc_ammo-5.56x45-ap">
+        <text>5.56x45 mm AP rounds</text>
+    </string>
+    <string id="soc_enc_ammo-5.56x45-ss190">
+        <text>5.56x45 mm SS109 rounds</text>
+    </string>
+    <string id="soc_enc_ammo-7.62x54-7h1">
+        <text>7.62x54 mm 7N1 rounds</text>
+    </string>
+    <string id="soc_enc_ammo-7.62x54-7h14">
+        <text>7.62x54R 7N14 rounds</text>
+    </string>
+    <string id="soc_enc_ammo-7.62x54-ap">
+        <text>7.62x54 mm BP rounds</text>
+    </string>
+    <string id="soc_enc_ammo-9x18-fmj">
+        <text>9õ18 mm rounds</text>
+    </string>
+    <string id="soc_enc_ammo-9x18-pmm">
+        <text>9õ18 mm +P+ rounds</text>
+    </string>
+    <string id="soc_enc_ammo-9x19-fmj">
+        <text>9õ19 mm Parabellum</text>
+    </string>
+    <string id="soc_enc_ammo-9x19-pbp">
+        <text>9x19mm PB1sP rounds</text>
+    </string>
+    <string id="soc_enc_ammo-9x39-ap">
+        <text>9x39 mm SP-6 rounds</text>
+    </string>
+    <string id="soc_enc_ammo-9x39-pab9">
+        <text>9õ39 mm PAB-9 rounds</text>
+    </string>
+    <string id="soc_enc_ammo-9x39-sp5">
+        <text>9õ39 mm SP-5 rounds</text>
+    </string>
+    <string id="soc_enc_ammo-gauss">
+        <text>Gauss round</text>
+    </string>
+    <string id="soc_enc_ammo-m209">
+        <text>M209 grenade</text>
+    </string>
+    <string id="soc_enc_ammo-og-7b">
+        <text>OG-7V grenade</text>
+    </string>
+    <string id="soc_enc_ammo-vog-25">
+        <text>VOG-25 grenade</text>
+    </string>
+    <string id="soc_enc_ammo-vog-25p">
+        <text>VOG-25R grenade</text>
+    </string>
+    <string id="soc_enc_bandage">
+        <text>Bandages</text>
+    </string>
+    <string id="soc_enc_binoc_tutorial">
+        <text>To use the binoculars, select them ($$ACTION_wpn_5$$) and press "fire" to zoom in.</text>
+    </string>
+    <string id="soc_enc_binocular">
+        <text>Binoculars</text>
+    </string>
+    <string id="soc_enc_crouch">
+        <text>Crouching</text>
+    </string>
+    <string id="soc_enc_crouch_tutorial">
+        <text>To crouch, press ($$ACTION_crouch$$). To crouch even lower, press ($$ACTION_crouch$$) + ($$ACTION_accel$$)</text>
+    </string>
+    <string id="soc_enc_device-pda">
+        <text>PDA</text>
+    </string>
+    <string id="soc_enc_device-torch">
+        <text>Flashlight</text>
+    </string>
+    <string id="soc_enc_enc_equipment_armors_arm-heavy">
+        <text>Protective suit. Weight: 18kg. Details: Protects the body from Jelly, Burnt Fuzz, most anomalies and physical damage. The torso and back are protected by built-in bio-metallic plates. The suit is equipped with an airtight, reinforced plastic helmet and two oxygen bottles. Note: During extended periods of use the suit tears through and gradually deteriorates beyond use.</text>
+    </string>
+    <string id="soc_enc_enc_equipment_armors_arm-light">
+        <text>Protective suit. Weight: 8 kg. Details: Protects the body from weak anomalies and physical damage. Equipped with an oxygen mask. Note: During extended periods of use the suit tears through and gradually deteriorates beyond use.</text>
+    </string>
+    <string id="soc_enc_enc_equipment_armors_arm-medium">
+        <text>Protective suit. Weight: 12 kg. Details: Protects the user from Jelly, Burnt Fuzz, many anomalies and physical damage. Equipped with an airtight helmet and an oxygen bottle. Note: During extended periods of use the suit tears through and gradually deteriorates beyond use.</text>
+    </string>
+    <string id="soc_enc_enc_equipment_armors_sci2">
+        <text>A red S.C.A.P.E suit with an airtight helmet. Weight: 11kg. Description: Protects the body from fire, acid, toxic gas, various anomalies, Burnt Fuzz and physical damage. Equipped with two oxygen bottles. Note: During extended periods of use the suit tears through and gradually deteriorates beyond use.</text>
+    </string>
+    <string id="soc_enc_enc_equipment_devic_binocul1">
+        <text>Military field binoculars</text>
+    </string>
+    <string id="soc_enc_enc_equipment_devic_detect1">
+        <text>A device for detecting anomaly fields and disturbances. Notifies of their presence with a sound. Needs to be attached to the belt and turned on to operate correctly.</text>
+    </string>
+    <string id="soc_enc_enc_equipment_devic_device-pda1">
+        <text>Personal digital assistant - indispensable in the Zone.</text>
+    </string>
+    <string id="soc_enc_enc_equipment_devic_device-torch1">
+        <text>A powerful flashlight. Quite useful in areas with insufficient lighting.</text>
+    </string>
+    <string id="soc_enc_enc_equipment_food_bread1">
+        <text>Hard to say who manages to bake these loaves in the Zone, but the bread isn't contaminated and is perfectly edible. Well, at least none of the stalkers have complained about it.</text>
+    </string>
+    <string id="soc_enc_enc_equipment_food_conserva1">
+        <text>Canned food from an army warehouse raided by stalkers. The best-before period hasn't expired yet.</text>
+    </string>
+    <string id="soc_enc_enc_equipment_food_kolbasa1">
+        <text>Made from a mix of chicken and soya, the "diet" sausage is often, for lack of other options, a stalker's breakfast, lunch and dinner in one.</text>
+    </string>
+    <string id="soc_enc_enc_equipment_food_vodka1">
+        <text>Vodka made by the GSC company. Goes down easily and significantly reduces the effects of radiation, but for obvious reasons should be enjoyed in moderation.</text>
+    </string>
+    <string id="soc_enc_enc_equipment_medi_antirad1">
+        <text>Reduces the effects of radiation.</text>
+    </string>
+    <string id="soc_enc_enc_equipment_medi_bandage1">
+        <text>Bandages. Help stop bleeding.</text>
+    </string>
+    <string id="soc_enc_enc_equipment_medi_medkit1">
+        <text>An all-purpose medkit. Used to treat injuries of various types and severities - wounds, burns, poisonings, etc.</text>
+    </string>
+    <string id="soc_enc_enc_mutant_blind_general">
+        <text>Several generations of the dog species have lived and died since the catastrophe. Each was more affected by the Zone than the previous one. Rapid mutation lead to a vast improvement in previously peripheral abilities, frequently at the expense of primary ones. The most notable biological change was the loss of sight, paired with an uncanny development of smell. As it turned out, blind cubs survived in the Zone as well as normal ones, if not better. As a result, the common dog quickly became extinct in the Zone, giving way to a new breed - that of blind dogs. The animals instinctively identify and avoid anomalies, radiation, and other invisible dangers that plague the Zone. Like their wild ancestors - the wolves - blind dogs hunt in packs. An encounter with a large group of these animals can be dangerous even to an experiences and well-armed stalker.</text>
+    </string>
+    <string id="soc_enc_enc_mutant_bloodsucker_general">
+        <text>Experienced stalkers describe this semi-legendary beast as a tall, hunched humanoid with a mess of tentacles where its mouth should be. According to those who saw it and lived to tell the tale, the creature uses its tentacles to cling to the victim's throat, paralyze it, and suck it dry of blood. A dry, mummified shell is all that's left of what used to be a living human being. The most astounding feature of the bloodsucker, however, is its ability to become invisible. Countless dead or missing stalkers are said to have perished in the merciless grip of a bloodsucker. The lucky few who have survived an encounter tell spine-chilling tales of marshes and subterranean areas haunted by the Zone's version of Count Dracula.</text>
+    </string>
+    <string id="soc_enc_enc_mutant_boar_general">
+        <text>A massive, mutated animal, reaching 1.5 meters at the shoulder. The Zone boar's aggressiveness and ability to survive surpass by far those of its relatives outside the contaminated area. Radiation and anomalies left their mark on the physical appearance of the animal as well: its fur is entirely gone in some places, and long and bristly in others. The hooves have evolved into sturdy, sharp claws, the pupils became colorless, and the boar's bald head is marred by pigmentation disorders and deep wrinkles. Zone boars are quite resistant to radiation and can stay in heavily contaminated areas for longer periods of time. They usually charge at their victims, trying to knock them over and then rip them to shreds.</text>
+    </string>
+    <string id="soc_enc_enc_mutant_controller_general">
+        <text>A rare mutant seen near to the center of the Zone. Bears a superficial resemblance of a humanoid with disproportionately big head. Possesses a good perception, and an ability to control the behavior of less developed creatures. Mature specimen are capable of taking control over human's head. This is a ferocious enemy, and even the most experienced stalkers are afraid of meeting it.</text>
+    </string>
+    <string id="soc_enc_enc_mutant_crow_general">
+        <text>The only bird species to have survived in the Zone, enduring increased radiation levels and effectively avoiding anomalies. While the army pilots need to rely on complex detectors to avoid gravitational disturbances, the crow seems to rely on its own senses for that - a mystery that drives ornithologists and biologists mad. Various theories attempting to explain the phenomenon exist, all of them pointing to a highly specialized development of the bird's brain.</text>
+    </string>
+    <string id="soc_enc_enc_mutant_flesh_general">
+        <text>Like most other living creatures in the Zone, the domestic pig also underwent serious biological changes since the day of the catastrophe. It seems the genes responsible for metabolism were especially affected in this case. Mutant pigs, known simply as Flesh among the stalkers, are one of the most vivid examples of the Zone's disastrous perversion of nature. Mutant pigs developed a protective layer of scales and exoskeletal plates. Their regeneration potential increased several times, as did the complexity of their nervous system. Just like a normal pig, a Flesh is an omnivore and may attack a stalker if hungry.</text>
+    </string>
+    <string id="soc_enc_enc_mutant_poltergeist_general">
+        <text>Supernatural in the eyes of some, invisible creatures haunting the deeper reaches of the Zone, usually haunting old, abandoned buildings. Nothing is known about their origin, although rumors in circulation claim they are spirits of stalkers hit by a massive wave of radiation. Their mysterious appearances and disappearances seem to correspond to the poltergeist legend, hence the name. Known encounters with poltergeists are quite diverse in fact: from mischievous laughter and blood-chilling howling, to deadly fireballs appearing out of nowhere. Unfortunately, all information about the poltergeist phenomenon originates from unclear and contradictory stories of questionable validity.</text>
+    </string>
+    <string id="soc_enc_enc_mutant_pseudodog_general">
+        <text>Despite the name, the pseudodogs evolved directly from wolves. The animals inhabiting the forests at the time of the catastrophe gave rise to one of the Zone's most dangerous mutant species. Pseudodogs are about as different from mutant dogs as wild wolves differ from poodles. The creatures mark and guard their territory carefully, attacking anyone stupid enough to venture onto their land on sight. Lightning-fast reflexes, uncanny dexterity and razor-sharp teeth make the pseudodog a formidable enemy for large mutants and well-armed stalkers.</text>
+    </string>
+    <string id="soc_enc_enc_mutant_pseudogiant_general">
+        <text>The pseudogiant resembles a massive, drop-shaped abdomen with a pair of disproportionately large limbs. The limbs are arms and legs at the same time. The creature uses them to move around and grab its victims. An adult pseudogiant can weigh up to two tons and stand 2 meters tall. Their clumsy appearance might be deceiving, since they can move very rapidly if needed. Their muscles are exceptionally powerful and their bones are as hard as steel. The creature's brain is protected by a sturdy (up to 10 centimeters thick) skull, while many complex functions are controlled by the spinal medulla. Another astonishing feature of the beast is its ability to create local shock waves, which damage all living things in the vicinity.</text>
+    </string>
+    <string id="soc_enc_enc_mutant_snork_general">
+        <text>It seems these creatures were human at some point, though it is difficult to imagine what conditions could turn a human being into such disgusting beast. Snorks are insane creatures leading a beast's life and differing little from other carnivorous monsters in the Zone. They move on all fours in long jumps, constantly sniffing the ground in hope of picking up the scent of prey. They hunt carefully, in a calculated manner, frequently setting up ambushes. Thanks to its uncanny reflexes and powerful muscles, the snork can approach the victim, pin it down in one long, accurate jump, and tear it to shreds in a matter of seconds. Strips of army uniforms and other clothing are occasionally found on their bodies. It stands to reason that they are all that's left of missing military stalkers.</text>
+    </string>
+    <string id="soc_enc_enc_mutant_tushkano">
+        <text>In fact these animals are not related to jerboas, although there is a distinct resemblance. Attempts at determining the exact species from which the jerboa evolved have so far been unsuccessful, although its ancestor must have been a gregarious rodent. Reaching up to 40cm at the shoulder, the animal is far more dexterous, aggressive and ravenous than its desert cousin. Mutant jerboas live mainly in basements of destroyed buildings, feeding on everything they can get their teeth in, from plants to careless stalkers. Occasionally a pack of jerboas will attack and kill large animals and mutants, tearing them apart before they can escape.</text>
+    </string>
+    <string id="soc_enc_enc_mutant_zombie_general">
+        <text>The Brain Scorcher strips its victim of mind and reason, leaving only an empty, mindless shell. The brainless bodies then turn into zombies, following only the most basic instincts, wandering aimlessly around the Zone without weapons or clothing. Zombies are little more than sluggish walking corpses, caring only about food and sleep. They eat and drink just about anything they can get their claws on, hence they are virtually soaked in radiation and toxic waste. Usually they roam the Zone without any apparent purpose or just lie corpse-like in abandoned buildings. However, as soon as they sense the presence of a human being, they attack immediately. Experienced stalkers have learned to avoid them if they can.</text>
+    </string>
+    <string id="soc_enc_enc_social_military_army">
+        <text>Regular army soldiers. They guard all roads into the Zone, patrol its perimeter, kill mutants and hunt down looters. \nSpetsnaz - elite army troops, usually dispatched to the Zone to conduct rescue operations and other special missions.</text>
+    </string>
+    <string id="soc_enc_enc_social_military_milstalkers">
+        <text>Soldiers who underwent special training following their service in the Zone or stalkers who voluntarily signed a contract with the Army. Usually equipped with various support gear and well-armed. Used mainly to study the causes and effects of the catastrophe and to map out the Zone. They can work on their own or in small detachments of up to five people. Military stalkers do not allow normal stalkers to approach and open fire on sight.</text>
+    </string>
+    <string id="soc_enc_enc_social_scientists_mobile-groups">
+        <text>Erased</text>
+    </string>
+    <string id="soc_enc_enc_social_scientists_mobile-labs">
+        <text>A mobile lab resembles a small, armored bunker with tiny windows of tainted glass. The lab is capable of withstanding a lot of damage and with its reliable life-support systems it can work autonomously for several months. The bunker is delivered into the Zone by a transport helicopter. The lab staff never allow visitors past the external air-lock chamber, so no stalker has ever been inside one.</text>
+    </string>
+    <string id="soc_enc_enc_social_stalker-clans_bandits">
+        <text>Members of the criminal underworld who came to the Zone for different reasons: to make money by selling artifacts, hide from the law or trade in weapons. The Zone is full of bandits, ranging from common thugs to serious criminals, most of whom are members of one gang or another. Although the Zone gangs frequently fight among themselves, the criminal element still poses a serious problem for normal stalkers.</text>
+    </string>
+    <string id="soc_enc_enc_social_stalker-clans_duty">
+        <text>A paramilitary group known for its discipline, whose members live according to a strict code. Duty members are the only group to refuse to trade unique items from the Zone with the outside world. According to rumors, all artifacts found by the group are passed on to scientists. Its members consider protecting the outside world from the Zone's dangers their primary objective. Most of the group's operations concern destroying monsters, hence Duty raids often save normal stalkers from serious trouble. The faction has long been at war with Freedom.</text>
+    </string>
+    <string id="soc_enc_enc_social_stalker-clans_freedom">
+        <text>Anarchists and daredevils who declare themselves fighters for a free access to the Zone and consequently find themselves in constant conflict with the army, military stalkers and the Duty faction. These so-called freedom warriors believe in sharing all information about the Zone with the rest of the world and challenge the state's monopoly over the Zone's secrets and wonders.</text>
+    </string>
+    <string id="soc_enc_enc_social_stalker-clans_killers">
+        <text>The most clandestine and secretive faction in the Zone; some don't even believe in its existence. There are those who regularly use the Mercs' services as they are true pros, able to quickly deal with any stalker and even annihilate a small group of opponents. Their services do not come cheap - the Mercs demand a king's ransom for their services in money or artifacts. The location of their base remains a secret, suggesting that it is deep inside the Zone.</text>
+    </string>
+    <string id="soc_enc_enc_social_stalker-clans_loners">
+        <text>Stalkers exploring the Zone on their own. Most stalkers work this way since being a member of a group takes precious time, and part of the loot. Then there are some who simply prefer solitude and independence.</text>
+    </string>
+    <string id="soc_enc_enc_social_stalker-clans_monolith">
+        <text>This group displays many features of a religious sect. Its members believe in the existence of a complex alien crystal, the Monolith, located somewhere in the center of the Zone. Most stalkers treat Monolith adepts with contempt and consider them as lunatics. From its inception the group strives to block all progress towards the center of the Zone, protecting the Monolith from other stalkers. Rumor has it that the group has a large base deep in the Zone, but its exact location is know only to the members.</text>
+    </string>
+    <string id="soc_enc_enc_social_stalker-clans_zomstalkers">
+        <text>Poor souls subjected to prolonged exposure in Yantar and a few other heavily radiated sectors. Careless stalkers gone mad and turned into walking corpses. Many such corpses wander the Zone, some wander as far as the perimeter. They are beyond help because the destructive process is irreversible. Zombified stalkers are still able to use their weapons, but they are quite dumb and can be heard mumbling meaningless, fragmented sentences to themselves. They gradually lose all their skills and turn into zombies. They are usually very aggressive and can present a serious threat in large numbers.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-11.43x23-fmj">
+        <text>A standard round for the Kora-919 and the SIP-t M200 pistols. It has a standard core and a full-jacketed bullet.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-11.43x23-hydro">
+        <text>An Hydro-Shock round with improved characteristics for the Kora-919 and the SIP-t M200 pistols. It has a hollow-point bullet with a good stopping effect. </text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-12x70-buck">
+        <text>A standard 12 calibre round filled with 6 mm shot. It has an enormous killing power at a close range. It is designed for the TOS 34, the BM 17, the Chaser 13 and the SPSA14 shotguns. It is most effective at ranges under 30 meters. </text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-12x76-dart">
+        <text>A finned bullet. It can stabilize in flight, which increases its accuracy. It is designed for the TOS 34, the BM 17, Chaser 13 and the SPSA14 shotguns. It has an armor-piercing effect and an increased range. It is effective at a range of up to 150 meters.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-12x76-zhekan">
+        <text>A round with a heavy naked bullet. It is usually used for big game hunting, but can be used for other purposes. Its heavy bullet does not pierce but actually forces itself through bulletproof vests. It is designed for the TOS 34, the BM 17, the Chaser 13 and the SPSA14 shotguns. It is effective at a range of up to 100 meters. </text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-5.45x39-ap">
+        <text>An armor-piercing round for the AKS-74, the AKS-74U and the AN-94 assault rifles. It has an improved armor-piercing effect, but a decreased stopping effect. </text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-5.45x39-fmj">
+        <text>A standard round for the Akm 74/2, the Akm 74/2U and the Obokan assault rifles. It has a standard core and a full-jacketed bullet.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-5.56x45-ap">
+        <text>A round with an armor-piercing bullet for the IL 86, the TRs 301, the SGI 5k, the GP 37 and the FT 200M assault rifles.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-5.56x45-ss190">
+        <text>A standard NATO round widely-known under its Belgian SS109 index. It is used with the IL 86, the TRs 301, the SGI 5k, the GP 37 and the FT 200M assault rifles.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-7.62x54-7h1">
+        <text>A cheap modification of the sniper round for the SVDm 2, SVUmk2mk2 sniper rifles.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-7.62x54-7h14">
+        <text>A sniper round for the SVDm 2 and the SVUmk2mk2 sniper rifles. It has an improved accuracy and range.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-7.62x54-ap">
+        <text>A round with an armor-piercing bullet for the SVDm 2 and the SVUmk2mk2 sniper rifles.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-9x18-fmj">
+        <text>A standard round for the PMm, PB1s, Fort-12Mê2 pistols. It has a standard core and a full-jacketed bullet. It has a weak armor-piercing effect.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-9x18-pmm">
+        <text>A round with improved ballistic characteristics for the PMm, the PB1s and the Fort-12Mê2 pistols. Due to the high initial velocity of its bullet, it is much more effective then a standard round. It has a better armor-piercing effect.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-9x19-fmj">
+        <text>A standard round for the Walther P99 and the Beretta 92FS pistols and the HK MP5 submachine gun. It has a full-jacketed bullet with a weak armor-piercing effect.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-9x19-pbp">
+        <text>An improved round for the Walther P99 and the Beretta 92FS pistols and the HK MP5 submachine gun. A high-powered round with a hollow-point bullet and an armor-piercing core.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-9x39-ap">
+        <text>An armor-piercing round for the Tunder S14 and the VLA assault rifles and for the Vintar special sniper rifle. It has a subsonic bullet which due to its special design can penetrate most bulletproof vests at a range of up to 400 meters.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-9x39-pab9">
+        <text>A round for the Tunder S14 and the VLA assault rifles and the Vintar special sniper rifle. The later and cheaper modification of the armor-piercing round. It has a subsonic bullet which due to its special design can penetrate most bulletproof vests at a range of up to 300 meters.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-9x39-sp5">
+        <text>A sniper round for the Tunder S14 and the VLA assault rifles and the Vintar special sniper rifle. It has a subsonic bullet which due to its heavy weight and special design can penetrate most bulletproof vests at a range of up to 400 meters.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-gauss">
+        <text>Energy cells prepared with lethal elements in a Gauss rifle magazine. The energy source is an encapsulated piece of the Flash artifact.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-m209">
+        <text>A grenade for the Ì203 grenade launcher (for the LR-300, G36, Sig550, L85 rifles) and the integrated grenade launcher of the FN2000.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-og-7b">
+        <text>A highly-explosive grenade for the RPG-7u. It is equally effective against troops and light armored vehicles.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-vog-25">
+        <text>A grenade for the GP-25 Kostyer grenade launcher, the integrated grenade launcher of the Groza, and the Bulldog 6 revolver grenade launcher.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_ammo_ammo-vog-25p">
+        <text>A grenade for the GP-25 Kostyer grenade launcher, the integrated grenade launcher of the Tunder S14 and the Bulldog 6 revolver grenade launcher. Prior explosion the grenade leaps up about one meter increasing its killing effect.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_grenade-f1">
+        <text>A defensive hand grenade with a large radius of splinter damage. It is recommended to throw it only from behind cover.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_grenade-gd05">
+        <text>A smoke grenade</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_grenade-rgd5">
+        <text>An offensive hand grenade with a small radius of splinter damage.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-abakan">
+        <text>The weapon of the elite troops in the Russian army. It was designed as a replacement for the outdated AK-74. Not only the Abakans internal mechanisms but also its receiver and its barrel are movable, which decreases the recoil and increases accuracy.\n Ammunition:\n standard 5.45x39 mm,\n armor-piercing 5.45x39 mm BP.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-addon-grenade-launcher">
+        <text>A grenade launcher for the AK-74 and AKS-74.\n Ammunition: VOG-25 grenade,\n and VOG-25R grenade.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-addon-grenade-launcher-m203">
+        <text>A grenade launcher for the Sig 550, the LR300, the G36 and the L85A2.\n Ammunition: M209 grenades.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-ak74">
+        <text>Kalashnikov assault rifle with a folding butt, 1974 model, uses 5.45x39 mm ammunition. It is a simple and reliable weapon, but the cheapness of its production affected its ergonomy and accuracy. In the Zone, it is the main weapon of the military stalkers and of many solo fighters.\n Ammunition:\n standard 5.45x39 mm,\n armor-piercing 5.45x39 mm BP.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-ak74u">
+        <text>The weight and size of the AKS-74U are similar to those of a submachine gun, but its operation mode and the ammunition it uses place it into the class of the assault rifles. Its advantages are its small dimensions very useful when fighting inside a building or in a thick forest and a relatively high piercing capabilities. Its main disadvantages are a limited accuracy range and quick overheating when firing bursts.\n Ammunition:\n standard 5.45x39 mm,\n armor-piercing 5.45x39 mm BP.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-beretta">
+        <text>Adopted by the American army and police, as well as many military and police units all over the world. It is also very popular among the criminals for its high-powered round and its high-capacity magazine.\n Ammunition:\n standard 9x19 mm Parabellum,\n improved 9x19 mm PB1sP.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-bm16">
+        <text>A sawn-off BM-16 rifle. It is lighter and more compact then the original two-barrel rifle, but it is effective only at a close range. One of the weapons most commonly used by beginners.\n Ammunition:\n 12x70 shot,\n 12x76 slug,\n 12x76 dart.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-colt1911">
+        <text>A classical automatic Colt which present in all the conflicts of the 20th century with honor and entered the new century with confidence. Its small-size magazine is partially compensated by the use of a high-powered round.\n Ammunition:\n standard .45 ACP,\n improved .45 ACP Hydro-Shock.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-fn2000">
+        <text>Àâòîìàòíî-ãðàíàòîìåòíûé êîìïëåêñ ñ êîìïüþòåðèçîâàííûì ïðèöåëîì-ìîäóëåì óïðàâëåíèÿ îãíåì è 40-ìèëëèìåòðîâûì ãðàíàòîì¸òîì.\n Áîåïðèïàñû:\n îáû÷íûé 5,56x45 ìì SS109,\n áðîíåáîéíûé 5,56x45 ìì ÀÐ.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-fort">
+        <text>A police pistol of Ukrainian production, replaced the PMm. In comparison with the Makarov pistol, it has improved accuracy, ergonomics and a larger magazine, but it is less reliable.\n Ammunition:\n standard 9x18 mm,\n improved 9x18 mm +P+.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-g36">
+        <text>Øòóðìîâàÿ âèíòîâêà íåìåöêîãî ïðîèçâîäñòâà, ïðåäñòàâëÿþùàÿ ñîáîé ïåðâîêëàññíûé îáðàçåö ñîâðåìåííîãî îðóæèÿ - ë¸ãêîãî, íàä¸æíîãî è ýðãîíîìè÷íîãî.\n Áîåïðèïàñû:\n îáû÷íûé 5,56x45 ìì SS109,\n áðîíåáîéíûé 5,56x45 ìì ÀÐ.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-gauss">
+        <text>A super-accurate weapon made by the scientists in the Zone. It is almost noiseless, because instead of gunpowder, it uses the artifact's energy for firing rather than steam gases. In spite of the Gauss guns tremendous firepower, the recoil is insignificant. The accuracy and the killing power of this gun exceed those of all other small arms.\n Ammunition: 2-mm Gauss rounds.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-groza">
+        <text>An assault rifle combined with a grenade launcher. It is a very good type of assault rifle for the Zone conditions: it is compact, reliable, but universal and powerful. The Tunder S14 is one of the favorite rifles of the military stalkers.\n Ammunition:\n standard 9x39 mm PAB-9,\n armor-piercing 9x39 mm SP-6,\n sniper 9x39 mm SP-5,\n VOG-25 and VOG-25R grenades for the grenade launcher.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-l85">
+        <text>Ïîñëå òîãî, êàê ýòà âèíòîâêà áûëà çàìåíåíà àðìèåé Âåëèêîáðèòàíèè íà íåìåöêóþ G36, îíà â áîëüøîì êîëè÷åñòâå âñïëûëà íà ÷¸ðíîì ðûíêå, à çàòåì è â Çîíå. Ãëàâíûì äîñòîèíñòâîì L85A2 ÿâëÿþòñÿ øòàòíûé 4-êðàòíûé ïðèöåë è âûñîêàÿ òî÷íîñòü ïåðâîãî âûñòðåëà. Ïðè ñòðåëüáå î÷åðåäÿìè òî÷íîñòü áîÿ ðåçêî ïàäàåò, à íàä¸æíîñòü îñíîâíûõ ìåõàíèçìîâ âèíòîâêè íåäîñòàòî÷íî âûñîêà.\n Áîåïðèïàñû:\n îáû÷íûé 5,56x45 ìì SS109,\n áðîíåáîéíûé 5,56x45 ìì ÀÐ.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-lr300">
+        <text>Íîâàÿ ñòóïåíü â ðàçâèòèè ñåìåéñòâà çíàìåíèòîé Ì-16. Íàçâàíèå áóêâàëüíî îçíà÷àåò "ë¸ãêàÿ âèíòîâêà ñ äàëüíîñòüþ ýôôåêòèâíîãî îãíÿ äî 300 ìåòðîâ". Áëàãîäàðÿ èñêëþ÷èòåëüíî ðîâíîìó ñïóñêó, âûñîêîé ýðãîíîìèêå è íåáîëüøîìó âåñó äàííîå îðóæèå îòëè÷àåòñÿ âûñîêîé òî÷íîñòüþ áîÿ, õîòÿ âûñîêàÿ ÷óâñòâèòåëüíîñòü ê çàãðÿçíåíèþ äåëàåò å¸ íå âñåãäà ïðèãîäíîé äëÿ èñïîëüçîâàíèÿ â ñëîæíûõ ïîëåâûõ óñëîâèÿõ.\n Áîåïðèïàñû:\n îáû÷íûé 5,56x45 ìì SS109,\n áðîíåáîéíûé 5,56x45 ìì ÀÐ.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-mp5">
+        <text>One of the best weapons in the submachine gun class. During the last decades of the 20th century it was adopted by the army and police special forces units in many countries. When it was gradually replaced with more up-to-date models, it appeared on the black market, and then in the Zone.\n Ammunition:\n standard 9x19 mm Parabellum,\n improved 9x19 mm PB1sP.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-pb">
+        <text>A pistol with an integrated silencer, it was used by Soviet special forces. It is now outdated, but in skilful hands, still very effective.\n Ammunition:\n standard 9x18 mm,\n improved 9x18 mm +P+.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-pm">
+        <text>The most widespread pistol in the Zone. It is a legacy of the Soviet era. It is relatively reliable and cheap, has low magazine capacity, low power and an unsatisfactory grouping of shots. It is the main weapon of a beginning stalker.\n Ammunition:\n standard 9x18 mm,\n improved 9x18 mm +P+.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-rg-6">
+        <text>Ãðàíàòîìåò ðåâîëüâåðíîãî òèïà. Èíîãäà ïðîñòî íåçàìåíèì, â ÷àñòíîñòè ïðè î÷èñòêå áîëüøèõ ïëîùàäåé îò ìóòàíòîâ, íàïàäåíèè íà îõðàíÿåìûå ñòàöèîíàðíûå îáúåêòû, â áîþ ñ îñîáî æèâó÷èìè òâàðÿìè.\n Áîåïðèïàñû - ãðàíàòà ÂÎÃ-25,\n è ãðàíàòà ÂÎÃ-25P.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-rpg7">
+        <text>A grenade launcher developed in the 1960s. Such grenade launchers are stored in large quantities in army depots, from where they are transferred to the Zone. Such weapon is rare for stalkers: its huge dimensions and heavy weight make it unpopular, though it is indispensable for some missions.\n Ammunition: OG-7V.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-sig220">
+        <text>A model developed back in 1975 but still popular all around the world. Its magazine is low capacity, but its mechanism is absolutely reliable. Its second advantage is the use of the high-powered Colt round.\n Ammunition:\n standard .45 ACP,\n improved .45 ACP Hydro-Shock.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-sig550">
+        <text>Îäíà èç îòíîñèòåëüíî íîâûõ øâåéöàðñêèõ øòóðìîâûõ âèíòîâîê ïîä ïàòðîí 5,56x45 ìì SS109. Òî÷íîñòü, ìÿãêàÿ îòäà÷à è âûñîêàÿ íàä¸æíîñòü äàííîãî îðóæèÿ áûñòðî çàâîåâàëè åìó ñàìóþ øèðîêóþ ïîïóëÿðíîñòü.\n Áîåïðèïàñû:\n îáû÷íûé 5,56x45 ìì SS109,\n áðîíåáîéíûé 5,56x45 ìì ÀÐ.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-spas12">
+        <text>The SPSA14 smooth-bore rifle was developed in the late 1970th as an universal combat weapon for the police and the army assault units. This weapon is very reliable and flexibly used. It is however relatively big, expensive and its mechanism is too complex. Probably, this is the best close range gun in the Zone.\n Ammunition:\n 12x70 shot,\n 12x76 slug,\n 12x76 dart.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-svd">
+        <text>This rifle was widely used in all operations of the Soviet and Russian armies since 1960. It proved itself to be an exceptionally reliable and handy weapon. In the Zone it is preferred by the experienced stalkers of the Duty faction which hunt mutants.\n Ammunition:\n standard 7.62x54 mm 7N1,\n armor-piercing 7.62x54 mm BP,\n sniper 7.62x54 mm 7N14.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-svu">
+        <text>A more up-to-date version of the Dragunov rifle. A compact bullpup model. It is excellent for long trips in the Zone.\n Ammunition:\n standard 7.62x54 mm 7N1,\n armor-piercing 7.62x54 mm BP,\n sniper 7.62x54 mm 7N14.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-toz34">
+        <text>This hunting rifle is popular but theres nothing noteworthy about it.\n Ammunition:\n 12x70 shot,\n 12x76 slug,\n 12x76 dart.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-val">
+        <text>This weapon is based on the Vintar noiseless sniper rifle, but it has a folding butt, can fire bursts and has a larger magazine. It was originally designed for special forces operating in conditions demanding noiseless and flameless fire.\n Ammunition:\n standard 9x39 mm PAB-9,\n armor-piercing 9x39 mm SP-6,\n sniper 9x39 mm SP-5.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-vintorez">
+        <text>A special sniper rifle designed for noiseless and flameless sniper fire and equipped with an integrated silencer. It can pierce any bulletproof vest at a range of 400 meters. It is a weapon highly valued by stalkers of any level.\n Ammunition:\n standard 9x39 mm PAB-9,\n armor-piercing 9x39 mm SP-6,\n sniper 9x39 mm SP-5.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-walther">
+        <text>An excellent German pistol. Highly reliable with a high capacity magazine and a good fire accuracy, especially in the case of the model designed for the 9 mm Parabellum round.\n Ammunition:\n standard 9x19 mm Parabellum,\n improved 9õ19 mm PB1sP.</text>
+    </string>
+    <string id="soc_enc_enc_weapons1_wpn-wincheaster1300">
+        <text>An American smooth-bore pump-action rifle made for use in the most hostile environment. It is very reliable. All its details are covered with anticorrosive coating.\n Ammunition:\n 12x70 shot,\n 12x76 slug,\n 12x76 dart.</text>
+    </string>
+    <string id="soc_enc_enc_zone_anomalies_ameba">
+        <text>An anomaly of unknown nature. On contact inflicts injuries similar to the effects of a strong acid. Forms three types of artifacts: Slime, Slug, and Mica.</text>
+    </string>
+    <string id="soc_enc_enc_zone_anomalies_bald">
+        <text>One of the first anomalies ever recorded - an unstable gravitational field inflicting shock damage to anyone within its radius. Remains active for a week on average. The amount of damage inflicted changes during its lifetime, ranging from minor bruises, through serious wounds, to instant death. Easy to spot in daylight. Accompanied by air fluctuation above the anomaly, dancing leaves and distinctive crimson-colored stains on the ground. Picked up by all types of detectors, the Springboard can also be revealed by throwing objects into it. Forms three types of artifacts: Jellyfish, Stone Flower and Night Star.</text>
+    </string>
+    <string id="soc_enc_enc_zone_anomalies_electra">
+        <text>An anomalous formation, roughly 10 meters in diameter, accumulating large quantities of static electricity. When triggered, the anomaly bursts out in dozens of miniature lightnings, causing electric shock nearly always lethal to all living beings. Recognizable by the bluish fog hovering above it in daylight. At nighttime, the Electro can be revealed using any type of detector or by throwing metal objects into the anomaly. Forms three types of artifacts: Sparkler, Flash and Moonlight.</text>
+    </string>
+    <string id="soc_enc_enc_zone_anomalies_fuzz">
+        <text>One of the Zone's examples of mutated vegetation. Reacts to rapidly approaching living beings by discharging a cloud of projectiles severely injuring uncovered or lightly protected skin upon contact. Does not react to slowly moving targets. Forms three types of artifacts (possibly its seeds): Thorn, Crystal Thorn and Urchin.</text>
+    </string>
+    <string id="soc_enc_enc_zone_anomalies_gravi">
+        <text>An anomaly of presumably gravitational nature. When triggered, the tremendous power of the Vortex drags everything within the radius of 10-15 meters towards center. Victims drawn into the core have no chance of survival: their bodies are quickly constricted into a tight lump, only to be blown up in a powerful discharge of energy a moment later. The anomaly remains stationary throughout its lifetime (a week on average). Easily recognizable in daylight by the air fluctuation above, dancing leaves, fragments of dismembered corpses lying around and a distinctive dark stain in the center. Highly dangerous at night since it can be revealed only by means of a detector or by throwing metal objects into it. Forms three types of artifacts: Wrenched, Gravi and Goldfish. </text>
+    </string>
+    <string id="soc_enc_enc_zone_anomalies_lift">
+        <text>A harmless anomaly, temporarily negating normal gravity. Manifests itself as an area - usually several meters in diameter - where Earth's gravitational pull is greatly reduced. Forms the Pellicle artifact.</text>
+    </string>
+    <string id="soc_enc_enc_zone_anomalies_meat">
+        <text>The anomaly snatches its victims up in the air and spins them at a breakneck speed. The exact nature of the Whirligig remains unknown. The anomaly can be recognized by a light whirlwind of dust above and by body fragments scattered in the vicinity. Victims caught on its outer rim - far enough from the maximum effect zone at the center - can escape the Whirligig with relatively minor injuries. Forms three types of artifacts: Stone Blood, Mean chunk and Soul.</text>
+    </string>
+    <string id="soc_enc_enc_zone_anomalies_radioactive">
+        <text>An area of increased radiation - over 50 mR/h. Staying in a radiation zone for longer periods of time is strongly discouraged.</text>
+    </string>
+    <string id="soc_enc_enc_zone_anomalies_time">
+        <text>A true miracle of an anomaly: an area several meters in diameter where the time flow is significantly slower than usual. Appears to have no negative effect on human health. However, the Time Machine can be very difficult to get out of. Interestingly, removing Mama's Beads - an artifact usually found in the center of the anomaly - causes the Time Machine to disappear.</text>
+    </string>
+    <string id="soc_enc_enc_zone_anomalies_zharka">
+        <text>While inactive, the anomaly manifests itself as a barely visible cloud of hot air. When triggered by an object or a living being it instantly heats up to lethal temperatures approaching 1500K. At nighttime, it can be revealed by powerful detectors or by throwing metal objects into the trigger area. Forms three types of artifacts: Droplets, Fireball and Crystal.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-ameba-mica">
+        <text>
+Anomaly “Stew” is able to create such an artifact at the rarest, most extreme collection of physical conditions. The result is a semi-transparent, hard object. A rare and expensive artifact.
+</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-ameba-slime">
+        <text>It is certain that this artifact is created by the anomaly called Stew. When carried on the best, the wounds bleed less, although the body of its owner becomes more vulnerable to various burns.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-ameba-slug">
+        <text>Formed by the Stew anomaly. The negative qualities of this artifact are compensated by the fact that it heightens the coagulation quality of blood. It’s not often that one runs into such an artifact, and they pay well for it too.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-blood">
+        <text>You can find this artifact near the anomaly “Merry-go-Round”. It is quite an ugly reddish object made out of pressed together and curiously bent polymerized remnants of plants, soil, and bones. Quite widespread and not very effective.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-cristall">
+        <text>Is created when heavy metals fall into the Stirfry anomaly. This artifact eliminates radiation wonderfully. It is highly valued by stalkers and hard to find.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-cristall-flower">
+        <text>Born in the Springboard anomaly. This artifact is found in only a few areas of the Zone. The bits of metallic compounds create a beautiful light play. It is very calming to study this artifact at night by the fire. </text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-drops">
+        <text>Formed in the anomaly “Stirfry” at high temperatures. From the exterior looks like a tear-like shade compound with a glossy surface, covered in cracks.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-dummy-battery">
+        <text>
+The origin of this object is shrouded in scientific mystery. It’s clear that it’s made in part by di-electric elements, but science does not know the physical conditions in which it is formed.
+</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-dummy-dummy">
+        <text>When wearing this artifact the denaturalization of proteins happens slower. In other words, the flesh is able to endure higher temperatures and burns less. In itself it is an expensive and rare thing.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-dummy-glassbeads">
+        <text>Wonderful artifact. Keep it safe - it's good because it only has positive qualities. Scientists can't figure out how to create such an artifact in laboratory conditions.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-dummy-pellicle">
+        <text>This artifact is so rare that many researchers can't even imagine that such a substance can exist in a natural setting. Emmits acidic chemical components.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-dummy-spring">
+        <text>According to the opinion of some researchers-theorists, this artifact is a hybrid between Batteries and Pacifiers.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-electra-flash">
+        <text>"Electra" sometimes births this artifact. Stalkers readily use it because of its good qualities. Not a bad price and a good external look make this artifact appealing to collectors.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-electra-moonlight">
+        <text>Degenerate case of the activity of the Electra anomaly. It seems that such a wonderful round form is created when the anomaly is subjected to thermal influences. Expensive artifact.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-electra-sparkler">
+        <text>Found near the Electra type of anomaly. Quite widespread and inexpensive artifact. But still it is valued among the researchers in the Zone for its qualities.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-fireball">
+        <text>Crystallizes in the anomaly Scorcher. Fights well with radioactivity, though the heightened rate of energy exchange wears out the muscles of the moving apparatus. Won't be able to run for long. Artifact emmits heat.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-fuzz-kolobok">
+        <text>When you hold this mystery of the Zone in your hands, you feel how your skin becomes tougher and less sensitive. You can still shoot through it with a bullet, but it's much more difficult to cut through.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-gold-fish">
+        <text>An artifact formed in the Vortex anomaly. Is activated by the heat of the body. Decide what's worse: radiation or knife wounds, and chose the lesser of the two evils. In any case you can sell the artifact for good profit.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-gravi">
+        <text>Can spot it near anomalies such as "Vortex" or in the hands of another stalker. While wearing it a certain amount of radiation is stored in the body while the rest of it is scattered in the radial direction away from the body. A good price.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-medusa">
+        <text>Is formed in the Trampolineanomaly. Forms a weak protective field whose side effect is a slight radiation. The artifact is widespread and notvery valuable.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-mincer-meat">
+        <text>Manufactured by the Merry-go-Round anomaly. Causes increased cell growth. On the other hand, the newly formed cells are much more receptive to the effects of physical uranium. The artifact doesn't show up very often, but it's hard to call it rare.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-night-star">
+        <text>This wonderful artifact is formed by the anomaly Trampoline. The use of the artifact demands the neutralization of deadly radiation. Expensive and rare, this artifact is extremely interesting for scientific expeditions and other research activity in the Zone.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-rusty-kristall">
+        <text>Crystallizes in the anomaly Burnt Fuzz. Naturally takes out the radiation from the organism. That is, through the ears along with some amount of blood. Blood loss is possible also through over openings. Widespread and quite effective, which is the cause for the stable pricein the artifact market.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-rusty-sea-urchin">
+        <text>The anomaly Burnt Fuzz very rarely gives rise to this artifact. Blood pressure rises, the body gets rid of a large amount of red blood cells. But along with them the stored radiation leaves the body as well. In his fundamental work titled "Ionization and polarization of the components of rare artifacts", Saharov noted that the content of this formation has a critical stability, and it's not realistic to create such an artifact  in lab conditions in the next ten years.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-rusty-thorn">
+        <text>The result of the interaction between the anomaly Burnt Fuzz and the body of a careless stalker. The Spiker artifact pokes the body of its owner, no matter what. But it also helps clean the body of radionucliodes. Quite widespread and cheap.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-soul">
+        <text>Very rarely found artifact, located near the Merry-go-Round anomaly. Only a very few manage to find this artifact, and few have even seen it. It has a nice shape and an equally nice price.</text>
+    </string>
+    <string id="soc_enc_enc_zone_artifact_af-vyvert">
+        <text>Located in the anomaly called "Vortex". When it touches the body it disseminates the directed of the radiation, protecting from scratches or wounds made by weapons. This artifact isn't hard to find, that's why they don't pay much for it.</text>
+    </string>
+    <string id="soc_enc_enc_zone_locations_agroprom">
+        <text>A strange, heavily contaminated area. Should you wander deeper into it, you will see a shallow lake, crammed shore-to-shore with abandoned equipment and other debris. You can also check out the abandoned Institute and the factory, though the military have been hanging around there quite a lot recently.</text>
+    </string>
+    <string id="soc_enc_enc_zone_locations_bar">
+        <text>The Duty faction have set up camp on the plain's edge and they always welcome stalkers in need of rest. A desert oasis of sorts - a place completely devoid of anomalies and mutants. Be sure to check out the 100 Rads bar in the vaults - it's a meeting point for stalkers from all over the Zone. The bar is run by the local trader, so if you're interested in selling or buying wares apart from the local gossip - that's the place to go to. North of the bar is the military base, with the Garbage to the South.</text>
+    </string>
+    <string id="soc_enc_enc_zone_locations_darkdolina">
+        <text>Always gloomy, always misty and always rainy. Stalkers venturing into the Dark Valley are likely to find valuable artifacts, instant death, or both. A place frequented by some of the most experienced old-timers, though you may also stumble upon some common bandits. There's supposed to be an underground lab around there somewhere, so it might be worth to look for a hidden entrance along the way. No one has returned from there alive though and no one can tell for sure just what nasty surprises await you there.</text>
+    </string>
+    <string id="soc_enc_enc_zone_locations_escape">
+        <text>Think of it as the Zone's antechamber - it's a good place for rookies to get their head around. You'll find a trader in the vaults at the back of the village, next to the army outpost. Don't miss the chance to talk to him. You'd be advised to steer clear of the outpost itself, however. You don't want the soldiers to catch a sight of you - most of them shoot first and don't bother asking questions later. Yet, as always, there are some who can be bribed as long as the top brass is looking the other way. Attacking the soldiers is not recommended, unless they pose a direct threat.</text>
+    </string>
+    <string id="soc_enc_enc_zone_locations_garbage">
+        <text>A vast machinery graveyard. Right after the first accident whole heaps of radioactive waste were dumped there. Mostly ruins of old buildings infested with mutants. Much like the outskirts of the Zone, the place swarms with rookie stalkers, with an occasional bandit loitering around, always on the lookout for freebies. Some artifacts to be found here, but most of them are just not worth the effort. You'll be better off elsewhere. Going North, you will get to the Wild Territory, West lays the entrance to the Dark Valley, with the road to the Agroprom Research Institute to the East.</text>
+    </string>
+    <string id="soc_enc_enc_zone_locations_military-loc">
+        <text>A deserted army base next to a dilapidated hamlet and a small marsh. The village is an eerie place literally swarming with mutants - the bloodsuckers alone are legion. Stalkers do their best to keep away from it, even if it means going extra kilometers around it. The anarchists from the Freedom faction have settled down in the army base. The road connecting the base to the Zone is guarded by the Brain Scorcher, which blocks the way to Pripyat and the Chernobyl NPP. </text>
+    </string>
+    <string id="soc_enc_enc_zone_locations_pripiat">
+        <text>This used to be a town built for engineers working at the Chernobyl NPP. Quite a big place once, it is a ghost town now with mutants and zombies as the only residents. There seems to be no way to get in there: the Brain Scorcher is blocking the way. </text>
+    </string>
+    <string id="soc_enc_enc_zone_locations_radar">
+        <text>Страшное место. Тут ни за здорово живёшь сгинуть можно, даже если перед этим всю жизнь везунчиком был. Любой, кто к Выжигателю мозгов близко подойдёт, с ума сходит, в зомби превращается и бродит потом по Зоне, неприкаянный. Одни оболочки от людей остаются, и никто оттуда никто с своём уме не возвращался.</text>
+    </string>
+    <string id="soc_enc_enc_zone_locations_rostok">
+        <text>The Wild Territory used to be the site of a rather large manufacturing plant, currently in ruins. Many stalkers met their death there: the place is swarming with all sorts of monsters. The beasts are literally streaming over there from the entire Zone. It is said that something of great importance is hidden at this site, so there are always plenty of daredevils willing to try their luck. </text>
+    </string>
+    <string id="soc_enc_enc_zone_locations_stancia">
+        <text>The site of the world-famous nuclear power plant. This is the heart of the Zone. If you believe the legends, this is also the site of the Monolith - a mysterious thing capable of granting any wish. </text>
+    </string>
+    <string id="soc_enc_enc_zone_locations_yantar">
+        <text>The legendary lake in the sector of the same name dried up a long ago, leaving a shallow swamp in its place. The place is morbid and sodden with death. Great dangers await any adventurous soul foolish enough to get near it. Anyone who dares to go too far goes insane. Zombie drones are rambling around the whole sector, waiting for new victims. If you walk around the lake and past the zombies, you’ll end up at the scientists' camp, where the eggheads brought there by choppers are doing some research. You can have a chat with them; they buy artifacts and could even send you on a mission.</text>
+    </string>
+    <string id="soc_enc_enc_zone_zone-story_story-2006">
+        <text>The contaminated zone was aglow with the brightest of lights, almost unbearable to the human eye. You could virtually see the clouds in the sky turning into vapor. After a moment of dead silence there came rattling thunder, and then the earth shook. People fell to the ground, screwing up their eyes and covering their ears. Those who could still stand ran for their lives. It looked as though all the nuclear fuel buried under the Sarcophagus had suddenly exploded. The next day the army cordoned off the new Zone. The satellites helped to establish that the epicenter of the explosion was not actually in the vicinity of the NPP reactors, but about half a kilometer away. It is believed that the personnel of the station died at once, though many people still remained within the cordoned area. The rescue operation soon proved a pointless endeavor, as all the people and machinery sent deep into the area would die or malfunction immediately. A little while after the disaster, the Zone diameter hopped out by a few more kilometers. Most of the government troops guarding the border line and the research teams stationed there perished instantly. Panic stricken, people took to flight. The residents of nearby towns and villages were hastily evacuated. An enormous danger is looming over the world and we can only guess what its full impact may be.</text>
+    </string>
+    <string id="soc_enc_enc_zone_zone-story_story-2008">
+        <text>Two years have passed since the disaster in the contaminated zone around Chernobyl NPP. Skyrocketing deathtoll, countless people missing, dead cattle, decaying buildings, maimed forests… Until this day scientists have no explanation as to what exactly happened in Chernobyl. Meanwhile, some inconceivable anomalies were discovered in the area, and the Zone keeps expanding. Rare expeditions encounter mutated species of animals exhibiting unbelievable abilities.</text>
+    </string>
+    <string id="soc_enc_enc_zone_zone-story_story-2010">
+        <text>Following in the tracks of those foolhardy loners who call themselves the stalkers, research expeditions are once again embarking on an in-depth study of the Zone. However, the perimeter guarded by the army has other, dangerous inhabitants now - from common poachers to the worst bandit scum. Most of the stalkers roam the Zone in search of anomalies and the so-called artifacts for which they gain quite a profit.</text>
+    </string>
+    <string id="soc_enc_enc_zone_zone-story_story-raid">
+        <text>The army, including special forces headed by paramilitary stalker detachments, launched a massive raid deep into the Zone. Their objective was to break through to the Chernobyl NPP and wipe out the cause of anomalous fields or at least obtain first-hand information on the current state of affairs. This endeavor, involving over a thousand people and heavy machinery, was a complete failure. Isolated groups of survivors were forced to settle within the Zone with slender hopes of rescue.</text>
+    </string>
+    <string id="soc_enc_grenade-f1">
+        <text>F1 grenade</text>
+    </string>
+    <string id="soc_enc_grenade-gd05">
+        <text>GD-05</text>
+    </string>
+    <string id="soc_enc_grenade-rgd5">
+        <text>RGD-5 grenade</text>
+    </string>
+    <string id="soc_enc_hide_weapon">
+        <text>Weapon select</text>
+    </string>
+    <string id="soc_enc_hide_weapon_tutorial">
+        <text>Some stalkers won't want to talk if you stick your weapon in their faces. To hide your weapon you only need to select a bolt. ($$ACTION_wpn_6$$).</text>
+    </string>
+    <string id="soc_enc_jump">
+        <text>Jumping</text>
+    </string>
+    <string id="soc_enc_jump_tutorial">
+        <text>The jumps will help you climb on top of not very large barriers. To jump, press ($$ACTION_jump$$)</text>
+    </string>
+    <string id="soc_enc_overload">
+        <text>Overloading</text>
+    </string>
+    <string id="soc_enc_overload_tutorial">
+        <text>You're not a mule, so there's a limit to how much you can carry. When the weight of your gear exceeds your limits, you will start losing energy very quickly. You can monitor the current weight of your equipment and the maximum weight you can carry in your inventory.</text>
+    </string>
+    <string id="soc_enc_rad_code_door_info">
+        <text>The dead scientist had a map with a door marked on it. Code 1287975</text>
+    </string>
+    <string id="soc_enc_rad_code_door_info_name">
+        <text>Code door</text>
+    </string>
+    <string id="soc_enc_radiation">
+        <text>Radiation</text>
+    </string>
+    <string id="soc_enc_radiation_tutorial">
+        <text>When the character wears a radioactive artifact on his belt or enters an area with a high level of background radiation, he starts losing health and exhibits signs of radiation poisoning. Effect of radiation can be countered by using antiradiation drugs and vodka.</text>
+    </string>
+    <string id="soc_enc_relation">
+        <text>Attitude</text>
+    </string>
+    <string id="soc_enc_relation_tutorial">
+        <text>By helping other characters you improve their attitude towards you, as well as your general reputation. Better attitude and higher reputation help you when interacting with the people you meet. They will be prone to give you additional information and sell you their items cheaper if you're in their good books. On the other hand, if you open fire at someone, their attitude towards you will quickly turn negative, as will that of their friends, and they will attack you.</text>
+    </string>
+    <string id="soc_enc_sprint">
+        <text>Speeding-up</text>
+    </string>
+    <string id="soc_enc_sprint_tutorial">
+        <text>Sometimes you will need to run faster than usual. To do this, press ($$ACTION_sprint_toggle$$) while running. A sprinting character runs faster and jumps further, but tires more quickly and is unable to shoot.</text>
+    </string>
+    <string id="soc_enc_stalker_story_1">
+        <text>So we’re creeping into this hangar, right? Dust and cobwebs everywhere. Filth up to the rafters. The detectors are dead silent - like, not only there's no-one around, but even we seem pretty much non-existent. So we’re getting into positions along the perimeter: Sanyok leading the way, the rest covering his back… then all of a sudden: WHAMMO! There were these huge iron joists rusting under the ceiling, so one of them breaks off and goes plummeting down! Somehow, Sanyok managed to dodge, and the shit slams into the floor right where he had been standing a moment earlier. Well, Sanyok dives down, rolls over, doesn’t even get up to his feet and, still there on the floor, starts blasting away! So we all freak out and start off firing like crazy. Then Sanoyk starts screaming blue murder, something about a creature in the corner. I look over there, and don’t see a thing… That's right, the entire operation is ruined, total clusterfuck… So we go looking around the ruins for about five minutes, stepping carefully, making sure we don’t get under any joists. And it was really creepy, man, one after another sees something and lets bullets fly at sweet Fanny Adams. Two of our guys got completely screwed: one fell into a pit, and the other got bashed by the door that flew off its hinges. Now we really got worked up, it’s plain some bitch is fucking with us! So we spark off our psi-protection, toss a gas grenade in each corner and wait, fingers on the triggers. So we’re waiting, and waiting… Turns out the motherfucker was flying or something like that… So while we were all running around on the floor it was lurking on the ceiling and having itself a ball… It dawned on us too late, and by pure accident. That piece of shit shook loose some more joists, so half the roof comes crashing down to the floor, dead right on our heads, four of our guys get squashed flat right there… But we got that son of a bitch! As soon as Sanyok heard it rustling on the ceiling, he blazed away by reflex – a damn good reflex, I must tell you! You should’ve heard that thing yelping! We all jump up firing with every gun… That bitch tumbled down squalling so loud my ears almost started bleeding. Man, we gave that thing hell, clubbing and kicking, and Sanyok, he flicked out his knife to slit it open… Well, the commander dragged us all off, otherwise we would have shredded the motherfucker to pieces…</text>
+    </string>
+    <string id="soc_enc_stalker_story_10">
+        <text>Have you heard about Guide? The very first true stalker. He was the one who originally broke into the Zone and he's still alive. People say he can take you to any place, you just need to name it. Now, finding him’s a bit tricky, ain’t no posters around with his address… And he won't go with just anybody, either. From what I hear, he charges quite a bit. But if you find him and have enough cash, you can rest assured he’ll take you where you need to go. Now, that’s someone I’d like to have a chat with. You can bet he's been past the Red Forest…</text>
+    </string>
+    <string id="soc_enc_stalker_story_10_name">
+        <text>Superconductor</text>
+    </string>
+    <string id="soc_enc_stalker_story_11">
+        <text>Now, having dough and having lots of dough, that’s two different things… You think moolah is easy to get? No fucking way! For buckshee you only cop it here with something fugly or get popped by a stalker… You’ve got to use your noddle. You’ve got to use your noddle over there, and even better over here. Roughnecks don’t last long around here. Ain't gonna go far if all you got is rats in the attic… Anyway, here’s how it was. The three of us, the late Bruise and Loop, were rambling across the farmstead, to take a shortcut. All of a sudden we see some bloke hotfooting our way. So we lay low. The bloke is walking right by us, totally unawares. And the guys all tiny, and hauling this huge sack along. The subgun hanging at the ready, we’d be stuffed with lead at the drop of a hat. So Bruise says to me, why don’t we shake him up some, see what he’s got over there? And I says, quiet you moron, watch where he’s about to stow away the loot! … Well..  Suddenly, the bloke vanishes into thin air! We didn’t see a damn thing! Alright, so we sit and wait. He pops up in ‘bout 20 minutes. And while he’s standing there, shaking off dust, Loop sneaks up behind and blasts half his head off. So him and Bruise start frisking this guy, he had a royal bulletproof vest, and a fanny pack, too… I had to piss so I walked off, I knew the guys would always give me my share, so no prob. All of a sudden - KABOOM! Turns out that nerd had his vest all wired so it would blow up if someone tried to take it off. I buzzed off right away, who knows who’s gonna show up for the gun shot and the explosion… Went back there a month later. Not a bone left of Loop, Bruise and that bloke. Nada. So I reckoned where he could’ve dived into the ruins, and crawled in there myself… Passed three rooms, zilch! Suddenly I see a bunch of beds piled up in one corner. What the heck are they all doing there? Started taking them apart. And what do I see in there? Holy cats, a hatch! So I lift it up and turn on my flashlight. Good grief, I’m in heaven!.. Well, what I saw there is my business… I didn’t come off the loser. But think of it, had I dragged my feet, I would’ve been dead already or running around barefoot and slobbering, as some do…</text>
+    </string>
+    <string id="soc_enc_stalker_story_11_name">
+        <text>The hatch into heaven.</text>
+    </string>
+    <string id="soc_enc_stalker_story_12">
+        <text>They say there’s this one gang... People call them Shamans or Druids. So it appears they don’t use any electronic equipment at all, say they want to stay close to the nature and stuff… Well, they reason the Zone reacts stronger to equipment… To all this electromagnetic emissions or something… They say it attracts monsters. Basically, they believe the Zone is like a living being, you know. Like, it’s no good going into it with all these gadgets. If you’re right in your mind you’ll get by fine without ‘em. Doesn't stop them from carrying assault rifles, though… Guess the old teeth and nails are not up to the task, eh? But then again, you don’t hear a lot of stories about one of them kicking the bucket. Well, at least no more than about us… So, who knows, maybe they are on the right track there… They seem to be coming more from the Belarussian side, though… I’d like to have a look at them one day and check out their pockets for some artifacts…</text>
+    </string>
+    <string id="soc_enc_stalker_story_12_name">
+        <text>The story of the battle druids.</text>
+    </string>
+    <string id="soc_enc_stalker_story_13">
+        <text>Does anybody know the score on these top secret labs deep in the Zone? They’re still functioning, aren’t they… Well, yeah… How the heck does anybody manage to survive there at all… No food or energy… So the question is: what if it’s not even people working there? I talked to this one guy… He didn’t see the labs himself… …No, he didn’t see them with his own eyes, but his scanner tapped some weird talks in Yantar. They were talking about some laboratory. And the other guy was swearing to the first one that he had run into this figure dressed in a suit like the stalkers wear, but much fancier… And this translucent figure as if told him to piss off. Something like, be gone, we’re working here. Scared the shit out him, I’m telling you! I mean, have you seen anything like that before?.. But on the other hand, it all sort of happened not far from the Red Forest… You know what I mean… Right. So it probably ain’t true… But then again… mutations, they take different forms, right? So, maybe those are not people any more, but some sort of energy entities? Could be, eh? C’mon, what are you laughing at… Cracking up over nothing… </text>
+    </string>
+    <string id="soc_enc_stalker_story_13_name">
+        <text>Ghost's shadow.</text>
+    </string>
+    <string id="soc_enc_stalker_story_14">
+        <text>Here’s what I’ll tell you. You almost can’t sleep at all in this part of the Zone… I’m lucky I can’t sleep anyway, but the nightmares people see... Sometimes they don’t wake up in the morning. Some get a heart attack, for example. Some fly off the handle, some go nuts… But rumor has it there’s actually one cure. If you need to sleep real bad, you should find an old bucket… a big pot will do… a caldron or something… As long as it has no holes… You stick your head into it and have a good night... There now, you may laugh all you want. I’ll see you in a couple of days when you are ready to drop dead from exhaustion. Morons... So tell me, what the heck are grunts roaming about sporting these fancy helmets now, eh? Well yeah! For about two years neither hide nor hair, and now they’re all over the place! And the brain buckets are something new. Someone found the body of one such grunt, they’ve seen it. There’s a mesh inside, made of thin copper wire, attached to the liner. What the hell is it doing there? Mark my words, there’s something strange behind all this mumbo-jumbo. This place is useless in terms of anomalies, these are not the grounds for those, other areas are safer and with much better swag in store… So I reckon they’re researching the grounds. Marking the area for their base. They want to get through to the Sarcophagus, I’m telling you… What we should do is try and stay as far away as possible from them when the moment comes…</text>
+    </string>
+    <string id="soc_enc_stalker_story_14_name">
+        <text>A nightmare-proof bucket</text>
+    </string>
+    <string id="soc_enc_stalker_story_15">
+        <text>You guys heard about "Interception" yet? Rumor has it they’re real pros, top notch, like! Man, you should have seen them at work! The things they do! Nothing like those old farts at cordons! Not only do they go into every stinking hellhole, they stay in the Zone for months on end! Swear to God! They’ve got bases, and many of them, and some nice hideouts, and choppers dropping food for them right by the perimeter. Their commander is some guy named Gromov… now I reckon the name’s fake, they call him "Major" or "Grom". You don’t believe me?! Pakhomych taped them once! He taped them and buzzed off a minute later. Didn't want to catch lead poisoning, if you know what I mean... Top secret stuff, damn it! Y’all know Pakhomych, eh? Yeah, that's the guy! Real thing, these guys. True elite. Who knows what the heck are they really doing here? And the loot they get! If I could just get one third, no, ten per cent of what they have! I’d already have a mansion in Sochi and live in clover… They say they’ve got this one gadget that detects monsters from two hundred yards away. Any stinking creature! If I had such thing I’d be picnicking left and right in the Zone… And you know what else they say? There are these other chaps, not dogs of war, but sort of like stalkers… Anyway, some of them got through to the center of the Zone. And not only did they get there safe and sound, but they say they learned to tame them beasts! They never even go past the perimeter, to the Big Place, and no one ever goes to them… well, except maybe those who’re destined to reach the Sarcophagus… And some artifacts they’ve got, too!.. Duty know about them alright… those slimeballs, they know about them and fight them, but won’t leak a word! You try asking one of them, and they just say "horsefeathers!" Some bastards, eh? </text>
+    </string>
+    <string id="soc_enc_stalker_story_15_name">
+        <text>Interception, the inhabitant from the interior.</text>
+    </string>
+    <string id="soc_enc_stalker_story_16">
+        <text>Brothers, did you hear about unbelievers who broke through to the antennae? Fortunately, the Monolith guided us and the brothers picked them off just in time. One was eliminated immediately, the other two ran away. Cowards! They’re all cowards! True faith leaves no room for fear! Two managed to escape, but the Monolith is wise and omniscient. It would not have let them live without a reason.</text>
+    </string>
+    <string id="soc_enc_stalker_story_16_name">
+        <text>On those who got to the antennae</text>
+    </string>
+    <string id="soc_enc_stalker_story_17">
+        <text>Brothers, the Monolith summoned me last night and I spoke with it. It was awesome in its greatness, nearly blinding me, but its light filled me with powers beyond mere mortal comprehension! I know, I feel its power within us all! Only firm faith can overcome evil. It told me its power can fill only those who have faith. Finally, it revealed to me that our victory is at hand!</text>
+    </string>
+    <string id="soc_enc_stalker_story_17_name">
+        <text>On the Monolith in dreams</text>
+    </string>
+    <string id="soc_enc_stalker_story_18">
+        <text>Brothers, the Monolith put my faith to the test, and I nearly strayed from the path. But I withstood! Glory to the Monolith! Its trials strengthen us! We were on our way back from the Dark Valley, and I fell behind. Evil grabbed at the opportunity and started tempting me. And… I doubted. The image of truth became distorted; the enemy whispered into my ear lies about how the Monolith uses us as slaves. But then I realized - it’s a trial! I remembered the glory and the splendor of the Monolith. I regained my inner strength and my confidence. Since then I have no fear of any trials and know no doubts. Glory to the Monolith!</text>
+    </string>
+    <string id="soc_enc_stalker_story_18_name">
+        <text>On the test of faith.</text>
+    </string>
+    <string id="soc_enc_stalker_story_19">
+        <text>I walked in the Dark Valley, a place teeming with unbelievers who haven't seen the power of the Monolith yet. We were on guard duty. The attack came at night. We fought bravely. My brothers stood their ground as befits true believers, and the Monolith summoned many them that day. But not me. My time had not come yet. My gun was useless and silent. And suddenly the Monolith spoke to me: "You are one of mine, and my power rests with you. Stand strong in your faith and you shall defeat my enemies for my greater glory!" And then I turned into shadow. I bent down and walked around them. Dumb savage spies, they didn’t notice a thing. They thought we were dead and were laughing at the empty bodily shells of our brothers. But I was already behind their backs. And then the power of the Monolith came forth from my hands. And that’s how he killed them all. I’m happy to serve you, oh, Light of Perfection!</text>
+    </string>
+    <string id="soc_enc_stalker_story_19_name">
+        <text>On the fighting in the Dark Valley</text>
+    </string>
+    <string id="soc_enc_stalker_story_1_name">
+        <text>On the creature in the hangar.</text>
+    </string>
+    <string id="soc_enc_stalker_story_2">
+        <text>My partner and I had been keeping an eye on this Research Institute for a while. Too bleak of a place it was. No animals around, no mutants. Except, every time someone went in there, they returned either scared to death, or gone bananas, or never returned at all. So we thought we’d give it a try and check it out ourselves. We left before dawn, but by the time we got there it was already bright daylight. Left the car on the road and walked to the edge of the forest. There we stopped, my partner stayed on the ground and I climbed up the tree with the optics to look around the area. So I climb up there and see the Institute facilities, and they don’t look that desolate at all. The windows aren’t broken, little grass in the yard, not up to your waist like in other places… By all appearances it looked as though the place was inhabited, but it was dead silent and not a single movement anywhere. Then suddenly there's a burst of fire to my right. Someone's blazing away from a machine gun. So I zoom in there and see a stranger on the roof of one of the buildings, running to and fro like a cat in heat and firing away in all directions. I looked and looked but couldn’t make out who he was shooting at - he was all by himself. And then… it started. [short pause] Right before my eyes. The subgun broke loose from his grip as if on its own… Like it suddenly got wings!.. The guy opened his mouth, probably started screaming, whipped up his knife and held it up. And then I saw – I swear – another knife hanging right in front of him! Just hanging there in the air pointing at him, and no one holding it. What happened next is best not be told before daylight… That thing started shredding that stranger for about five minutes… Bit by bit, son of a bitch, a little stab here, another cut there… The bloke was bleeding all over… When he started staggering, his knife got kicked out of his hand too. Then he was lifted up in the air and like... twisted one time and another… I’d never seen anything like it before, like he was a rag doll or something… I was soaked in sweat by then. After that… No, I’m not going to tell… Anyway, after I caught my breath, I looked around the whole area for another five minutes. Hands shaking, the binocs all dripping with sweat… Not a single damn thing! Not in the regular range, not in infrared, no-thing. When I climbed down, my partner looked at me, and decided not to ask questions. When we got back to the base I started tanking up for about a week… Then, when I snapped out of it I tried to ask people around if they had heard anything like that before. But they kept giving me this strange look like I had gone mental or something. So that’s the thing…</text>
+    </string>
+    <string id="soc_enc_stalker_story_20">
+        <text>Brothers, as we were patrolling the outskirts of the Dark Forest we came upon an unfaithful loner. We did not kill him, seeing as he was already on his way to conversion, although he was still half-way in his animal state… Such is the wisdom of the Monolith: once again it revealed to us the true countenance of our enemies. Now our faith is even stronger! It is at hand, brothers! The victory over the unbelievers is at hand. Soon the Monolith will fulfill our greatest desires! Those who are truly faithful to it will be drawn to it, to its glory, its greatness! We shall abide in its radiance forever!</text>
+    </string>
+    <string id="soc_enc_stalker_story_20_name">
+        <text>A convert in the Black Forest</text>
+    </string>
+    <string id="soc_enc_stalker_story_2_name">
+        <text>Horror at the Research Institute.</text>
+    </string>
+    <string id="soc_enc_stalker_story_3">
+        <text>Anyway, here’s what this one friend of mine told me. His boss wakes him in the middle of the night, tells him to hurry up to the lab. There’s, like, some cargo there. So my friend’s half asleep, doesn’t know what's going on. What the heck is with this cargo? And the boss is like, you drunk or something? There’s a fresh corpse on the table, the dinner is served! Anyway, he goes to the table and sees SOMETHING… Now, he had seen all sorts of stiffs from the Zone: boiled, grilled and ripped apart, not to mention dozens of mutants… But the sight of that thing - gag-a-maggot! Anyway, at first glance it looked just like a human being, except the head was way out of proportion: huge and ribbed like a pumpkin. And the body? Man, straight from a concentration camp, skin and bones. But that’s what he figured out afterwards. At first, he says, he only saw a lump of flesh all smeared with some orange-red muck, blood or something…. Those pricks sure didn’t spare their ammo. Ya know all they talk about duty… searching for anomalous objects, dang it… search my foot! My friend says it looked like something between a colander and a torn-up hot water bottle… and they obviously trampled it with their shitkickers. Not an object, but a damn piece of meat in black rags. So he worked his butt off the rest of the night and half of the morning. Turns out it was that very creature the locals had been calling the Illusionist: black rags, sending hallucinations onto stalkers, the head about a yard around… You know what’s funny? What they thought was its face turned out to be the top of its head. No, it does have a face, but it’s tiny-winy: the winkers always shut and the nose the size of a pin, but the cake-hole as wide as a gate. Probably when it walked its head would always hang down, ‘cause there’s no strength to keep it up… a snip... And get what these creatures eat for lunch. Mushrooms! Damn mushrooms! You’ve all seen ‘em! The Zone’s full of mushrooms, so the old-timers swear these creatures squeeze the juice out of them. Talk about shitty food… You know what else he was hiding in this little baggy on his hip? Well? How would you know! Alright, it was dried brains. And you know who’s brain it was? The controllers’!..</text>
+    </string>
+    <string id="soc_enc_stalker_story_3_name">
+        <text>Pathologist's supper.</text>
+    </string>
+    <string id="soc_enc_stalker_story_4">
+        <text>Once we had this one retard tailing along… So we’re going our way, stopping every now and then for a brief rest, and as soon as we do he drops on his butt and starts snoring. And when it’s time to go he’d be the last one to lift his ass off the ground. Well, once he finally did it… He fell behind, and that’s when the controller got him - zap! - and brain was gone. You rookies better pay attention. Any rustle, any movement… Even if a fricking bunny darts by… Though, Lord save you from running into any of the local bunnies… Anyway, you have to be alert every stinking second. Clips and grenades at hand, finger always on the trigger. The moment you spot something, fire off half a clip right away. There's something behind the bush? Shoot first and ask for credentials later. That’s the basic training around here: think too much and you'll be dogfood in no time! And about the controllers, now this is a different story. You burst a fire at the rustle and drop down right away, that very second! On your back or face down, it doesn’t matter. The controller grabs you if he sees you, he needs to concentrate or something. So you lay low and listen for any noise, checking if any scum is heading your way. You may quietly recharge your gun, take out your grenades… Anyway, if all is quiet, count till three and… Get your ass out of there! As far away as possible! You all got it? You yardbirds… Be on guard every second, that’s the only way to survive… </text>
+    </string>
+    <string id="soc_enc_stalker_story_4_name">
+        <text>An easy prey for a controller</text>
+    </string>
+    <string id="soc_enc_stalker_story_5">
+        <text>You know, I’ve been thinking… Well, not really thinking, just had this idea… What if all this, everything around us I mean, is some sort of an experiment on us? You know, like little green men… I mean, why not? It’s as good an explanation as any… I'm thinking: if it's really a training ground, what exactly are they trying to prove here? To see what artifacts we are slobbering over the most? And what if them artifacts are like some sort of bombs, eh? They must be all over the world now, in all sorts of laboratories. The rich cough up for them big time, right? Like, wow, cool stuff! Now that’s what I want… Hell, you wouldn't believe what sort of useless shit they'd buy from you, as long as it's from the Zone… You know, all this "now ain't I cool" stuff, make everybody jealous… and one day - ka-pow! Think of it, man! Wouldn't that be something? Ha! But hey, who really knows what it’s all about… Well maybe those who’ve been behind the radar, they would probably know… Then again, they may know something, but they can’t say a word except dribbling and mumbling now. Or maybe that’s precisely the reason they’re all dribbling and mumbling… Oh well… Can't help thinking about this stuff, you know… It’s all pretty sad, really…</text>
+    </string>
+    <string id="soc_enc_stalker_story_5_name">
+        <text>Pitfalls</text>
+    </string>
+    <string id="soc_enc_stalker_story_6">
+        <text>Right… I seem to remember you asking me about something last night, though I can't recall… Ah, got it. You wanted to know why it’s only our eggheads messing around in the Zone. Curious why the foreigners won't show up, even though there’s enough stuff here for thousands of Nobel prizes… Alright, let's see. First of all, what the heck do they need coming down here for, when they can simply pay some of our guys and get the results on a silver plate? Second of all, they’ve actually been here themselves, and quite a lot of them, too. It’s just that in the last two years these gringos have been badly scared of going into the Zone… There was this incident, you see. So now they stick to buying loot and information. And they're paying pretty well, so many loners work for them, and the looters, too… What, haven’t you heard this story? C’mon! The whole Zone was buzzing about it, and you mean to tell me you haven't heard? Ah, what the heck. There was this large expedition, you see. The scientist alone counted about thirty, people from all over the world… All stars, you know, big shots and stuff… They were all rigged out: all premium-quality gear, heaps of it. Had a whole platoon guarding them, and a couple of our guides. So they all got onto their APCs and took off. Well, what happened then? Came back about a week later… Twelve people in a wreck of an APC. They got as far as the spiker by the Rotten Forest when they fell into an ambush… The looters… Oh yeah… The bastards couldn’t care less where you come from… Finished off almost everyone. Only three people managed to get out across the border line, two stalkers and one egghead. The latter went bananas from all the excitement, so they had to send him off to a nut-house. Now he's writing a book about the Zone I hear. The stalkers didn't seem that bad. Must be down to the experience, we thought. Except… I guess they also lost it in their own way: One of them took off to the radar and vanished, the other one went back to the Big Place. And the rest were taken by the Zone. Ever heard about Station Thirty-Two? That’s where they all bit the bullet. It was all quiet at first, pretty much normal… They’d be reading their meters, taking samples, poking their gear into anomalies… And then they all started going nuts. Every friggin one of them. Everyone slowly going off their rocker. One of ours, the one that retired eventually, told me about it… Some actually ripped their own throats open, others would smash their heads against the wall, and some would simply… Gun in their mouth and… And then the beasts started swarming all over them them. Those few who were still sane enough barricaded themselves in the house. You get the picture, right? Dark night, all the local beasties outside, and people going nuts one after another inside. In short, in the morning those who still had it together broke out of there somehow. Went straight on, even got caught in some anomalies… Got to the Rotten Forest… But none of those who had been left behind have been found. They say loads of controllers were recorded in that area. That’s how it was… Since then, no one goes anywhere near Station Thrity-Two, and the foreigners steer clear of the Zone…</text>
+    </string>
+    <string id="soc_enc_stalker_story_6_name">
+        <text>The chronicles of egghead globalists.</text>
+    </string>
+    <string id="soc_enc_stalker_story_7">
+        <text>I'll tell you something. I was right there when them Duty guys captured that Illusionist! Stumbled over them by pure accident! My car, you know, my Niva, had its right front wheel broken off. The bolts chopped off on some hummock. And not a single spare part in stock. Well, I cussed for a minute, and then I thought, why don’t I go to the plant, pick me up what I need. It was ‘bout half a kilometer away, about thirty minutes walk both ways. Besides, I’d already been there before… All of a sudden, I seem them Duty boys! And not just a patrol, but about fifty of them! What the heck, I thought! So I hid in the bushes right where I was standing. "If they saw me and start combing the area, that’ll be the end of me", I though. Anyway, I’m lying low, holding my breath. All of a sudden I hear a salvo and they start blazing away like crazy! Only once in my life have I heard such blasts and firing... The first base assault, remember guys? Anyway, I’m lying there, listening closely… and it's all like WHAM! and BANG! Five minutes later all goes quiet and I'm listening for anyone walking my way. Nothing. Well, I get my balls together and peep out through the binocs. The guys are trailing out of the workshop… all messy, dragging their dead and the illusionist on a tarpaulin… or the remains of the Illusionist rather… and disappear into the glen. Then I hear the sound of engines and the sound dies away. I waited a little more, to make sure they’re all gone. And then I went inside. Well, you know what they say - the Duty guys don't leave leftovers! But I wanted to check it out anyway. And what a sight it was! The walls were all pierced almost all the way through. The joists lay all over the floor, part of the roof collapsed. Up to my knees in shells, a real shooting ground. Blood, some scraps… Didn’t find anything useful though, well, two full jets and a machine gun crushed down so bad you couldn’t get it out… Needless to say I didn’t even think about the bolts… So I went back to my car, chewed the cud for a while, took one bolt off each of the other wheels, and went back on low gear… And what if I had come out there half an hour earlier? Makes you think, doesn't it?</text>
+    </string>
+    <string id="soc_enc_stalker_story_7_name">
+        <text>Duty illusion.</text>
+    </string>
+    <string id="soc_enc_stalker_story_8">
+        <text>Yeah, so I got as far as Pripyat outskirts that time. Well, I though I’d look around first. Found the highest spot, this huge boiler-house with a chimney. I walk in there on tip-toes. Seems alright, dust everywhere, no footprints… So I crawl into the fire-chamber and start clambering up the stairs inside the chimney. So I’m climbing up, and the soot is not even smudging, hard as a rock! I get to the top and peep out… Beautiful view! Half the city spread right there before my eyes! So I take out my binocs and look around. [small pause] And then… I was about to climb down, when suddenly I realize that I’d completely forgotten to check out what’s going on right under my nose! So I bend over slightly, look this way, look that way… Holy shit! That would’ve been some mess! There's this dwarf strolling around the courtyard! And I had almost climbed down! It’s a good thing he didn’t see me. But I couldn’t knock him down either: the AK hanging on my back, and the chimney way too narrow to stir in it. The Makarov under my arm wouldn't be of much help either, it was about fifty meters, plus the height of the chimney… if I didn’t get him the first time, he’d do me in. So I’m sitting there, thinking. And watching what he’s up to. And he was up to something weird, I’m telling you. First he was rummaging in a pile of lumber, rubbish flying left and right. And then suddenly he stood stock-still. Sort of listening to something. And then it all started. The garbage in the pile started stirring. The dwarf sprang back, stood up straight, put his hands to his head and twisted them somehow weird… and all of a sudden that rubbish goes flying at him! From everywhere!.. Bits of iron, bricks, rubber, tree branches, crap… Covered him from top to toe. Holy shit, I thought. The little guy's dead and buried. End of the story. But no! For about two seconds the rubbish lay still, and then wham! It goes splattering everywhere! There were iron pipes there, those stuck right into the concrete fence. The dwarf stood there for about a minute, thought something to himself, then turned around and trotted inside the building. It took me a while to catch my breath. "Well, I thought, time to save my bacon". And then, I smell smoke. And it starts getting hot. Holy shit! Someone made a fire down below! A minute later I couldn’t breathe anymore. I managed to climb out to the edge of the chimney, but there was no platform or anything, so I just perched there dangling my feet… The smoke was really eating my eyes out by now, I was choking for air… Anyway, I needed to get my ass out of there! Thank God I always have about forty meters of rope with me, just in case, you know. So I folded the rope, it wasn’t too thick, barely fixed it to the chimney, tore my necktie in half, wrapped around my hands and started climbing down praying to all gods in heaven… All I could think about was: don’t let me fall down! No safety rope, right? Nothing! The rope was really cutting into my hands… and sure enough, as bad luck would have it, it ended about five yards above the ground. Had to jump. I had no choice, did I? And I went crashing down! I was lucky not to break a bone, though I did get quite a few bruises and sprained my right leg alright! Hurt like hell, all over my body. And yet, I took off so fast I could’ve probably won a gold medal in racing…</text>
+    </string>
+    <string id="soc_enc_stalker_story_8_name">
+        <text>Seriy in Pripyat.</text>
+    </string>
+    <string id="soc_enc_stalker_story_9">
+        <text>I couldn't even believe my eyes then. You know, I thought I’d seen some really beautiful girls, right? But this one… she was… Perfect. Yes. That’s it. Perfect. It felt as if the whole world around her was black and white and sort of blurry. But she... She was sharp and clear and full of color. And the way she moved! Man, I hadn’t seen anything like that before. I mean, I had a lump in my throat. What does she have to do with all this science? What has she got to do in the Zone?.. That’s right, in the Zone! It was the break of night… There’s this nine story block of flats by the bus station. First something flashed by in the window on the first floor. So I unlock my AK right away, and suddenly there she is, coming out of the building… I nearly rubbed my eyes, I mean, you know you can expect anything from the Zone! So, she comes my way. And I’m just standing there like a moron, staring at her… but holding my gun ready, you know, out of habit… Then she noticed me… Smiled… Said hello… And so I’m listening to her but not hearing what she says, just staring at her. She was wearing blue overalls, bright blue… but it wasn’t loose at all, almost like a catsuit… And her body... Talk about amazing! And then I realize that I’m not even paying attention to what she says, just grinning from ear to ear… Turned out she was from the research group. Asked me if I could help her. Help her! I would jump into an anomaly for her right there! She said she was studying the… whatchamacallit … Zone endemics. You know the plants that don’t grow anywhere but here. Said she had run off from security because she didn’t like having them constantly sniffing around, and came there all on her own. I don’t know. I believed her. So I agreed to help her, bring her some stuff. Two days later she came back just as we had agreed. Nearly got knocked out about five times while gathering all that stuff for her. So I’m going there with this one thought in my head: I’m going to see her again! And nothing. I didn’t even see the house where I’d met her. And that's it… But you should’ve seen her! She was like... all glowing from the inside. </text>
+    </string>
+    <string id="soc_enc_stalker_story_9_name">
+        <text>On loneliness.</text>
+    </string>
+    <string id="soc_enc_tutorial">
+        <text>Training</text>
+    </string>
+    <string id="soc_enc_weakness">
+        <text>Fatigue</text>
+    </string>
+    <string id="soc_enc_weakness_tutorial">
+        <text>Running for a prolonged period of time causes fatigue. When a character becomes exhausted, he will not be able to run and will move at walking pace. The more the character is carrying, the faster he tires. Standing still for a few seconds is enough to recuperate.</text>
+    </string>
+    <string id="soc_enc_weapon">
+        <text>State of the weapon</text>
+    </string>
+    <string id="soc_enc_weapon_tutorial">
+        <text>All weapons have a durability parameter. The lower a weapon's durability, the more often it will jam. To unjam, reload the weapon by pressing $$ACTION_wpn_reload$$. The weapon's durability decreases with use. A weapon may become completely useless if struck by bullets.</text>
+    </string>
+    <string id="soc_enc_wound">
+        <text>Open wounds</text>
+    </string>
+    <string id="soc_enc_wound_tutorial">
+        <text>When the character is hit, he may start to bleed. Bleeding causes the character to constantly lose health. The more serious the bleeding (a green icon means slight bleeding, a red icon indicates a serious hemorrhage), the faster the rate at which he loses health. Bleeding will eventually stop with time, but even serious hemorrhages can be stopped immediately using bandages.</text>
+    </string>
+    <string id="soc_enc_wpn-abakan">
+        <text>Obokan</text>
+    </string>
+    <string id="soc_enc_wpn-addon-grenade-launcher">
+        <text>GP-25 Kostyer</text>
+    </string>
+    <string id="soc_enc_wpn-addon-grenade-launcher-m203">
+        <text>M203</text>
+    </string>
+    <string id="soc_enc_wpn-ak74">
+        <text>Akm 74/2</text>
+    </string>
+    <string id="soc_enc_wpn-ak74u">
+        <text>Akm 74/2U</text>
+    </string>
+    <string id="soc_enc_wpn-beretta">
+        <text>Martha</text>
+    </string>
+    <string id="soc_enc_wpn-bm16">
+        <text>Sawn-off dbl-barrel</text>
+    </string>
+    <string id="soc_enc_wpn-colt1911">
+        <text>Kora-919</text>
+    </string>
+    <string id="soc_enc_wpn-fn2000">
+        <text>FN2000</text>
+    </string>
+    <string id="soc_enc_wpn-fort">
+        <text>Fort-12Mê2</text>
+    </string>
+    <string id="soc_enc_wpn-g36">
+        <text>G36</text>
+    </string>
+    <string id="soc_enc_wpn-gauss">
+        <text>Gauss gun</text>
+    </string>
+    <string id="soc_enc_wpn-groza">
+        <text>Tunder S14</text>
+    </string>
+    <string id="soc_enc_wpn-l85">
+        <text>L85</text>
+    </string>
+    <string id="soc_enc_wpn-lr300">
+        <text>LR300</text>
+    </string>
+    <string id="soc_enc_wpn-mp5">
+        <text>Viper 5</text>
+    </string>
+    <string id="soc_enc_wpn-pb">
+        <text>Noiseless pistol (PB1s)</text>
+    </string>
+    <string id="soc_enc_wpn-pm">
+        <text>PMm</text>
+    </string>
+    <string id="soc_enc_wpn-rg-6">
+        <text>ÐÃ-6</text>
+    </string>
+    <string id="soc_enc_wpn-rpg7">
+        <text>RPG-7u</text>
+    </string>
+    <string id="soc_enc_wpn-sig220">
+        <text>SIP-t M200</text>
+    </string>
+    <string id="soc_enc_wpn-sig550">
+        <text>Sig 500</text>
+    </string>
+    <string id="soc_enc_wpn-spas12">
+        <text>Franchi SPSA14</text>
+    </string>
+    <string id="soc_enc_wpn-svd">
+        <text>Dragunov sniper rifle (SVD)</text>
+    </string>
+    <string id="soc_enc_wpn-svu">
+        <text>SVUmk2</text>
+    </string>
+    <string id="soc_enc_wpn-toz34">
+        <text>TOS 34</text>
+    </string>
+    <string id="soc_enc_wpn-val">
+        <text>Val special assault rifle</text>
+    </string>
+    <string id="soc_enc_wpn-vintorez">
+        <text>Vintar BC</text>
+    </string>
+    <string id="soc_enc_wpn-walther">
+        <text>Walker P9m</text>
+    </string>
+    <string id="soc_enc_wpn-wincheaster1300">
+        <text>Chaser 13</text>
+    </string>
+</string_table>

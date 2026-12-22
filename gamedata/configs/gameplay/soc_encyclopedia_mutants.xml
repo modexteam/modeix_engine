@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<encyclopedia>
+    <!--SoC d7b23596: original article IDs and content; localization IDs are namespaced.-->
+    <article id="mutant_crow_general" name="soc_enc_Crow" group="soc_enc_Mutants">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_mutant_crow_general</text>
+    </article>
+    <article id="mutant_flesh_general" name="soc_enc_Flesh" group="soc_enc_Mutants">
+        <texture x="200" y="250" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_mutant_flesh_general</text>
+    </article>
+    <article id="mutant_blind_general" name="soc_enc_Blind" group="soc_enc_Mutants">
+        <texture x="0" y="250" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_mutant_blind_general</text>
+    </article>
+    <article id="mutant_tushkano" name="soc_enc_Tushkano" group="soc_enc_Mutants">
+        <texture x="1350" y="0" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_mutant_tushkano</text>
+    </article>
+    <article id="mutant_boar_general" name="soc_enc_Boar" group="soc_enc_Mutants">
+        <texture x="1550" y="0" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_mutant_boar_general</text>
+    </article>
+    <article id="mutant_pseudodog_general" name="soc_enc_Pseudodog" group="soc_enc_Mutants">
+        <texture x="550" y="0" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_mutant_pseudodog_general</text>
+    </article>
+    <article id="mutant_bloodsucker_general" name="soc_enc_Bloodsucker" group="soc_enc_Mutants">
+        <texture x="1750" y="0" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_mutant_bloodsucker_general</text>
+    </article>
+    <article id="mutant_pseudogiant_general" name="soc_enc_Pseudogiant" group="soc_enc_Mutants">
+        <texture x="1150" y="0" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_mutant_pseudogiant_general</text>
+    </article>
+    <article id="mutant_poltergeist_general" name="soc_enc_Poltergeist" group="soc_enc_Mutants">
+        <texture x="1100" y="150" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_mutant_poltergeist_general</text>
+    </article>
+    <article id="mutant_controller_general" name="soc_enc_Controller" group="soc_enc_Mutants">
+        <texture x="1100" y="150" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_mutant_controller_general</text>
+    </article>
+    <article id="mutant_zombie_general" name="soc_enc_Zombie" group="soc_enc_Mutants">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_mutant_zombie_general</text>
+    </article>
+    <article id="mutant_snork_general" name="soc_enc_Snork" group="soc_enc_Mutants">
+        <texture x="950" y="0" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_mutant_snork_general</text>
+    </article>
+</encyclopedia>

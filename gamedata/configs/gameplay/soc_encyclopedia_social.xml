@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<encyclopedia>
+    <!--SoC d7b23596: original article IDs and content; localization IDs are namespaced.-->
+    <article id="social_military_army" name="soc_enc_Army" group="soc_enc_Social">
+        <texture x="768" y="128" width="128" height="128">ui\ui_icons_npc</texture>
+        <text>soc_enc_enc_social_military_army</text>
+    </article>
+    <article id="social_military_milstalkers" name="soc_enc_Milstalkers" group="soc_enc_Social">
+        <texture x="256" y="256" width="128" height="128">ui\ui_icons_npc</texture>
+        <text>soc_enc_enc_social_military_milstalkers</text>
+    </article>
+    <article id="social_scientists_mobile-labs" name="soc_enc_Mobile-labs" group="soc_enc_Social">
+        <texture x="256" y="0" width="128" height="128">ui\ui_icons_npc</texture>
+        <text>soc_enc_enc_social_scientists_mobile-labs</text>
+    </article>
+    <article id="social_scientists_mobile-groups" name="soc_enc_Mobile-groups" group="soc_enc_Social">
+        <texture x="640" y="256" width="128" height="128">ui\ui_icons_npc</texture>
+        <text>soc_enc_enc_social_scientists_mobile-groups</text>
+    </article>
+    <article id="social_stalker-clans_duty" name="soc_enc_Duty" group="soc_enc_Social">
+        <texture x="512" y="128" width="128" height="128">ui\ui_icons_npc</texture>
+        <text>soc_enc_enc_social_stalker-clans_duty</text>
+    </article>
+    <article id="social_stalker-clans_freedom" name="soc_enc_Freedom" group="soc_enc_Social">
+        <texture x="640" y="128" width="128" height="128">ui\ui_icons_npc</texture>
+        <text>soc_enc_enc_social_stalker-clans_freedom</text>
+    </article>
+    <article id="social_stalker-clans_monolith" name="soc_enc_Monolith" group="soc_enc_Social">
+        <texture x="384" y="128" width="128" height="128">ui\ui_icons_npc</texture>
+        <text>soc_enc_enc_social_stalker-clans_monolith</text>
+    </article>
+    <article id="social_stalker-clans_bandits" name="soc_enc_Bandits" group="soc_enc_Social">
+        <texture x="896" y="256" width="128" height="128">ui\ui_icons_npc</texture>
+        <text>soc_enc_enc_social_stalker-clans_bandits</text>
+    </article>
+    <article id="social_stalker-clans_killers" name="soc_enc_Killers" group="soc_enc_Social">
+        <texture x="256" y="128" width="128" height="128">ui\ui_icons_npc</texture>
+        <text>soc_enc_enc_social_stalker-clans_killers</text>
+    </article>
+    <article id="social_stalker-clans_zomstalkers" name="soc_enc_Zomstalkers" group="soc_enc_Social">
+        <texture x="0" y="128" width="128" height="128">ui\ui_icons_npc</texture>
+        <text>soc_enc_enc_social_stalker-clans_zomstalkers</text>
+    </article>
+    <article id="social_stalker-clans_loners" name="soc_enc_Loners" group="soc_enc_Social">
+        <texture x="128" y="128" width="128" height="128">ui\ui_icons_npc</texture>
+        <text>soc_enc_enc_social_stalker-clans_loners</text>
+    </article>
+</encyclopedia>

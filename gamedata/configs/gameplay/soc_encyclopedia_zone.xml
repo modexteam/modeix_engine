@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<encyclopedia>
+    <!--SoC d7b23596: original article IDs and content; localization IDs are namespaced.-->
+    <article id="zone_artifact_af-medusa" name="soc_enc_af-medusa" group="soc_enc_Artifacts">
+        <ltx>af_medusa</ltx>
+        <text>soc_enc_enc_zone_artifact_af-medusa</text>
+    </article>
+    <article id="zone_artifact_af-cristall-flower" name="soc_enc_af-cristall-flower" group="soc_enc_Artifacts">
+        <ltx>af_cristall_flower</ltx>
+        <text>soc_enc_enc_zone_artifact_af-cristall-flower</text>
+    </article>
+    <article id="zone_artifact_af-night-star" name="soc_enc_af-night-star" group="soc_enc_Artifacts">
+        <ltx>af_night_star</ltx>
+        <text>soc_enc_enc_zone_artifact_af-night-star</text>
+    </article>
+    <article id="zone_artifact_af-vyvert" name="soc_enc_af-vyvert" group="soc_enc_Artifacts">
+        <ltx>af_vyvert</ltx>
+        <text>soc_enc_enc_zone_artifact_af-vyvert</text>
+    </article>
+    <article id="zone_artifact_af-gravi" name="soc_enc_af-gravi" group="soc_enc_Artifacts">
+        <ltx>af_gravi</ltx>
+        <text>soc_enc_enc_zone_artifact_af-gravi</text>
+    </article>
+    <article id="zone_artifact_af-gold-fish" name="soc_enc_af-gold-fish" group="soc_enc_Artifacts">
+        <ltx>af_gold_fish</ltx>
+        <text>soc_enc_enc_zone_artifact_af-gold-fish</text>
+    </article>
+    <article id="zone_artifact_af-blood" name="soc_enc_af-blood" group="soc_enc_Artifacts">
+        <ltx>af_blood</ltx>
+        <text>soc_enc_enc_zone_artifact_af-blood</text>
+    </article>
+    <article id="zone_artifact_af-mincer-meat" name="soc_enc_af-mincer-meat" group="soc_enc_Artifacts">
+        <ltx>af_mincer_meat</ltx>
+        <text>soc_enc_enc_zone_artifact_af-mincer-meat</text>
+    </article>
+    <article id="zone_artifact_af-soul" name="soc_enc_af-soul" group="soc_enc_Artifacts">
+        <ltx>af_soul</ltx>
+        <text>soc_enc_enc_zone_artifact_af-soul</text>
+    </article>
+    <article id="zone_artifact_af-drops" name="soc_enc_af-drops" group="soc_enc_Artifacts">
+        <ltx>af_drops</ltx>
+        <text>soc_enc_enc_zone_artifact_af-drops</text>
+    </article>
+    <article id="zone_artifact_af-fireball" name="soc_enc_af-fireball" group="soc_enc_Artifacts">
+        <ltx>af_fireball</ltx>
+        <text>soc_enc_enc_zone_artifact_af-fireball</text>
+    </article>
+    <article id="zone_artifact_af-cristall" name="soc_enc_af-cristall" group="soc_enc_Artifacts">
+        <ltx>af_cristall</ltx>
+        <text>soc_enc_enc_zone_artifact_af-cristall</text>
+    </article>
+    <article id="zone_artifact_af-electra-sparkler" name="soc_enc_af-electra-sparkler" group="soc_enc_Artifacts">
+        <ltx>af_electra_sparkler</ltx>
+        <text>soc_enc_enc_zone_artifact_af-electra-sparkler</text>
+    </article>
+    <article id="zone_artifact_af-electra-flash" name="soc_enc_af-electra-flash" group="soc_enc_Artifacts">
+        <ltx>af_electra_flash</ltx>
+        <text>soc_enc_enc_zone_artifact_af-electra-flash</text>
+    </article>
+    <article id="zone_artifact_af-electra-moonlight" name="soc_enc_af-electra-moonlight" group="soc_enc_Artifacts">
+        <ltx>af_electra_moonlight</ltx>
+        <text>soc_enc_enc_zone_artifact_af-electra-moonlight</text>
+    </article>
+    <article id="zone_artifact_af-rusty-thorn" name="soc_enc_af-rusty-thorn" group="soc_enc_Artifacts">
+        <ltx>af_rusty_thorn</ltx>
+        <text>soc_enc_enc_zone_artifact_af-rusty-thorn</text>
+    </article>
+    <article id="zone_artifact_af-rusty-kristall" name="soc_enc_af-rusty-kristall" group="soc_enc_Artifacts">
+        <ltx>af_rusty_kristall</ltx>
+        <text>soc_enc_enc_zone_artifact_af-rusty-kristall</text>
+    </article>
+    <article id="zone_artifact_af-rusty-sea-urchin" name="soc_enc_af-rusty-sea-urchin" group="soc_enc_Artifacts">
+        <ltx>af_rusty_sea-urchin</ltx>
+        <text>soc_enc_enc_zone_artifact_af-rusty-sea-urchin</text>
+    </article>
+    <article id="zone_artifact_af-fuzz-kolobok" name="soc_enc_af-fuzz-kolobok" group="soc_enc_Artifacts">
+        <ltx>af_fuzz_kolobok</ltx>
+        <text>soc_enc_enc_zone_artifact_af-fuzz-kolobok</text>
+    </article>
+    <article id="zone_artifact_af-ameba-slime" name="soc_enc_af-ameba-slime" group="soc_enc_Artifacts">
+        <ltx>af_ameba_slime</ltx>
+        <text>soc_enc_enc_zone_artifact_af-ameba-slime</text>
+    </article>
+    <article id="zone_artifact_af-ameba-slug" name="soc_enc_af-ameba-slug" group="soc_enc_Artifacts">
+        <ltx>af_ameba_slug</ltx>
+        <text>soc_enc_enc_zone_artifact_af-ameba-slug</text>
+    </article>
+    <article id="zone_artifact_af-ameba-mica" name="soc_enc_af-ameba-mica" group="soc_enc_Artifacts">
+        <ltx>af_ameba_mica</ltx>
+        <text>soc_enc_enc_zone_artifact_af-ameba-mica</text>
+    </article>
+    <article id="zone_artifact_af-dummy-glassbeads" name="soc_enc_af-dummy-glassbeads" group="soc_enc_Artifacts">
+        <ltx>af_dummy_glassbeads</ltx>
+        <text>soc_enc_enc_zone_artifact_af-dummy-glassbeads</text>
+    </article>
+    <article id="zone_artifact_af-dummy-pellicle" name="soc_enc_af-dummy-pellicle" group="soc_enc_Artifacts">
+        <ltx>af_dummy_pellicle</ltx>
+        <text>soc_enc_enc_zone_artifact_af-dummy-pellicle</text>
+    </article>
+    <article id="zone_artifact_af-dummy-battery" name="soc_enc_af-dummy-battery" group="soc_enc_Artifacts">
+        <ltx>af_dummy_battery</ltx>
+        <text>soc_enc_enc_zone_artifact_af-dummy-battery</text>
+    </article>
+    <article id="zone_artifact_af-dummy-dummy" name="soc_enc_af-dummy-dummy" group="soc_enc_Artifacts">
+        <ltx>af_dummy_dummy</ltx>
+        <text>soc_enc_enc_zone_artifact_af-dummy-dummy</text>
+    </article>
+    <article id="zone_artifact_af-dummy-spring" name="soc_enc_af-dummy-spring" group="soc_enc_Artifacts">
+        <ltx>af_dummy_spring</ltx>
+        <text>soc_enc_enc_zone_artifact_af-dummy-spring</text>
+    </article>
+    <article id="zone_anomalies_bald" name="soc_enc_Bald" group="soc_enc_Anomalies">
+        <texture x="0" y="400" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_anomalies_bald</text>
+    </article>
+    <article id="zone_anomalies_gravi" name="soc_enc_Gravi" group="soc_enc_Anomalies">
+        <texture x="0" y="850" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_anomalies_gravi</text>
+    </article>
+    <article id="zone_anomalies_meat" name="soc_enc_Meat" group="soc_enc_Anomalies">
+        <texture x="1020" y="300" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_anomalies_meat</text>
+    </article>
+    <article id="zone_anomalies_zharka" name="soc_enc_Zharka" group="soc_enc_Anomalies">
+        <texture x="1020" y="450" width="150" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_anomalies_zharka</text>
+    </article>
+    <article id="zone_anomalies_electra" name="soc_enc_Electra" group="soc_enc_Anomalies">
+        <texture x="0" y="700" width="200" height="150">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_anomalies_electra</text>
+    </article>
+    <article id="zone_anomalies_rusty" name="Rusty" group="soc_enc_Anomalies">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>enc_zone_anomalies_rusty</text>
+    </article>
+    <article id="zone_anomalies_fuzz" name="soc_enc_Fuzz" group="soc_enc_Anomalies">
+        <texture x="1550" y="150" width="200" height="200">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_anomalies_fuzz</text>
+    </article>
+    <article id="zone_anomalies_radioactive" name="soc_enc_Radioactive" group="soc_enc_Anomalies">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_anomalies_radioactive</text>
+    </article>
+    <article id="zone_anomalies_ameba" name="soc_enc_Ameba" group="soc_enc_Anomalies">
+        <texture x="400" y="400" width="200" height="200">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_anomalies_ameba</text>
+    </article>
+    <article id="zone_anomalies_time" name="soc_enc_Time" group="soc_enc_Anomalies">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_anomalies_time</text>
+    </article>
+    <article id="zone_anomalies_lift" name="soc_enc_Lift" group="soc_enc_Anomalies">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_anomalies_lift</text>
+    </article>
+    <article id="zone_locations_escape" name="soc_enc_Escape" group="soc_enc_Locations">
+        <texture x="600" y="150" width="150" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_locations_escape</text>
+    </article>
+    <article id="zone_locations_garbage" name="soc_enc_Garbage" group="soc_enc_Locations">
+        <texture x="750" y="150" width="150" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_locations_garbage</text>
+    </article>
+    <article id="zone_locations_agroprom" name="soc_enc_Agroprom" group="soc_enc_Locations">
+        <texture x="600" y="250" width="150" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_locations_agroprom</text>
+    </article>
+    <article id="zone_locations_darkdolina" name="soc_enc_Darkdolina" group="soc_enc_Locations">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_locations_darkdolina</text>
+    </article>
+    <article id="zone_locations_stancia" name="soc_enc_Stancia" group="soc_enc_Locations">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_locations_stancia</text>
+    </article>
+    <article id="zone_locations_bar" name="soc_enc_Bar" group="soc_enc_Locations">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_locations_bar</text>
+    </article>
+    <article id="zone_locations_rostok" name="soc_enc_Rostok" group="soc_enc_Locations">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_locations_rostok</text>
+    </article>
+    <article id="zone_locations_yantar" name="soc_enc_Yantar" group="soc_enc_Locations">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_locations_yantar</text>
+    </article>
+    <article id="zone_locations_military-loc" name="soc_enc_Military-loc" group="soc_enc_Locations">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_locations_military-loc</text>
+    </article>
+    <article id="zone_locations_pripiat" name="soc_enc_Pripiat" group="soc_enc_Locations">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_locations_pripiat</text>
+    </article>
+    <article id="zone_locations_radar" name="soc_enc_Radar" group="soc_enc_Locations">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_locations_radar</text>
+    </article>
+    <article id="zone_zone-story_story-2006" name="soc_enc_Story-2006" group="soc_enc_Zone-story">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_zone-story_story-2006</text>
+    </article>
+    <article id="zone_zone-story_story-2008" name="soc_enc_Story-2008" group="soc_enc_Zone-story">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_zone-story_story-2008</text>
+    </article>
+    <article id="zone_zone-story_story-2010" name="soc_enc_Story-2010" group="soc_enc_Zone-story">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_zone-story_story-2010</text>
+    </article>
+    <article id="zone_zone-story_story-raid" name="soc_enc_Story-raid" group="soc_enc_Zone-story">
+        <texture x="500" y="150" width="100" height="100">ui\ui_icon_photo</texture>
+        <text>soc_enc_enc_zone_zone-story_story-raid</text>
+    </article>
+</encyclopedia>
