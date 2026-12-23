@@ -198,7 +198,9 @@ float		ps_r3_dyn_wet_surf_far		= 30.f;				// 30.0f
 int			ps_r3_dyn_wet_surf_sm_res	= 256;				// 256
 float		ps_r2_gloss_factor = 3.14f;
 
-int			ps_r__detail_radius = 120;
+// Must match the initial dm_current_size (24) in DetailManager.cpp. A larger value
+// multiplies the number of grass slots processed every frame.
+int			ps_r__detail_radius = 49;
 float		ps_r4_cas_sharpening = 0.0f;
 
 // Test float exported to shaders for development

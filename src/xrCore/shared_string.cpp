@@ -29,6 +29,11 @@ struct str_container_impl
 	str_value* find(str_value* value, const char* str)
 	{
 		xrSRWLockGuard guard(&rwlock, true);
+		return find_unlocked(value, str);
+	}
+
+	str_value* find_unlocked(const str_value* value, const char* str) const
+	{
 		str_value* candidate = buffer[value->dwCRC % buffer_size];
 		while (candidate)
 		{
@@ -45,12 +50,22 @@ struct str_container_impl
 		return nullptr;
 	}
 
-	void insert(str_value* value)
+	// Returns the string that ended up in the container. Another thread may have
+	// added the same text after our find(); shared_str compares pointers, so
+	// there must never be two copies.
+	str_value* insert(str_value* value, bool unique)
 	{
 		xrSRWLockGuard guard(&rwlock, false);
+		if (unique)
+		{
+			if (str_value* existing = find_unlocked(value, value->value))
+				return existing;
+		}
+
 		str_value** element = &buffer[value->dwCRC % buffer_size];
 		value->next = *element;
 		*element = value;
+		return value;
 	}
 
 	void clean()
@@ -148,7 +163,17 @@ str_value* str_container::dock(str_c value)
 		result->dwCRC = sv->dwCRC;
 		CopyMemory(result->value, value, s_len_with_zero);
 
-		impl->insert(result);
+		bool unique = true;
+#ifdef DEBUG
+		unique = !is_leaked_string;
+#endif // DEBUG
+
+		str_value* docked = impl->insert(result, unique);
+		if (docked != result)
+		{
+			xr_free(result);
+			result = docked;
+		}
 	}
 
 	return	result;
