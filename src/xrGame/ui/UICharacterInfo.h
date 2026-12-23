@@ -8,6 +8,7 @@
 #include "character_info_defs.h"
 class CUIStatic;
 class CCharacterInfo;
+class CSE_ALifeTraderAbstract;
 class CUIXml;
 class CUIScrollView;
 class CInventoryOwner;
@@ -65,6 +66,8 @@ public:
 	void				Init_StrInfoItem		(CUIXml& xml_doc, LPCSTR item_str, UIItemType type);
 	void				Init_IconInfoItem		(CUIXml& xml_doc, LPCSTR item_str, UIItemType type);
 
+	void InitCharacter(u16 id, CSE_ALifeTraderAbstract& trader);
+	void SetCharacterProfile(u16 id, LPCSTR name, const CCharacterInfo& info);
 	//void				InitCharacter			(u16 id);
 	void				ClearInfo				();
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_modeix_pda_top20"><text>Лучшая 20-ка сталкеров</text></string>
+    <string id="st_modeix_pda_biography"><text>Биография</text></string>
+    <string id="st_modeix_pda_name"><text>Имя</text></string>
+</string_table>

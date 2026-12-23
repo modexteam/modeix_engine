@@ -10,6 +10,8 @@ class CUITabControl;
 class CUIStatic;
 class CUICharacterInfo;
 class CUIListBox;
+class CUIListWnd;
+class CGameFont;
 class CUIScrollView;
 class CUITextWnd;
 class CUIXml;
@@ -49,20 +51,23 @@ protected:
 
 private:
 	CUIWindow* m_progressionView = nullptr;
-	CUIListBox* m_articleList = nullptr;
+	CUIListWnd* m_articleList = nullptr;
+	CUIStatic* m_articleTitle = nullptr;
+	CGameFont* m_articleGroupFont = nullptr;
+	CGameFont* m_articleItemFont = nullptr;
+	u32 m_articleGroupColor = 0;
+	u32 m_articleItemColor = 0;
 	CUIScrollView* m_articleDetail = nullptr;
 	CUIListBox* m_rankList = nullptr;
-	CUIScrollView* m_rankBiography = nullptr;
 	void FillRankList();
 	void ShowRankSelection();
 	void FillArticleList();
 	CUIWindow* m_ranksView = nullptr;
-	CUIStatic* m_rankSummary = nullptr;
 	CUICharacterInfo* m_rankProfile = nullptr;
 	CUIPdaResearch* m_researchView = nullptr;
 	xr_vector<shared_str> m_articleIds;
 	int m_progressionRow = 0;
-	void RefreshProgression();
+	void ShowArticle();
 	bool m_isSetActiveSubdialog = false;
 	const char* m_onSetActiveSubdialog = {};
 	u32 m_renderOnHudFrame = u32(-1);

@@ -144,12 +144,24 @@ void CUICharacterInfo::InitCharacterInfo(CUIXml* xml_doc, LPCSTR node_str)
 
 void CUICharacterInfo::InitCharacter(CInventoryOwner* invOwner)
 {
-	m_ownerID = invOwner->object_id();
-	CCharacterInfo& chInfo = invOwner->CharacterInfo();
+	SetCharacterProfile(invOwner->object_id(), invOwner->Name(), invOwner->CharacterInfo());
+}
+
+void CUICharacterInfo::InitCharacter(u16 id, CSE_ALifeTraderAbstract& trader)
+{
+	CCharacterInfo info;
+	info.Init(&trader);
+	SetCharacterProfile(id, trader.m_character_name.c_str(), info);
+	UpdateRelation();
+}
+
+void CUICharacterInfo::SetCharacterProfile(u16 id, LPCSTR name, const CCharacterInfo& chInfo)
+{
+	m_ownerID = id;
 
 	if (m_icons[eName])
 	{
-		m_icons[eName]->TextItemControl()->SetTextST(invOwner->Name());
+		m_icons[eName]->TextItemControl()->SetTextST(name);
 	}
 
 	if (m_icons[eRank])
@@ -175,6 +187,7 @@ void CUICharacterInfo::InitCharacter(CInventoryOwner* invOwner)
 		{
 			CUITextWnd* pItem = new CUITextWnd();
 			pItem->SetWidth(pUIBio->GetDesiredChildWidth());
+			pItem->SetTextComplexMode(true);
 			pItem->SetText(chInfo.Bio().c_str());
 			pItem->AdjustHeightToText();
 			pUIBio->AddWindow(pItem, true);

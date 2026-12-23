@@ -1,7 +1,23 @@
 <w>
-    <root x="65" y="120" width="890" height="545"/>
-    <articles can_select="1" x="0" y="0" width="316" height="492" scroll_profile="default" item_height="38">
-        <font font="letterica16" r="220" g="230" b="230"/>
+    <root x="137" y="108" width="750" height="582"/>
+    <index_frame x="0" y="0" width="274" height="580">
+        <texture a="115">ui_inGame2_pda_ranking_icon_over</texture>
+    </index_frame>
+    <reader_frame x="286" y="0" width="462" height="580">
+        <texture a="115">ui_inGame2_pda_ranking_icon_over</texture>
+    </reader_frame>
+    <index_header x="9" y="10" width="256" height="31" stretch="1">
+        <texture>ui_inGame2_pda_ranking_center_caption</texture>
+        <text x="9" font="letterica25" vert_align="c">st_pr_encyclopedia</text>
+    </index_header>
+    <reader_header x="295" y="10" width="444" height="31" stretch="1">
+        <texture>ui_inGame2_pda_ranking_center_caption</texture>
+        <text x="9" font="letterica18" vert_align="c"/>
+    </reader_header>
+    <articles x="12" y="51" width="249" height="515" item_height="23" scroll_profile="default" always_show_scroll="1">
+        <font font="letterica16" r="220" g="224" b="224"/>
     </articles>
-    <reader x="336" y="0" width="536" height="500" scroll_profile="default" left_ident="10"/>
+    <group_font font="letterica18" r="220" g="224" b="224"/>
+    <article_font font="letterica16" r="213" g="218" b="218"/>
+    <reader x="299" y="51" width="436" height="515" scroll_profile="default" left_ident="6" right_ident="8" always_show_scroll="0"/>
 </w>
