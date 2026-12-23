@@ -9,8 +9,9 @@
 #include "../xrRender/FBasicVisual.h"
 #include "../../xrEngine/CustomHUD.h"
 
-const	float		S_distance		= 48;
-const	float		S_distance2		= S_distance*S_distance;
+// set in CLightShadows(): R1.1 casts model shadows over a shorter distance
+static float		S_distance		= 48;
+static float		S_distance2		= S_distance*S_distance;
 const	float		S_ideal_size	= 4.f;		// ideal size for the object
 const	float		S_fade			= 4.5;
 const	float		S_fade2			= S_fade*S_fade;
@@ -35,6 +36,9 @@ CLightShadows::CLightShadows()
 {
 	current	= 0;
 	RT		= 0;
+
+	S_distance	= RImplementation.o.r1_1 ? 32.f : 48.f;
+	S_distance2	= S_distance*S_distance;
 
 	LPCSTR	RTname			= "$user$shadow";
 	LPCSTR	RTtemp			= "$user$temp";

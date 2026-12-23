@@ -226,6 +226,7 @@ void CEngineAPI::CreateRendererList()
 		if (bSupports_r1)
 		{
 			_tmp.push_back(xr_strdup("renderer_r1"));
+			_tmp.push_back(xr_strdup("renderer_r1.1"));
 		}
 		if (bSupports_r2)
 		{

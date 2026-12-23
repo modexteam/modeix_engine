@@ -354,6 +354,9 @@
 	<string id="renderer_r1">
 		<text>Static lighting</text>
 	</string>
+	<string id="renderer_r1.1">
+		<text>Static lighting R1.1</text>
+	</string>
 	<string id="renderer_r2">
 		<text>Full dynamic lighting</text>
 	</string>

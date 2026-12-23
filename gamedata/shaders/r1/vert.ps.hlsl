@@ -12,6 +12,7 @@ float4 main(v2p I) : COLOR
 {
     float4 t_base = tex2D(s_base, I.tc0);
     float3 final = t_base * I.c0 * 2.0f;
+    final = r1_grade(final);
     final = lerp(fog_color.xyz, final, I.fog);
 
     // out

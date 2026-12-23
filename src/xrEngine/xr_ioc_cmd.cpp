@@ -496,6 +496,8 @@ public:
 */
 
 ENGINE_API BOOL r2_sun_static = TRUE;
+// "renderer_r1.1": static lighting (xrRender_R1.dll) with improved shading and cheaper distances
+ENGINE_API BOOL r1_1_mode = FALSE;
 
 u32	renderer_value	= 0;
 //void fill_render_mode_list();
@@ -522,6 +524,7 @@ public:
 		//	4 - r3
 		psDeviceFlags.set(rsR2, std::string("renderer_r2") == tokens[renderer_value].name);
 		psDeviceFlags.set(rsR4, std::string("renderer_r4") == tokens[renderer_value].name);
+		r1_1_mode = std::string("renderer_r1.1") == tokens[renderer_value].name;
 	}
 
 	virtual void	Save	(IWriter *F)	

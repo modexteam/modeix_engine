@@ -8,6 +8,7 @@ struct v2p
     float3 tc3 : TEXCOORD3; // env
     float3 c0 : COLOR0;
     float3 c1 : COLOR1;
+    float fog : FOG;
 };
 
 // Pixel
@@ -26,6 +27,7 @@ float4 main(v2p I) : COLOR
     // final-color
     float3 base = lerp(t_env, t_base, t_base.a);
     float3 final = light * base * 2.0f;
+    final = r1_grade(final);
     final = lerp(fog_color.xyz, final, I.fog);
 
     // out

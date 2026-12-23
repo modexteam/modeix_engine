@@ -354,6 +354,9 @@
 	<string id="renderer_r1">
 		<text>Статичное освещение</text>
 	</string>
+	<string id="renderer_r1.1">
+		<text>Статичное освещение R1.1</text>
+	</string>
 	<string id="renderer_r2">
 		<text>Полное динамическое освещение</text>
 	</string>
