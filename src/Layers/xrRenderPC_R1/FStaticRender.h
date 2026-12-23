@@ -35,7 +35,6 @@ public:
 		u32		color_mapping		: 1;	// true if SM 1.4 and higher
 		u32		disasm				: 1;	// config
 		u32		forceskinw			: 1;	// config
-		u32		r1_1				: 1;	// "renderer_r1.1", latched at renderer creation
 		u32		no_detail_textures	: 1;	// config
 		u32		no_ram_textures		: 1;    // don't keep textures in RAM
 	}			o;

@@ -496,7 +496,7 @@ public:
 */
 
 ENGINE_API BOOL r2_sun_static = TRUE;
-// "renderer_r1.1": static lighting (xrRender_R1.dll) with improved shading and cheaper distances
+// "renderer_r1.1": separate static lighting renderer, xrRender_R1_1.dll
 ENGINE_API BOOL r1_1_mode = FALSE;
 
 u32	renderer_value	= 0;

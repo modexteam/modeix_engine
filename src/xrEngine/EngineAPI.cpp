@@ -40,12 +40,24 @@ CEngineAPI::~CEngineAPI()
 }
 
 extern u32 renderer_value; //con cmd
+extern ENGINE_API BOOL r1_1_mode;
 ENGINE_API int g_current_renderer = 0;
 
 void CEngineAPI::InitializeNotDedicated()
 {
 	LPCSTR			r2_name	= "xrRender_R2.dll";
 	LPCSTR			r4_name	= "xrRender_R4.dll";
+
+	// "renderer_r1.1" has no rsR2/rsR4 flag: it is its own static lighting DLL
+	if (r1_1_mode) {
+		LPCSTR r11_name = "xrRender_R1_1.dll";
+		Msg("Loading DLL: %s", r11_name);
+		hRender = LoadLibraryA(r11_name);
+		if (0 == hRender)
+			Msg("! ...Failed, falling back to R1.");
+		else
+			g_current_renderer = 1;
+	}
 
 	if (psDeviceFlags.test(rsR4)) {
 		// try to initialize R4
@@ -199,6 +211,7 @@ void CEngineAPI::CreateRendererList()
 			return;
 		
 		bool bSupports_r1 = false;
+		bool bSupports_r1_1 = false;
 		bool bSupports_r2 = false;
 		bool bSupports_r4 = false;
 
@@ -209,6 +222,7 @@ void CEngineAPI::CreateRendererList()
 		if (Core.ParamsData.test(ECoreParams::perfhud_hack))
 		{
 			bSupports_r1 = true;
+			bSupports_r1_1 = true;
 			bSupports_r2 = true;
 			bSupports_r4 = true;
 		}
@@ -216,6 +230,7 @@ void CEngineAPI::CreateRendererList()
 		{
 			auto dir = std::filesystem::weakly_canonical(Platform::GetBinaryFolderPath());
 			bSupports_r1 = std::filesystem::exists(dir / r1_name);
+			bSupports_r1_1 = std::filesystem::exists(dir / "xrRender_R1_1.dll");
 			bSupports_r2 = std::filesystem::exists(dir / r2_name);
 			bSupports_r4 = std::filesystem::exists(dir / r4_name);
 		}
@@ -226,6 +241,9 @@ void CEngineAPI::CreateRendererList()
 		if (bSupports_r1)
 		{
 			_tmp.push_back(xr_strdup("renderer_r1"));
+		}
+		if (bSupports_r1_1)
+		{
 			_tmp.push_back(xr_strdup("renderer_r1.1"));
 		}
 		if (bSupports_r2)

@@ -17,12 +17,7 @@ float calc_fogging(float4 w_pos)
 }
 float2 calc_detail(float3 w_pos)
 {
-#ifdef R1_1
-    // R1.1: detail is fully faded at 36 m, where the renderer switches to the cheap LQ shaders (no popping)
-    float dtl = distance(w_pos, eye_position) * max(dt_params.w, 1.0f / 36.0f);
-#else
     float dtl = distance(w_pos, eye_position) * dt_params.w;
-#endif
     dtl = min(dtl * dtl, 1.0f);
     float dt_mul = 1.0f - dtl; // dt*  [1 ..  0 ]
     float dt_add = 0.5f * dtl; // dt+	[0 .. 0.5]
@@ -138,45 +133,17 @@ uniform sampler2D s_detail;
 
 #define def_distort float(0.05f) // we get -0.5 .. 0.5 range, this is -512 .. 512 for 1024, so scale it
 
-#ifdef R1_1
-// R1.1: cool sky light from above, warm ground bounce from below (vertex shader only)
-float3 r1_sky_tint(float3 n)
-{
-    float k = saturate(n.y * 0.5f + 0.5f);
-    return lerp(float3(0.86f, 0.80f, 0.74f), float3(1.04f, 1.08f, 1.16f), k);
-}
-#define R1_HEMI_TINT(n) r1_sky_tint(n)
-#define R1_SUN_TINT float3(1.07f, 1.01f, 0.92f) // slightly warmer sun
-#else
-#define R1_HEMI_TINT(n) 1.0f
-#define R1_SUN_TINT 1.0f
-#endif
-
 float3 v_hemi(float3 n)
 {
-    return L_hemi_color.rgb * R1_HEMI_TINT(n) /* *(.5f + .5f*n.y) */;
+    return L_hemi_color /* *(.5f + .5f*n.y) */;
 }
 float3 v_hemi_wrap(float3 n, float w)
 {
-    return L_hemi_color.rgb * R1_HEMI_TINT(n) /* *(w + (1-w)*n.y) */;
+    return L_hemi_color /* *(w + (1-w)*n.y) */;
 }
 float3 v_sun(float3 n)
 {
-    return L_sun_color * R1_SUN_TINT * max(0, dot(n, -L_sun_dir_w));
-}
-
-// R1.1 color grading, applied before fog so that the horizon still matches the sky.
-// Soft highlight shoulder, a bit more saturation and contrast; a few ALU, no texture reads.
-float3 r1_grade(float3 c)
-{
-#ifdef R1_1
-    float3 h = clamp(c - 0.75f, 0.0f, 0.5f);
-    c -= h * h;
-    float luma = dot(c, float3(0.299f, 0.587f, 0.114f));
-    c = saturate(lerp(luma.xxx, c, 1.12f));
-    c = lerp(c, c * c * (3.0f - 2.0f * c), 0.12f);
-#endif
-    return c;
+    return L_sun_color * max(0, dot(n, -L_sun_dir_w));
 }
 float3 v_sun_wrap(float3 n, float w)
 {

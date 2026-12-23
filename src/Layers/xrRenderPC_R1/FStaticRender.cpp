@@ -40,13 +40,10 @@ ShaderElement*			CRender::rimp_select_sh_dynamic	(dxRender_Visual	*pVisual, floa
 #endif
 }
 //////////////////////////////////////////////////////////////////////////
-extern ENGINE_API BOOL r1_1_mode;
-
 ShaderElement*			CRender::rimp_select_sh_static	(dxRender_Visual	*pVisual, float cdist_sq)
 {
 	switch (phase)		{
-	// R1.1 uses a shorter HQ (detail texture) range; it must match the detail fade in r1/common.hlsli
-	case PHASE_NORMAL:	return (((_sqrt(cdist_sq) - pVisual->vis.sphere.R)<(o.r1_1?36.f:44.f))?pVisual->shader->E[SE_R1_NORMAL_HQ]:pVisual->shader->E[SE_R1_NORMAL_LQ])._get();
+	case PHASE_NORMAL:	return (((_sqrt(cdist_sq) - pVisual->vis.sphere.R)<44)?pVisual->shader->E[SE_R1_NORMAL_HQ]:pVisual->shader->E[SE_R1_NORMAL_LQ])._get();
 	case PHASE_POINT:	return pVisual->shader->E[SE_R1_LPOINT]._get();
 	case PHASE_SPOT:	return pVisual->shader->E[SE_R1_LSPOT]._get();
 	default:			NODEFAULT;
@@ -83,10 +80,6 @@ void					CRender::create					()
 	Msg("* color_mapping: %s, dev(%d),need(%d)", o.color_mapping ? "used" : "unavailable", v_dev, v_need);
 
 	Engine.External.SetSkinningMode();
-
-	o.r1_1						= !!r1_1_mode;
-	if (o.r1_1)
-		Msg("* static lighting R1.1");
 
 	// disasm
 	o.disasm					= Core.ParamsData.test(ECoreParams::disasm);
@@ -925,13 +918,6 @@ HRESULT	CRender::shader_compile			(
 		def_it						++;
 	}
 	sh_name[len]='0'+char(4==m_skinning); ++len;
-
-	if (o.r1_1)		{
-		defines[def_it].Name		=	"R1_1";
-		defines[def_it].Definition	=	"1";
-		def_it						++;
-		sh_name[len]='R'; ++len;	// separate shader cache
-	}
 
 	// finish
 	defines[def_it].Name			=	0;

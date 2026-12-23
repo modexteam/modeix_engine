@@ -647,6 +647,13 @@ void		xrRender_initconsole	()
 	CMD4(CCC_Float,		"r1_ssa_lod_a",			&ps_r1_ssaLOD_A,			16,		96		);
 	CMD4(CCC_Float,		"r1_ssa_lod_b",			&ps_r1_ssaLOD_B,			16,		64		);
 	CMD4(CCC_Float,		"r1_lmodel_lerp",		&ps_r1_lmodel_lerp,			0,		0.333f	);
+#ifdef XRRENDER_R1_1
+	extern float ps_r11_bloom, ps_r11_sharpen, ps_r11_vignette;
+	CMD4(CCC_Float,		"r11_bloom",			&ps_r11_bloom,				0.f, 2.f);
+	CMD4(CCC_Float,		"r11_sharpen",			&ps_r11_sharpen,			0.f, 1.f);
+	CMD4(CCC_Float,		"r11_vignette",			&ps_r11_vignette,			0.f, 1.f);
+#endif
+
 	CMD3(CCC_Mask,		"r1_dlights",			&ps_r1_flags,				R1FLAG_DLIGHTS	);
 	CMD4(CCC_Float,		"r1_dlights_clip",		&ps_r1_dlights_clip,		10.f,	150.f	);
 	CMD4(CCC_Float,		"r1_pps_u",				&ps_r1_pps_u,				-1.f,	+1.f	);

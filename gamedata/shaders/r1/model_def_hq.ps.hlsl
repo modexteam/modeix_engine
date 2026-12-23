@@ -22,7 +22,6 @@ float4 main(v2p I) : COLOR
 
     // final-color
     float3 final = light * t_base * 2.0f;
-    final = r1_grade(final);
     final = lerp(fog_color.xyz, final, I.fog);
 
     // out

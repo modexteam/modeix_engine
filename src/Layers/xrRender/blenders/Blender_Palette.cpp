@@ -74,22 +74,43 @@ void		IBlender::Destroy	(IBlender*& B)
 #else
 
 // Editor
+#ifdef XRRENDER_R1_1
+#include "../../xrRenderPC_R1_1/BlenderDefault.h"
+#include "../../xrRenderPC_R1_1/Blender_default_aref.h"
+#include "../../xrRenderPC_R1_1/Blender_Vertex.h"
+#include "../../xrRenderPC_R1_1/Blender_Vertex_aref.h"
+#else
 #include "../../xrRenderPC_R1/BlenderDefault.h"
 #include "../../xrRenderPC_R1/Blender_default_aref.h"
 #include "../../xrRenderPC_R1/Blender_Vertex.h"
 #include "../../xrRenderPC_R1/Blender_Vertex_aref.h"
+#endif
 #include "../Blender_Screen_SET.h"
+#ifdef XRRENDER_R1_1
+#include "../../xrRenderPC_R1_1/Blender_Screen_GRAY.h"
+#else
 #include "../../xrRenderPC_R1/Blender_Screen_GRAY.h"
+#endif
 #include "../Blender_Editor_Wire.h"
 #include "../Blender_Editor_Selection.h"
 //#include "blenders/blender_light.h"
+#ifdef XRRENDER_R1_1
+#include "../../xrRenderPC_R1_1/Blender_LaEmB.h"
+#else
 #include "../../xrRenderPC_R1/Blender_LaEmB.h"
+#endif
 #include "../Blender_Lm(EbB).h"
 #include "../Blender_BmmD.h"
 //#include "blenders/blender_B.h"
+#ifdef XRRENDER_R1_1
+#include "../../xrRenderPC_R1_1/Blender_Shadow_World.h"
+#include "../../xrRenderPC_R1_1/Blender_Blur.h"
+#include "../../xrRenderPC_R1_1/Blender_Model.h"
+#else
 #include "../../xrRenderPC_R1/Blender_Shadow_World.h"
 #include "../../xrRenderPC_R1/Blender_Blur.h"
 #include "../../xrRenderPC_R1/Blender_Model.h"
+#endif
 #include "../Blender_Model_EbB.h"
 #include "../Blender_detail_still.h"
 #include "../Blender_tree.h"

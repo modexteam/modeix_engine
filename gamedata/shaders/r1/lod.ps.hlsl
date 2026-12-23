@@ -28,7 +28,6 @@ float4 main(v2p I) : COLOR
     float hemi = lerp(hemi0, hemi1, I.f.w).w;
 
     float3 color = base * 2.0f * (0.5f + 0.5f * hemi);
-    color = r1_grade(color);
     color = lerp(fog_color.xyz, color, I.fog);
 
     return float4(color, base.a);
