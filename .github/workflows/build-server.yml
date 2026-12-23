@@ -1,28 +1,8 @@
 name: 'Build server'
 
+# Manual run only: pushes and pull requests build the engine (build-engine.yml)
 on:
-  push:
-    branches:
-      - '**'
-    paths:
-      - '.github/workflows/**'
-      - 'gamedata/**'
-      - 'sdk/**'
-      - 'src/**'
-      - '**/CMakeLists.txt'
-      - '**/*.ltx'
-      - '**/*.json'
-  pull_request:
-    branches:
-      - '**'
-    paths:
-      - '.github/workflows/**'
-      - 'gamedata/**'
-      - 'sdk/**'
-      - 'src/**'
-      - '**/CMakeLists.txt'
-      - '**/*.ltx'
-      - '**/*.json'
+  workflow_dispatch:
 
 defaults:
   run:
