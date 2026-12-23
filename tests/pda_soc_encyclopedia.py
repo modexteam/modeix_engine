@@ -53,13 +53,19 @@ for name in ("pda.xml", "pda_16.xml"):
     assert all(box(a)[2] <= box(b)[0] for a, b in zip(buttons, buttons[1:]))
     assert box(buttons[-1])[2] == int(tab.get("width"))
 
-for name, left, right in (
-    ("pda_ranks.xml", "rank_frame", "bio_frame"),
-    ("pda_progression.xml", "index_frame", "reader_frame"),
-):
-    root = ET.parse(ui / name).getroot()
-    assert box(root.find(left))[2] < box(root.find(right))[0]
-    assert box(root.find(right))[2] <= int(root.find("root").get("width"))
-    assert box(root.find("root"))[2] <= 900 # visible screen in the widescreen skin
+for suffix in ("", "_16"):
+    frame = ET.parse(ui / f"pda{suffix}.xml").getroot().find("background_static")
+    frame_width = int(frame.get("width"))
+    for name, left, right in (
+        ("pda_ranks", "rank_frame", "bio_frame"),
+        ("pda_progression", "index_frame", "reader_frame"),
+    ):
+        root = ET.parse(ui / f"{name}{suffix}.xml").getroot()
+        assert box(root.find(left))[2] < box(root.find(right))[0]
+        assert box(root.find(right))[2] <= int(root.find("root").get("width"))
+        # The view is a child of background_static, so root x is relative to that frame.
+        x1, _, x2, _ = box(root.find("root"))
+        assert 0 <= x1 and x2 <= frame_width, (name, suffix)
+        assert abs(x1 - (frame_width - x2)) <= 1, (name, suffix)  # centred
 
 print("Both PDA tab bars and the split-pane rankings/encyclopedia layouts verified")

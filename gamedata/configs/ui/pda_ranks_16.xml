@@ -1,0 +1,44 @@
+<w>
+    <root x="35" y="108" width="750" height="582"/>
+    <rank_frame x="0" y="0" width="430" height="580">
+        <texture a="115">ui_inGame2_pda_ranking_icon_over</texture>
+    </rank_frame>
+    <bio_frame x="442" y="0" width="306" height="580">
+        <texture a="115">ui_inGame2_pda_ranking_icon_over</texture>
+    </bio_frame>
+    <rank_header x="9" y="10" width="412" height="31" stretch="1">
+        <texture>ui_inGame2_pda_ranking_center_caption</texture>
+        <text x="9" font="letterica25" vert_align="c">st_modeix_pda_top20</text>
+    </rank_header>
+    <bio_header x="451" y="10" width="288" height="31" stretch="1">
+        <texture>ui_inGame2_pda_ranking_center_caption</texture>
+        <text x="9" font="letterica18" vert_align="c">st_modeix_pda_biography</text>
+    </bio_header>
+    <column_place x="14" y="47" width="50" height="20">
+        <text font="letterica16" r="178" g="182" b="181">#</text>
+    </column_place>
+    <column_name x="64" y="47" width="262" height="20">
+        <text font="letterica16" r="178" g="182" b="181">st_modeix_pda_name</text>
+    </column_name>
+    <column_rank x="351" y="47" width="48" height="20">
+        <text font="letterica16" align="r" r="178" g="182" b="181">ui_st_rank</text>
+    </column_rank>
+    <stalkers can_select="1" x="12" y="69" width="405" height="498" scroll_profile="default" item_height="23">
+        <font font="letterica16" r="213" g="218" b="218"/>
+    </stalkers>
+    <character_info x="456" y="53" width="276" height="514">
+        <icon_static x="0" y="0" width="147" height="111" stretch="1"/>
+        <rank_icon x="165" y="2" width="37" height="45" stretch="1"/>
+        <commumity_big_icon x="165" y="58" width="92" height="44" stretch="1"/>
+        <name_static x="0" y="117" width="275" height="34">
+            <text font="letterica25" vert_align="c"/>
+        </name_static>
+        <rank_caption x="0" y="158" width="82" height="21"><text font="letterica16" color="ui_3">ui_st_rank</text></rank_caption>
+        <rank_static x="89" y="158" width="185" height="21"><text font="letterica16"/></rank_static>
+        <community_caption x="0" y="183" width="82" height="21"><text font="letterica16" color="ui_3">ui_st_community</text></community_caption>
+        <community_static x="89" y="183" width="185" height="21"><text font="letterica16"/></community_static>
+        <relation_caption x="0" y="208" width="82" height="21"><text font="letterica16" color="ui_3">ui_st_relation</text></relation_caption>
+        <relation_static x="89" y="208" width="185" height="21"><text font="letterica16"/></relation_static>
+        <biography_list x="0" y="243" width="278" height="269" left_ident="2" right_ident="5" always_show_scroll="0" scroll_profile="default"/>
+    </character_info>
+</w>
