@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "net_utils.h"
+#include "string_read.h"
 
 // ---NET_Packet
 // reading
@@ -280,13 +281,30 @@ void NET_Packet::r_sdir(Fvector& A)
 	A.mul			(s);
 }
 
-void NET_Packet::r_stringZ( LPSTR S )
+u32 NET_Packet::r_stringZ_length() const
+{
+	const u32 end = B.count < NET_PacketSizeLimit ? B.count : NET_PacketSizeLimit;
+	if (r_pos >= end)
+		return 0;
+
+	return static_cast<u32>(XRay::StringRead::bounded_length(LPCSTR(B.data + r_pos), end - r_pos));
+}
+
+void NET_Packet::r_stringZ_advance(u32 length)
+{
+	// skip the terminator too, but never move past the received data
+	const u32 next = r_pos + length + 1;
+	r_pos = next < B.count ? next : B.count;
+}
+
+void NET_Packet::r_stringZ_unbounded( LPSTR S )
 {
  	if(!inistream)
-	{
-		LPCSTR	data	= LPCSTR(&B.data[r_pos]);
-		size_t	len		= xr_strlen(data);
-		r				(S,(u32)len+1);
+ 	{
+		const u32	length	= r_stringZ_length();
+		CopyMemory		(S, B.data + r_pos, length);
+		S[length]		= 0;
+		r_stringZ_advance(length);
 	}else{
 		inistream->r_string(S, 4096);//???
 	}
@@ -295,9 +313,10 @@ void NET_Packet::r_stringZ( LPSTR S )
 void NET_Packet::r_stringZ( xr_string& dest )
 {
  	if(!inistream)
-	{
-		dest			= LPCSTR(&B.data[r_pos]);
-		r_advance		(u32(dest.size()+1));
+ 	{
+		const u32	length	= r_stringZ_length();
+		dest.assign		(LPCSTR(B.data + r_pos), length);
+		r_stringZ_advance(length);
 	}else{
 		string4096		buff;
 		inistream->r_string(buff, sizeof(buff));
@@ -308,9 +327,13 @@ void NET_Packet::r_stringZ( xr_string& dest )
 void NET_Packet::r_stringZ(shared_str& dest)
 {
  	if(!inistream)
-	{
-		dest			= LPCSTR(&B.data[r_pos]);
-		r_advance		(dest.size()+1);
+ 	{
+		const u32	length	= r_stringZ_length();
+		if (r_pos + length < B.count && r_pos + length < NET_PacketSizeLimit)
+			dest		= LPCSTR(B.data + r_pos);
+		else
+			dest		= xr_string(LPCSTR(B.data + r_pos), length).c_str();
+		r_stringZ_advance(length);
 	}else{
 		string4096		buff;
 		inistream->r_string(buff, sizeof(buff));
@@ -321,13 +344,9 @@ void NET_Packet::r_stringZ(shared_str& dest)
 void NET_Packet::skip_stringZ()
 {
 	if (!inistream)
-	{
-		LPCSTR	data	= LPCSTR(&B.data[r_pos]);
-		u32	len		= xr_strlen(data);
-		r_advance		(len + 1);
-	} else {
+		r_stringZ_advance(r_stringZ_length());
+	else
 		inistream->skip_stringZ	();
-	}
 }
 
 void NET_Packet::r_matrix(Fmatrix& M)
@@ -352,8 +371,7 @@ void NET_Packet::r_stringZ_s	(LPSTR string, u32 const size)
 		return;
 	}
 
-	LPCSTR data		= LPCSTR( B.data + r_pos );
-	u32 length		= xr_strlen( data );
-	R_ASSERT2		( ( length+1 ) <= size, "buffer overrun" );
-	r				( string, length+1 );
+	u32 const length	= r_stringZ_length();
+	xr_copy_stream_string(string, size, LPCSTR( B.data + r_pos ), length);
+	r_stringZ_advance	(length);	// stay in sync even if truncated
 }

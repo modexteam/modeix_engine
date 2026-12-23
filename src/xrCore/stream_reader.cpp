@@ -123,38 +123,14 @@ intptr_t CStreamReader::find_chunk(u32 ID, BOOL* bCompressed)
 
 void CStreamReader::r_stringZ(shared_str& dest)
 {
-	char*	dest_str		= nullptr;
-	u32	current_str_size	= 0;
-	u8*	end_str				= nullptr;
-	do
+	// byte-wise read: advance() remaps the window, so any length is safe
+	xr_string result;
+	while (!eof())
 	{
-		u8*	end_ptr	= m_start_pointer + m_current_window_size;
-		end_str = m_current_pointer;
-		while (end_str < end_ptr)
-		{
-			if ((*end_str == 0) && (!dest_str))
-			{
-				dest = reinterpret_cast<char*>(m_current_pointer);
-				m_current_pointer = ++end_str;
-				return;
-			} else if (*end_str == 0)
-			{
-				++end_str;	//copying with ending zero
-				break;
-			}
-			++end_str;
-		}
-		if (!dest_str)	//first iteration 
-			dest_str = static_cast<char*>(_alloca(4096));
-
-		intptr_t current_chunk_size = static_cast<intptr_t>(end_ptr - m_current_pointer);
-		R_ASSERT(current_str_size + current_chunk_size <= 4096);
-		
-		CopyMemory(dest_str, m_current_pointer, current_chunk_size);
-		current_str_size += current_chunk_size;
-		remap(m_current_offset_from_start + current_chunk_size);
-		VERIFY(m_current_pointer == m_start_pointer);
-	} while (*(end_str - 1) == 0);
-	dest				= dest_str;
-	m_current_pointer	= end_str;
+		const char c = static_cast<char>(r_u8());
+		if (!c)
+			break;
+		result.push_back(c);
+	}
+	dest = result.c_str();
 }

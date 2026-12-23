@@ -21,13 +21,14 @@ void CXml::ClearInternal()
 
 void ParseFile(LPCSTR path, CMemoryWriter& W, IReader *F, CXml* xml )
 {
-	string4096 str = {};
+	xr_string line;	// no length limit; capacity is reused between lines
 	
 	while (!F->eof())
 	{
-		F->r_string(str,sizeof(str));
+		F->r_string(line);
+		LPCSTR str = line.c_str();
 
-		if (str[0] && (str[0]=='#') && strstr(str,"#include"))
+		if (str[0]=='#' && strstr(str,"#include"))
 		{
 			string256 inc_name = { };
 			if (_GetItem(str, 1, inc_name, '"'))

@@ -3,6 +3,7 @@
 
 #include "FS_internal.h"
 #include "lzhuf.h"
+#include "string_read.h"
 
 //////////////////////////////////////////////////////////////////////
 // Tools
@@ -234,13 +235,24 @@ void IWriter::w_sdir(const Fvector& D)
 void IWriter::w_printf(const char* format, ...)
 {
 	va_list mark;
+	va_list retry;
 	char buf[1024];
 
 	va_start(mark, format);
-	vsprintf(buf, format, mark);
+	va_copy(retry, mark);
+	const int length = vsnprintf(buf, sizeof(buf), format, mark);
 	va_end(mark);
 
-	w(buf, xr_strlen(buf));
+	if (length >= 0 && length < static_cast<int>(sizeof(buf)))
+		w(buf, length);
+	else if (length >= 0)
+	{
+		// rare long output: format again into a buffer of the exact size
+		xr_vector<char> large(length + 1);
+		vsnprintf(large.data(), large.size(), format, retry);
+		w(large.data(), length);
+	}
+	va_end(retry);
 }
 
 //---------------------------------------------------
@@ -332,73 +344,71 @@ void IReader::r	(void *p, intptr_t cnt)
 #endif
 };
 
-IC BOOL is_term(char a)
-{ 
-	return (a==13)||(a==10);
-}
-
-IC u32 IReader::advance_term_string()
+// Single place where stream strings are copied into fixed buffers.
+// Oversized data is truncated and reported instead of stopping the game.
+void xr_copy_stream_string(char* dest, u32 dest_size, const char* src, size_t length)
 {
-	u32 sz = 0;
-	char* src = (char*)data;
-	while (!eof())
+	R_ASSERT(dest && dest_size);
+	if (!XRay::StringRead::copy_truncate(dest, dest_size, src, length))
 	{
-		Pos++;
-		sz++;
-		if (!eof() && is_term(src[Pos]))
-		{
-			while (!eof() && is_term(src[Pos]))
-				Pos++;
-			break;
-		}
+		Msg("! [xrCore] String truncated: %u bytes into a buffer of %u: '%.64s...'",
+			static_cast<u32>(length), dest_size, dest);
 	}
-	return sz;
 }
 
 void IReader::r_string(char* dest, u32 tgt_sz)
 {
-	char* src = (char*)data + Pos;
-	u32 sz = advance_term_string();
-	R_ASSERT2(sz < (tgt_sz - 1), "Dest string less than needed.");
-
-	strncpy_s(dest, tgt_sz, src, sz);
-	dest[sz] = 0;
+	const char* src = data + Pos;
+	const auto line = XRay::StringRead::scan_line(src, available());
+	Pos += line.consumed;	// the whole line is consumed even if truncated
+	xr_copy_stream_string(dest, tgt_sz, src, line.length);
 }
 
 void IReader::r_string(xr_string& dest)
 {
-	char* src = (char*)data + Pos;
-	u32 sz = advance_term_string();
-	dest.assign(src, sz);
+	const char* src = data + Pos;
+	const auto line = XRay::StringRead::scan_line(src, available());
+	Pos += line.consumed;
+	dest.assign(src, line.length);
+}
+
+size_t IReader::advance_stringZ()
+{
+	const size_t left = available();
+	const size_t length = XRay::StringRead::bounded_length(data + Pos, left);
+	Pos += length < left ? length + 1 : length;
+	return length;
 }
 
 void IReader::r_stringZ(char* dest, u32 tgt_sz)
 {
-	char* src = (char*)data;
-	u32 sz = xr_strlen(src);
-	R_ASSERT2(sz < tgt_sz, "Dest string less than needed.");
-	while ((src[Pos] != 0) && (!eof())) *dest++ = src[Pos++];
-	*dest = 0;
-	Pos++;
+	const char* src = data + Pos;
+	const size_t length = advance_stringZ();
+	xr_copy_stream_string(dest, tgt_sz, src, length);
 }
 
 void IReader::r_stringZ(shared_str& dest)
 {
-	dest = (char*)(data + Pos);
-	Pos += dest.size() + 1;
+	const size_t left = available();
+	const char* src = data + Pos;
+	const size_t length = advance_stringZ();
+
+	if (length < left)
+		dest = src;		// terminated in place, no temporary copy
+	else
+		dest = xr_string(src, static_cast<u32>(length)).c_str();
 }
 
 void IReader::r_stringZ(xr_string& dest)
 {
-	dest = (char*)(data + Pos);
-	Pos += dest.size() + 1;
+	const char* src = data + Pos;
+	const size_t length = advance_stringZ();
+	dest.assign(src, length);
 }
 
 void IReader::skip_stringZ()
 {
-	char* src = (char*)data;
-	while ((src[Pos] != 0) && (!eof())) Pos++;
-	Pos++;
+	advance_stringZ();
 }
 
 //--------------------------------------------------

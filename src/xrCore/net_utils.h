@@ -73,6 +73,7 @@ public:
 
     void            construct( const void* data, unsigned size )
                     {
+                        R_ASSERT( size <= NET_PacketSizeLimit );
                         memcpy( B.data, data, size );
                         B.count = size;
                     }
@@ -96,10 +97,9 @@ public:
 	{
 		R_ASSERT	(inistream==NULL || w_allow);
 		VERIFY		(p && count);
-		VERIFY		(B.count + count < NET_PacketSizeLimit);
+		R_ASSERT2	(B.count <= NET_PacketSizeLimit && count <= NET_PacketSizeLimit - B.count, "NET_Packet write overflow");
 		CopyMemory(&B.data[B.count],p,count);
 		B.count		+= count;
-		VERIFY		(B.count<NET_PacketSizeLimit);
 	}
 
 	// read/write operators
@@ -225,6 +225,7 @@ public:
 	{
 		R_ASSERT	(inistream==NULL);
 		VERIFY		(p && count);
+		R_ASSERT2	(r_pos <= NET_PacketSizeLimit && count <= NET_PacketSizeLimit - r_pos, "NET_Packet read overflow");
 		CopyMemory	(p,&B.data[r_pos],count);
 		r_pos		+= count;
 		VERIFY		(r_pos<=B.count);
@@ -268,7 +269,19 @@ public:
 	void		r_dir			(Fvector& A);
 
 	void		r_sdir			(Fvector& A);
-	void		r_stringZ		(LPSTR S );
+	// Arrays: the size is deduced, so the read is always bounded.
+	template <u32 size>
+	inline void	r_stringZ		(char (&string)[size])
+	{
+		r_stringZ_s	(string, size);
+	}
+
+	// Raw pointers only (size unknown). Prefer an array, xr_string or shared_str.
+	template <typename T> requires std::is_same_v<std::remove_cvref_t<T>, char*>
+	inline void	r_stringZ		(T&& S)
+	{
+		r_stringZ_unbounded	(S);
+	}
 	void		r_stringZ		(xr_string& dest );
 	void 		r_stringZ		(shared_str& dest);
 	
@@ -281,6 +294,13 @@ public:
 	{
 		r_stringZ_s	(string, size);
 	}
+
+private:
+	void		r_stringZ_unbounded	(LPSTR S);
+	// string at the read cursor, never looking past the received data
+	u32			r_stringZ_length	() const;
+	void		r_stringZ_advance	(u32 length);
+public:
 
 	void		r_matrix		(Fmatrix& M);
 	void		r_clientID		(ClientID& C);

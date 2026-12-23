@@ -129,6 +129,9 @@ class CFileReader;
 class CVirtualFileReader;
 class IReader;
 
+// Copies into a fixed buffer; truncates and logs when the data does not fit.
+XRCORE_API void xr_copy_stream_string(char* dest, u32 dest_size, const char* src, size_t length);
+
 class IReaderBase
 {
 public:
@@ -254,7 +257,10 @@ protected:
 		} return 0;
 	}
 	
-	u32 			advance_term_string			();
+	// bytes left between the cursor and the end of the stream
+	IC size_t		available					()	const	{ return Size > Pos ? static_cast<size_t>(Size - Pos) : 0; }
+	// moves past a zero-terminated string, returns its length
+	size_t			advance_stringZ				();
 
 public:
 	IC intptr_t		elapsed		()	const override {	return Size - Pos;		};
