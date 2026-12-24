@@ -420,6 +420,19 @@ bool CActor::UpdateLedgeGrab(float dt)
         return IxLedgeReject("climb interrupted: actor, camera or UI state changed");
     }
 
+    // A destroyable or moving prop can disappear after the climb starts.
+    CDB::COLLIDER supportQuery;
+    supportQuery.ray_options(0);
+    Fvector landing = m_ledgeGrabPath[3];
+    landing.y += 0.10f;
+    Fvector normal;
+    float depth;
+    if (!IxLedgeSurface(supportQuery, landing, Fvector{0.f, -1.f, 0.f}, 0.29f, depth, normal, this) || normal.y < 0.866f)
+    {
+        CancelLedgeGrab();
+        return IxLedgeReject("climb interrupted: landing support moved or disappeared");
+    }
+
     const auto sample = [this](float t)
     {
         if (t < 0.53f)

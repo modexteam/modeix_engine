@@ -9,7 +9,6 @@ enum
 	KNIFE_SLOT		= 1,//btn1			was (0)			!!!
 	INV_SLOT_2,		//btn2 PISTOL_SLOT	was (1)
 	INV_SLOT_3,		//btn3 PRIMARY_WEAPON_SLOT (rifle)
-	INV_SLOT_4,		//btn7 SECONDARY_WEAPON_SLOT
 	GRENADE_SLOT,	//btn4 GRENADE_SLOT	was (3)
 	BINOCULAR_SLOT,	//btn5 BINOCULAR_SLOT
 	BOLT_SLOT,		//btn6 BOLT_SLOT
@@ -31,7 +30,8 @@ enum
 	CUSTOM_SLOT_8,
 	CUSTOM_SLOT_9,
 	CUSTOM_SLOT_10,
-	LAST_SLOT = CUSTOM_SLOT_10,
+	INV_SLOT_4, // Secondary weapon; append to preserve saved slot numbers.
+	LAST_SLOT = INV_SLOT_4,
 };
 
 // Weapon-slot aliases for clarity in gameplay code

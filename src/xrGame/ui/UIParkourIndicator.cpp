@@ -71,6 +71,8 @@ void CUIParkourIndicator::Draw()
         if (!key) key = get_action_dik(kJUMP, 1);
     }
     const LPCSTR keyName = key == SDL_SCANCODE_SPACE ? "SPACE" : (key ? dik_to_keyname(key) : "");
+    string64 keycap;
+    xr_sprintf(keycap, "[%s]", keyName ? keyName : "");
     const auto out = [&](float x, float y, LPCSTR text)
     {
         font.OutI(2.f * x / UI_BASE_WIDTH - 1.f, 2.f * y / UI_BASE_HEIGHT - 1.f, "%s", text);
@@ -79,7 +81,7 @@ void CUIParkourIndicator::Draw()
     {
         quad(x - 52.f, y, 52.f, 22.f, color_argb(alpha / 2, 24, 28, 24));
         quad(x - 52.f, y + 11.f, 52.f, 1.f, bright);
-        out(x - 52.f, y - 7.f, keyName ? keyName : "");
+        out(x - 52.f, y - 7.f, keycap);
         out(x + 27.f, y - 7.f, CStringTable().translate("st_modeix_climb").c_str());
     }
     const float progress = actor->LedgeGrabHoldProgress();

@@ -78,9 +78,12 @@ CInventory::CInventory()
 		xr_sprintf(slot_active, "%s%d", "slot_active_", k);
 	}
 
-	m_blocked_slots.resize(k + 1);
+	m_slots[SECONDARY_WEAPON_SLOT].m_bPersistent = false;
+	m_slots[SECONDARY_WEAPON_SLOT].m_bAct = true;
+	m_last_slot = _max(m_last_slot, u16(SECONDARY_WEAPON_SLOT));
+	m_blocked_slots.resize(m_last_slot + 1);
 
-	for (u16 i = 0; i <= k; ++i)
+	for (u16 i = 0; i <= m_last_slot; ++i)
 	{
 		m_blocked_slots[i] = 0;
 	}
@@ -1554,7 +1557,7 @@ void CInventory::SetSlotsBlocked(u16 mask, bool bBlock)
 
 	for(u16 i = FirstSlot(), ie = LastSlot(); i <= ie; ++i)
 	{
-		if(mask & (1<<i))
+		if (mask == INV_STATE_BLOCK_ALL || (i < 16 && (mask & (1u << i))))
 		{
 			if (bBlock)
 				BlockSlot(i);

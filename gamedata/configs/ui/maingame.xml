@@ -227,12 +227,5 @@
 	    </static_fire_mode>
 	</hud_states>
 
-	<!-- Parkour HUD indicator: appears when a climb is possible -->
-	<parkour_indicator x="432" y="340" width="160" height="60">
-		<prompt x="30" y="15" width="100" height="30">
-			<text align="c" vert_align="c" font="letterica16" r="220" g="220" b="220" a="0">[SPACE] Climb</text>
-		</prompt>
-		<wheel x="0" y="0" width="60" height="60" alignment="c" align="c"/>
-	</parkour_indicator>
-
+	<parkour_indicator x="0" y="0" width="1024" height="768"/>
 </w>

@@ -142,11 +142,6 @@
 				<max_color r="107" g="207" b="119"/>
     		</slot_progress>
 		</slot>
-		<slot> <!-- Secondary -->
-			<slot_dragdrop x="475" y="452" width="75" height="54"
-				cell_width="27" cell_height="34" rows_num="2" cols_num="6"
-				custom_placement="0" a="0" virtual_cells="1" vc_vert_align="c" vc_horiz_align="c"/>
-		</slot>
 		<slot> <!-- Grenade -->
 		</slot>
 		<slot> <!-- Binocular -->
@@ -205,6 +200,11 @@
 				vc_vert_align="c" vc_horiz_align="c" />
 		</slot>
 		<slot> <!-- Backpack -->
+		</slot>
+		<slot id="24"> <!-- Secondary -->
+			<slot_dragdrop x="475" y="452" width="75" height="54"
+				cell_width="27" cell_height="34" rows_num="2" cols_num="6"
+				custom_placement="0" a="0" virtual_cells="1" vc_vert_align="c" vc_horiz_align="c"/>
 		</slot>
 	</inventory_slot_wnd>
 

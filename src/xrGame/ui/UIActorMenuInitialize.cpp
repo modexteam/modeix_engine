@@ -155,11 +155,17 @@ void CUIActorMenu::Construct()
 	XML_NODE* node = uiXml.NavigateToNode("inventory_slot_wnd", 0);
 	uiXml.SetLocalRoot(node);
 
-	m_slot_count = (u8)uiXml.GetNodesNum(node, "slot");
-	for (u8 i = 1; i <= m_slot_count; ++i)
+	const int nodes = uiXml.GetNodesNum(node, "slot");
+	m_slot_count = 0;
+	for (int index = 0; index < nodes; ++index)
 	{
 		uiXml.SetLocalRoot(node);
-		XML_NODE* slot_node = uiXml.NavigateToNode("slot", i - 1);
+		const int slot = uiXml.ReadAttribInt("slot", index, "id", index + 1);
+		if (slot < 1 || slot > LAST_SLOT || m_pInvList[slot])
+			continue;
+		const u8 i = u8(slot);
+		m_slot_count = _max(m_slot_count, i);
+		XML_NODE* slot_node = uiXml.NavigateToNode("slot", index);
 		uiXml.SetLocalRoot(slot_node);
 
 		if (uiXml.GetNodesNum(slot_node, "slot_dragdrop") == 0)
