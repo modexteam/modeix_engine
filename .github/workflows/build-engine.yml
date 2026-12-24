@@ -171,6 +171,7 @@ jobs:
           - Engine
         config:
           - RelWithDebInfo
+          - Debug
 
     runs-on: ${{ matrix.system }}
 
@@ -198,7 +199,7 @@ jobs:
       - name: Upload engine
         uses: actions/upload-artifact@v7
         with:
-          name: engine-publish-${{ matrix.system }}-${{ matrix.platform }}-${{ github.sha }}
+          name: engine-publish-${{ matrix.system }}-${{ matrix.platform }}-${{ matrix.config }}-${{ github.sha }}
           path: |
             bin/
             gamedata/
