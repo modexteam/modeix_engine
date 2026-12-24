@@ -155,6 +155,34 @@ CUIWindow::~CUIWindow()
 
 
 
+u32 g_ui_newgen_animation = 0;
+
+void CUIWindow::BeginOpeningAnimation()
+{
+    m_openingSince = g_ui_newgen_animation ? SDL_GetTicks() : 0;
+}
+
+CUIWindow::OpeningAnimationScope::OpeningAnimationScope(CUIWindow& wnd)
+    : window(wnd), position(wnd.GetWndPos())
+{
+    if (!g_ui_newgen_animation || !window.m_openingSince)
+        return;
+    const auto elapsed = SDL_GetTicks() - window.m_openingSince;
+    if (elapsed >= 220)
+        return;
+    const float remaining = 1.f - float(elapsed) / 220.f;
+    Fvector2 offset = position;
+    offset.y += 36.f * remaining * remaining * remaining;
+    window.SetWndPos(offset);
+    moved = true;
+}
+
+CUIWindow::OpeningAnimationScope::~OpeningAnimationScope()
+{
+    if (moved)
+        window.SetWndPos(position);
+}
+
 void CUIWindow::Draw()
 {
 	xrCriticalSectionGuard guard(csUi);
@@ -164,6 +192,7 @@ void CUIWindow::Draw()
 		if (!W)		continue;
 		if (!W->IsShown())		continue;
 		if (W->GetCustomDraw())	continue;
+		OpeningAnimationScope opening(*W);
 		W->Draw();
 	}
 #ifdef DEBUG

@@ -28,6 +28,7 @@ class CGamePersistent:
 	bool				ambient_effect_wind_on;
 
 	bool				m_bPickableDOF;
+	float m_inventoryDof = 0.f;
 
 	CUISequencer*		m_intro;
 	EVENT				eQuickLoad;
@@ -93,6 +94,7 @@ public:
 			void		SetEffectorDOF			(const Fvector& needed_dof);
 			void		RestoreEffectorDOF		();
 
+	float GetInventoryDofBlend() const override { return m_inventoryDof; }
 	virtual void		GetCurrentDof			(Fvector3& dof);
 	virtual void		SetBaseDof				(const Fvector3& dof);
 	virtual void		OnSectorChanged			(int sector);

@@ -25,6 +25,8 @@ class CUIFixedScrollBar;
 class CUISelectable;
 class CUIListItemServer;
 
+extern UI_API u32 g_ui_newgen_animation;
+
 class UI_API CUIWindow  : 
 	public CUISimpleWindow
 {
@@ -107,6 +109,22 @@ public:
 
 	//убрать/показать окно и его дочерние окна
 	virtual void			Show				(bool status)									{SetVisible(status); Enable(status); }
+private:
+    u64 m_openingSince = 0;
+public:
+    void BeginOpeningAnimation();
+    class UI_API OpeningAnimationScope
+    {
+        CUIWindow& window;
+        Fvector2 position;
+        bool moved = false;
+    public:
+        explicit OpeningAnimationScope(CUIWindow& window);
+        ~OpeningAnimationScope();
+        OpeningAnimationScope(const OpeningAnimationScope&) = delete;
+        OpeningAnimationScope& operator=(const OpeningAnimationScope&) = delete;
+    };
+
 	IC		bool			IsShown				()												{return GetVisible();}
 			void			ShowChildren		(bool show);
 	

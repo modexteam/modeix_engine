@@ -33,6 +33,10 @@
         <icon_static x="0" y="0" width="147" height="111" stretch="1"/>
         <rank_icon x="165" y="2" width="37" height="45" stretch="1"/>
         <commumity_big_icon x="165" y="58" width="92" height="44" stretch="1"/>
+        <profile_button x="0" y="116" width="147" height="26" stretch="1">
+            <texture>ui_button_main02</texture>
+            <text align="c" vert_align="c" font="letterica16" r="238" g="232" b="210">st_profile</text>
+        </profile_button>
         <name_static x="0" y="147" width="275" height="34">
             <text font="letterica25" vert_align="c"/>
         </name_static>
@@ -49,10 +53,6 @@
         <biography_list x="0" y="300" width="278" height="205" left_ident="2" right_ident="5" always_show_scroll="0" scroll_profile="default"/>
     </character_info>
 
-	<profile_button x="456" y="169" width="147" height="26" stretch="1">
-		<texture>ui_button_main02</texture>
-		<text align="c" vert_align="c" font="letterica16" r="238" g="232" b="210">st_profile</text>
-	</profile_button>
 	<profile_back x="555" y="542" width="142" height="31" stretch="1">
 		<texture>ui_button_main02</texture>
 		<text align="c" vert_align="c" font="letterica16">st_modeix_profile_back</text>

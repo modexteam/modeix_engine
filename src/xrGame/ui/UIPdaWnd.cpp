@@ -358,8 +358,9 @@ void CUIPdaWnd::Init()
 		m_rankProfile->SetAutoDelete(true);
 		m_ranksView->AttachChild(m_rankProfile);
 		m_rankProfile->InitCharacterInfo(&ranksXml, "character_info");
-		m_profileButton = UIHelper::Create3tButton(ranksXml, "profile_button", m_ranksView);
+		m_profileButton = UIHelper::Create3tButton(ranksXml, "character_info:profile_button", m_rankProfile);
 		m_profileButton->SetMessageTarget(this);
+		m_rankProfile->Show(true);
 		m_profileButton->TextItemControl()->SetTextST("st_profile");
 		m_profileButton->Show(false);
 		m_stalkerProfile = new CUIWindow();
@@ -664,6 +665,7 @@ void CUIPdaWnd::SetActiveSubdialog(const shared_str& section)
 			m_pActiveDialog = m_progressionView;
 		UIMainPdaFrame->AttachChild(m_pActiveDialog);
 		m_pActiveDialog->Show(true);
+		m_pActiveDialog->BeginOpeningAnimation();
 		m_sActiveSection = section;
 		m_progressionRow = 0;
 		if (m_pActiveDialog == m_ranksView)
@@ -713,6 +715,7 @@ void CUIPdaWnd::SetActiveSubdialog(const shared_str& section)
 				if (!UIMainPdaFrame->IsChild(m_pActiveDialog))
 					UIMainPdaFrame->AttachChild(m_pActiveDialog);
 				m_pActiveDialog->Show(true);
+				m_pActiveDialog->BeginOpeningAnimation();
 				m_sActiveSection = section;
 				SetActiveCaption();
 			}
@@ -725,6 +728,7 @@ void CUIPdaWnd::SetActiveSubdialog(const shared_str& section)
 		if (!UIMainPdaFrame->IsChild(m_pActiveDialog))
 			UIMainPdaFrame->AttachChild(m_pActiveDialog);
 		m_pActiveDialog->Show(true);
+		m_pActiveDialog->BeginOpeningAnimation();
 
 		if (UITabControl->GetActiveId() != section)
 		{
@@ -786,6 +790,7 @@ void CUIPdaWnd::Draw()
 
 void CUIPdaWnd::DrawOnHud()
 {
+    OpeningAnimationScope opening(*this);
     if (!m_pdaScreenReported)
     {
         m_pdaScreenReported = true;
@@ -967,7 +972,9 @@ void CUIPdaWnd::ShowRankSelection()
 		return;
 	auto* trader = smart_cast<CSE_ALifeTraderAbstract*>(ai().alife().objects().object(id, true));
 	const bool hasProfile = trader && trader->character_profile().size() && trader->specific_character().size();
-	m_rankProfile->Show(hasProfile);
+	m_rankProfile->Show(true);
+	if (!hasProfile)
+		m_rankProfile->ClearInfo();
 	if (hasProfile)
 		m_rankProfile->InitCharacter(id, *trader);
 }
@@ -995,6 +1002,7 @@ void CUIPdaWnd::OpenStalkerProfile()
 	m_profileOpen = true;
 	m_ranksView->Show(false);
 	m_stalkerProfile->Show(true);
+	m_stalkerProfile->BeginOpeningAnimation();
 	m_profileViewport->Show(false);
 	m_profileUnavailable->Show(!available);
 	m_profileLock->Show(!available);

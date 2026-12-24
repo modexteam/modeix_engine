@@ -224,6 +224,11 @@ void CUIGameCustom::OnInventoryAction(PIItem item, u16 action_type)
 extern CUISequencer* g_tutorial;
 extern CUISequencer* g_tutorial2;
 
+bool CUIGameCustom::IsInventoryOpen() const
+{
+    return m_ActorMenu && m_ActorMenu->IsShown() && m_ActorMenu->GetMenuMode() == mmInventory;
+}
+
 bool CUIGameCustom::ShowActorMenu()
 {
 	if ( m_ActorMenu->IsShown() )

@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "pch_script.h"
 #include "GamePersistent.h"
+#include "ui/UIGameCustom.h"
 #include "../xrEngine/Fmesh.h"
 #include "../xrEngine/XR_IOConsole.h"
 #include "../xrEngine/GameMtlLib.h"
@@ -885,7 +886,10 @@ void CGamePersistent::SetPickableEffectorDOF(bool bSet)
 
 void CGamePersistent::GetCurrentDof(Fvector3& dof)
 {
-	dof = m_dof[1];
+	if (m_inventoryDof > 0.f)
+		dof.lerp(m_dof[1], Fvector().set(-1.0f, 0.30f, 1.8f), m_inventoryDof);
+	else
+		dof = m_dof[1];
 }
 
 void CGamePersistent::SetBaseDof(const Fvector3& dof)
@@ -909,6 +913,9 @@ void CGamePersistent::RestoreEffectorDOF()
 void CGamePersistent::UpdateDof()
 {
 	PROF_EVENT("CGamePersistent UpdateDof");
+    const auto* ui = g_pGameLevel ? CurrentGameUI() : nullptr;
+    const float step = _min(Device.fTimeDelta, .1f) * 7.f;
+    m_inventoryDof = ui && ui->IsInventoryOpen() ? _min(1.f, m_inventoryDof + step) : _max(0.f, m_inventoryDof - step);
 
 	static float diff_far = pSettings->r_float("zone_pick_dof", "far");//70.0f;
 	static float diff_near = pSettings->r_float("zone_pick_dof", "near");//-70.0f;
@@ -922,9 +929,6 @@ void CGamePersistent::UpdateDof()
 		m_dof[0] = pick_dof;
 		m_dof[2] = m_dof[1]; //current
 	}
-
-	if(m_dof[1].similar(m_dof[0]))
-		return;
 
 	if (m_dof[1].similar(m_dof[0]))
 		return;

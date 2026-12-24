@@ -80,7 +80,19 @@ void CUIActorMenu::Construct()
 	AttachChild							(m_LeftBackground);
 	xml_init.InitStatic					(uiXml, "left_background", 0, m_LeftBackground);
 
-	if (uiXml.NavigateToNode("actor_preview", 0))
+	if (uiXml.NavigateToNode("new_inventory_layout", 0))
+    {
+        m_inventoryLayout = new CUIWindow();
+        m_inventoryLayout->SetAutoDelete(true);
+        AttachChild(m_inventoryLayout);
+        CUIXmlInit::InitWindow(uiXml, "new_inventory_layout", 0, m_inventoryLayout);
+        for (LPCSTR node : {"new_inventory_layout:equipment_back", "new_inventory_layout:heading",
+            "new_inventory_layout:belt_heading", "new_inventory_layout:quick_heading"})
+            UIHelper::CreateStatic(uiXml, node, m_inventoryLayout);
+        m_inventoryLayout->Show(false);
+    }
+
+    if (uiXml.NavigateToNode("actor_preview", 0))
 	{
 		m_actorPreviewPanel = new CUIStatic();
 		m_actorPreviewPanel->SetAutoDelete(true);

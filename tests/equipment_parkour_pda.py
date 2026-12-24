@@ -20,7 +20,7 @@ commands = {item.get('exe') for item in ET.parse(UI / 'ui_keybinding.xml').iter(
 assert {'wpn_1', 'wpn_2', 'wpn_3', 'wpn_5', 'wpn_7', 'parkour'} <= commands
 
 ranks = ET.parse(UI / 'pda_ranks.xml')
-for name in ('profile_button', 'profile_back', 'profile_viewport', 'profile_weapons', 'profile_unavailable', 'profile_lock'):
+for name in ('profile_back', 'profile_viewport', 'profile_weapons', 'profile_unavailable', 'profile_lock'):
     assert ranks.find(name) is not None, name
 assert ranks.find('./character_info/hours_static') is not None
 for locale in ('eng', 'rus'):
@@ -28,7 +28,7 @@ for locale in ('eng', 'rus'):
     assert {'kb_parkour', 'st_modeix_climb', 'st_modeix_profile_back', 'st_modeix_profile_weapons'} <= strings
 print('Equipment slots, default keys and PDA/profile assets verified')
 
-# Verify the three compact equipment cards stay clear of quick-use and belt cells.
+# Verify all equipment cards stay clear of quick-use and belt cells.
 def bounds(node):
     x, y, w, h = (int(node.get(attr)) for attr in ('x', 'y', 'width', 'height'))
     return x, y, x + w, y + h
@@ -41,14 +41,20 @@ def separates(a, b):
 for name in ('actor_menu.xml', 'actor_menu_16.xml'):
     menu = ET.parse(UI / name)
     slots = {int(slot.get('id', i)): slot for i, slot in enumerate(menu.findall('./inventory_slot_wnd/slot'), 1)}
-    cards = [bounds(slots[i].find('slot_plate')) for i in (1, 5, 24)]
-    assert len({(card[1], card[3]) for card in cards}) == 1
+    cards = [bounds(slots[i].find('slot_plate')) for i in (1, 2, 3, 5, 7, 9, 12, 24)]
     for index, card in enumerate(cards):
-        assert all(separates(card, other) for other in cards[index + 1:])
+        assert all(separates(card, other) for other in cards[index + 1:]), (name, card)
         assert all(separates(card, bounds(menu.find(widget))) for widget in ('dragdrop_belt', 'dragdrop_quick_slots'))
+    panel = bounds(menu.find('./new_inventory_layout/equipment_back'))
+    assert all(panel[0] <= c[0] and c[2] <= panel[2] and panel[1] <= c[1] and c[3] <= panel[3] for c in cards)
+    assert separates(panel, bounds(menu.find('actor_preview')))
+    assert separates(panel, bounds(menu.find('dragdrop_bag')))
 
-portrait = ranks.find('./character_info/icon_static')
-character = ranks.find('./character_info')
-button = ranks.find('profile_button')
-assert int(button.get('x')) == int(character.get('x')) + int(portrait.get('x'))
-assert 0 < int(button.get('y')) - (int(character.get('y')) + int(portrait.get('height'))) <= 12
+rank_layouts = [ET.parse(UI / name) for name in ('pda_ranks.xml', 'pda_ranks_16.xml')]
+for layout in rank_layouts:
+    portrait = layout.find('./character_info/icon_static')
+    button = layout.find('./character_info/profile_button')
+    assert int(button.get('x')) == int(portrait.get('x'))
+    assert 0 < int(button.get('y')) - int(portrait.get('height')) <= 12
+    assert all(layout.find(node) is not None for node in
+               ('profile_viewport', 'profile_weapons', 'profile_back', 'profile_unavailable', 'profile_lock'))

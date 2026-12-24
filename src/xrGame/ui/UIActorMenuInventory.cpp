@@ -48,6 +48,11 @@ void move_item_from_to(u16 from_id, u16 to_id, u16 what_id);
 
 void CUIActorMenu::InitInventoryMode()
 {
+    if (m_inventoryLayout)
+    {
+        m_inventoryLayout->Show(true);
+        m_inventoryLayout->Enable(false);
+    }
 	m_pInventoryBagList->Show(true);
 	m_pInventoryBeltList->Show(true);
 
@@ -55,8 +60,12 @@ void CUIActorMenu::InitInventoryMode()
 	{
 		if (m_pInvList[i])
 			m_pInvList[i]->Show(true);
-        if (m_slotPlates[i]) m_slotPlates[i]->Show(true);
-        if (m_slotLabels[i]) m_slotLabels[i]->Show(true);
+        for (auto* decoration : {m_slotPlates[i], m_slotLabels[i]})
+            if (decoration)
+            {
+                decoration->Show(true);
+                decoration->Enable(false);
+            }
 	}
 	if (m_pQuickSlot)
 	m_pQuickSlot->Show(true);
@@ -73,6 +82,7 @@ void CUIActorMenu::InitInventoryMode()
 
 void CUIActorMenu::DeInitInventoryMode()
 {
+    if (m_inventoryLayout) m_inventoryLayout->Show(false);
     for (u8 i = 1; i <= m_slot_count; ++i)
     {
         if (m_slotPlates[i]) m_slotPlates[i]->Show(false);

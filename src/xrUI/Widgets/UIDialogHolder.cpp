@@ -141,12 +141,21 @@ void CDialogHolder::AddDialogToRender(CUIWindow* pDialog)
 		m_dialogsToRender.push_back(itm);
 
 	pDialog->Show(true);
+	pDialog->BeginOpeningAnimation();
 }
 
 void CDialogHolder::RemoveDialogToRender(CUIWindow* pDialog)
 {
 	dlgItem itm		(pDialog);
 	itm.enabled		= true;
+	const auto pending = std::find(m_dialogsToRender_new.begin(), m_dialogsToRender_new.end(), itm);
+	if (pending != m_dialogsToRender_new.end())
+	{
+		m_dialogsToRender_new.erase(pending);
+		pDialog->Show(false);
+		pDialog->Enable(false);
+		return;
+	}
 	xr_vector<dlgItem>::iterator it = std::find(m_dialogsToRender.begin(),m_dialogsToRender.end(),itm);
 
 	if(it!=m_dialogsToRender.end())
@@ -163,8 +172,11 @@ void CDialogHolder::DoRenderDialogs()
 {
 	xr_vector<dlgItem>::iterator it = m_dialogsToRender.begin();
 	for(; it!=m_dialogsToRender.end();++it){
-		if( (*it).enabled && (*it).wnd != nullptr && (*it).wnd->IsShown() )
-			(*it).wnd->Draw();
+        if (it->enabled && it->wnd && it->wnd->IsShown())
+        {
+            CUIWindow::OpeningAnimationScope opening(*it->wnd);
+            it->wnd->Draw();
+        }
 	}
 }
 
@@ -281,6 +293,7 @@ bool CDialogHolder::IR_UIOnKeyboardPress(int dik)
 	{
 		Fvector2 cp = GetUICursor().GetCursorPosition();
 		EUIMessages action = (dik==MOUSE_1)?WINDOW_LBUTTON_DOWN :(dik==MOUSE_2)?WINDOW_RBUTTON_DOWN:WINDOW_CBUTTON_DOWN;
+		CUIWindow::OpeningAnimationScope opening(*TIR);
 		if (TIR->OnMouseAction(cp.x,cp.y, action))
             return true;
 	}
@@ -319,6 +332,7 @@ bool CDialogHolder::IR_UIOnKeyboardRelease(int dik)
 	{
 		Fvector2 cp = GetUICursor().GetCursorPosition();
 		EUIMessages action = (dik==MOUSE_1)?WINDOW_LBUTTON_UP :(dik==MOUSE_2)?WINDOW_RBUTTON_UP:WINDOW_CBUTTON_UP;
+		CUIWindow::OpeningAnimationScope opening(*TIR);
 		if (TIR->OnMouseAction(cp.x, cp.y, action))
             return true;
 	}
@@ -375,6 +389,7 @@ bool CDialogHolder::IR_UIOnMouseWheel (int direction)
 
 	Fvector2 pos			= GetUICursor().GetCursorPosition();
 
+	CUIWindow::OpeningAnimationScope opening(*TIR);
 	TIR->OnMouseAction		(pos.x,pos.y,(direction>0)?WINDOW_MOUSE_WHEEL_UP:WINDOW_MOUSE_WHEEL_DOWN);
 	return					true;
 }
@@ -388,6 +403,7 @@ bool CDialogHolder::IR_UIOnMouseMove(int dx, int dy)
 	{ 
 		GetUICursor().UpdateCursorPosition(dx, dy);
 		Fvector2 cPos			= GetUICursor().GetCursorPosition();
+		CUIWindow::OpeningAnimationScope opening(*TIR);
 		TIR->OnMouseAction		(cPos.x, cPos.y , WINDOW_MOUSE_MOVE);
 	}else if (TIR->RouteUnconsumedInputToLevel())
 		return TIR->StopAnyMove();

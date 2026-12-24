@@ -12,4 +12,10 @@
   <string id="st_equipment_3"><text>Primary</text></string>
   <string id="st_equipment_5"><text>Binoculars</text></string>
   <string id="st_equipment_7"><text>Secondary</text></string>
+  <string id="st_equipment_heading"><text>Equipment</text></string>
+  <string id="st_equipment_outfit"><text>Armour</text></string>
+  <string id="st_equipment_detector"><text>Detector</text></string>
+  <string id="st_equipment_helmet"><text>Helmet</text></string>
+  <string id="st_equipment_belt"><text>Belt</text></string>
+  <string id="st_equipment_quick"><text>Quick access</text></string>
 </string_table>

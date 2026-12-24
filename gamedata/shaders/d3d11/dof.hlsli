@@ -3,15 +3,6 @@
 
 uniform float4 screen_res;
 
-#ifndef USE_DOF
-
-float3 dof(float2 center)
-{
-    float3 img = s_image.Sample(smp_rtlinear, center).xyz;
-    return img;
-}
-
-#else //	USE_DOF
 
 // x - near y - focus z - far w - sky distance
 float4 dof_params;
@@ -38,6 +29,10 @@ float sampleDepth(float2 center)
 
 float3 dof(float2 center)
 {
+    // Uniform early out: the extra depth and colour taps run only when DOF is active.
+    if (dof_kernel.z <= 0.001f)
+        return s_image.Sample(smp_rtlinear, center).xyz;
+
     // Scale tap offsets based on render target size
     float depth = sampleDepth(center);
     float blur = DOFFactor(depth);
@@ -75,6 +70,5 @@ float3 dof(float2 center)
     return float3(sum / contrib);
 }
 
-#endif //	USE_DOF
 #endif //	DOF_H_INCLUDED
 

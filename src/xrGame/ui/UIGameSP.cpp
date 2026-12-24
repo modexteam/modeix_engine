@@ -91,13 +91,14 @@ public:
 	void Draw() override
 	{
 		using namespace QuestMarkerOptions;
-		DrawQuad(512.f, 384.f, 610.f, 432.f, 0xf0182028, false);
-		DrawQuad(512.f, 168.f, 610.f, 3.f, markerAccent, false);
-		DrawMarker(-0.42f, -0.06f, markerAccent, 125);
+		const float offset = GetWndPos().y * 2.f / UI_BASE_HEIGHT;
+		DrawQuad(512.f, 384.f + GetWndPos().y, 610.f, 432.f, 0xf0182028, false);
+		DrawQuad(512.f, 168.f + GetWndPos().y, 610.f, 3.f, markerAccent, false);
+		DrawMarker(-0.42f, -0.06f + offset, markerAccent, 125);
 
 		auto& font = *UI().Font().pFontSystem;
 		const auto title = g_pStringTable->translate("st_quest_markers_title");
-		DrawMarkerText(font, 0.f, -0.36f, markerAccent, title.c_str());
+		DrawMarkerText(font, 0.f, -0.36f + offset, markerAccent, title.c_str());
 
 		const LPCSTR labels[] = {"st_quest_markers_mode", "st_quest_markers_size",
 			"st_quest_markers_opacity", "st_quest_markers_distance",
@@ -118,10 +119,10 @@ public:
 			const auto label = g_pStringTable->translate(labels[row]);
 			string256 text;
 			xr_sprintf(text, "%s   %s: %s", row == m_row ? ">" : " ", label.c_str(), values[row]);
-			DrawMarkerText(font, 0.08f, -0.28f + row * 0.09f, row == m_row ? markerAccent : 0xffffffff, text);
+			DrawMarkerText(font, 0.08f, -0.28f + offset + row * 0.09f, row == m_row ? markerAccent : 0xffffffff, text);
 		}
 		const auto help = g_pStringTable->translate("st_quest_markers_help");
-		DrawMarkerText(font, 0.f, 0.49f, 0xffc4ced8, help.c_str());
+		DrawMarkerText(font, 0.f, 0.49f + offset, 0xffc4ced8, help.c_str());
 	}
 
 	void DrawMarker(float x, float y, u32 color, int meters)

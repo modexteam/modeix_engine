@@ -592,6 +592,11 @@ void CUIActorMenu::highlight_item_slot(CUICellItem* cell_item)
 	}
 
 	u16 slot_id = item->BaseSlot();
+	if (slot_id > LAST_SLOT)
+		return;
+	if ((slot_id == PISTOL_SLOT || slot_id == PRIMARY_WEAPON_SLOT) && item->cast_weapon() &&
+		m_pInvSlotHighlight[SECONDARY_WEAPON_SLOT])
+		m_pInvSlotHighlight[SECONDARY_WEAPON_SLOT]->Show(true);
 	const static bool pistolsOnly = EngineExternal()[EEngineExternalGame::EnableInventoryPistolSlot];
 	if ((slot_id == INV_SLOT_2 || slot_id == INV_SLOT_3) && !pistolsOnly)
 	{

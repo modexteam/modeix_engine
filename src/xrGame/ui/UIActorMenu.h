@@ -107,6 +107,7 @@ protected:
 	CUIStatic*					m_HelmetOver;
 
 	u8							m_slot_count;
+	CUIWindow* m_inventoryLayout = nullptr;
 	CUIStatic* m_slotPlates[LAST_SLOT + 1]{};
 	CUIStatic* m_slotLabels[LAST_SLOT + 1]{};
 	CUIStatic*					m_pInvSlotHighlight[LAST_SLOT + 1];

@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../xrUI/Widgets/UIWindow.h"
 #include "pch_script.h"
 #include "../xrEngine/XR_IOConsole.h"
 #include "../xrEngine/xr_ioc_cmd.h"
@@ -203,6 +204,7 @@ public:
 extern u32 g_3d_pda;
 extern u32 g_ledge_grab;
 extern u32 g_ledge_grab_debug;
+static xr_token ui_animation_tokens[] = {{"false", 0}, {"true", 1}, {"0", 0}, {"1", 1}, {nullptr, 0}};
 static xr_token game_bool_tokens[] = {{"false", 0}, {"true", 1}, {nullptr, 0}};
 
 class CCC_GameDifficulty : public CCC_Token {
@@ -2444,6 +2446,7 @@ void CCC_RegisterCommands()
 	// game
 	CMD3(CCC_Mask, "g_crouch_toggle", &psActorFlags, AF_CROUCH_TOGGLE);
 	CMD1(CCC_GameDifficulty, "g_game_difficulty");
+	CMD3(CCC_Token, "g_ui_newgen_animation", &g_ui_newgen_animation, ui_animation_tokens);
 	CMD3(CCC_Token, "g_3d_pda", &g_3d_pda, game_bool_tokens);
 	CMD3(CCC_Token, "g_ledge_grab", &g_ledge_grab, game_bool_tokens);
 	CMD3(CCC_Token, "g_ledge_grab_debug", &g_ledge_grab_debug, game_bool_tokens);

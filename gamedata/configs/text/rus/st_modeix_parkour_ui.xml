@@ -12,4 +12,10 @@
   <string id="st_equipment_3"><text>Основное</text></string>
   <string id="st_equipment_5"><text>Бинокль</text></string>
   <string id="st_equipment_7"><text>Второе</text></string>
+  <string id="st_equipment_heading"><text>Экипировка</text></string>
+  <string id="st_equipment_outfit"><text>Броня</text></string>
+  <string id="st_equipment_detector"><text>Детектор</text></string>
+  <string id="st_equipment_helmet"><text>Шлем</text></string>
+  <string id="st_equipment_belt"><text>Пояс</text></string>
+  <string id="st_equipment_quick"><text>Быстрый доступ</text></string>
 </string_table>

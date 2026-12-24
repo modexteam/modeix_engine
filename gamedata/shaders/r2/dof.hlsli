@@ -3,15 +3,6 @@
 
 // #define USE_DOF
 
-#ifndef USE_DOF
-
-float3 dof(float2 center)
-{
-    float3 img = tex2D(s_image, center);
-    return img;
-}
-
-#else //	USE_DOF
 
 // x - near y - focus z - far w - sky distance
 float4 dof_params;
@@ -32,6 +23,10 @@ float DOFFactor(float depth)
     #define EPSDEPTH 0.0001h
 float3 dof(float2 center)
 {
+    // Uniform early out: the extra depth and colour taps run only when DOF is active.
+    if (dof_kernel.z <= 0.001f)
+        return tex2D(s_image, center).xyz;
+
     // Scale tap offsets based on render target size
     float depth = tex2D(s_position, center).z;
     if (depth <= EPSDEPTH)
@@ -197,6 +192,5 @@ float3	dof(float2 center)
         return 	float3	(sum/contrib);
 }
 /**/
-#endif //	USE_DOF
 
 #endif //	DOF_H_INCLUDED

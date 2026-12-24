@@ -151,6 +151,7 @@ public:
 	
 	IC CUIActorMenu&	ActorMenu				() const { return *m_ActorMenu; }
 	IC CUIPdaWnd&		PdaMenu					() const { return *m_PdaMenu;   }
+			bool IsInventoryOpen() const;
 			bool		ShowActorMenu			();
 			void		HideActorMenu			();
 			void		UpdateActorMenu			(); //Alundaio
