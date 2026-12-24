@@ -5,6 +5,7 @@ class CUIFrameWindow;
 class CUIFrameLineWnd;
 class CUIAnimatedStatic;
 class CUIStatic;
+class CUI3tButton;
 class CUICharacterInfo;
 class CUIScrollView;
 class CUIXml;
@@ -31,9 +32,17 @@ protected:
 	void					AddStalkerItem		(CUIXml* xml, int num, CSE_ALifeTraderAbstract* t);
 	void					AddActorItem		(CUIXml* xml, int num, CSE_ALifeTraderAbstract* t);
 
+	// Profile button (opens full NPC profile in PDA tab)
+	CUI3tButton*			UIProfileButton = nullptr;
+	u16						m_selectedHumanID = u16(-1);
+	// Separator lines between bio sections
+	CUIStatic*				UIBioSeparator1 = nullptr;
+	CUIStatic*				UIBioSeparator2 = nullptr;
+
 public:
 	CUIScrollView&			GetTopList			()			{return *UIList;}
 	void					ShowHumanInfo		(u16 id);
+	void					ShowProfile			(u16 id);
 	virtual void			Reset				();
 };
 

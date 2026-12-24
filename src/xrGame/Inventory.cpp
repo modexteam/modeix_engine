@@ -748,9 +748,10 @@ bool CInventory::Action(u16 cmd, u32 flags)
 	case kWPN_4:
 	case kWPN_5:
 	case kWPN_6:
+	case kWPN_7:
 		{
 			b_send_event = true;
-			if (cmd == kWPN_6 && !IsGameTypeSingleCompatible()) return false;
+			if (cmd == kWPN_7 && !IsGameTypeSingleCompatible()) return false;
 			
 			u16 slot = u16(cmd - kWPN_1 + 1);
 			if ( flags & CMD_START )

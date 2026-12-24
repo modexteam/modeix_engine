@@ -141,6 +141,16 @@ shared_str CCharacterInfo::Bio() const
 	return 	m_SpecificCharacter.Bio();
 }
 
+int CCharacterInfo::HoursInZone() const
+{
+	return m_SpecificCharacter.HoursInZone();
+}
+
+bool CCharacterInfo::IsProfilePrivate() const
+{
+	return m_SpecificCharacter.IsProfilePrivate();
+}
+
 void CCharacterInfo::SetRank (CHARACTER_RANK_VALUE rank)
 {
 	m_CurrentRank.set(rank);

@@ -106,10 +106,12 @@ public:
 #ifdef XRGAME_EXPORTS
 	shared_str					Profile()			const;
 	LPCSTR						Name()				const;
-	shared_str					Bio()				const;
+	shared_str			Bio()				const;
+	int					HoursInZone()		const;
+	bool				IsProfilePrivate()	const;
 
 
-	const CHARACTER_COMMUNITY&	Community()			const	{ return m_CurrentCommunity;  }
+	const CHARACTER_COMMUNITY&	Community()		const	{ return m_CurrentCommunity;  }
 	const CHARACTER_RANK&		Rank()				const	{ return m_CurrentRank;       }
 	const CHARACTER_REPUTATION&	Reputation()		const	{ return m_CurrentReputation; }
 	float						Sympathy()			const	{ return m_Sympathy; }

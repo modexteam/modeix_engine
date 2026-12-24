@@ -195,6 +195,9 @@
 	<string id="kb_weapon6">
 		<text>Оружие 6</text>
 	</string>
+	<string id="kb_weapon7">
+		<text>Оружие 7</text>
+	</string>
 	<string id="kb_wpn_next">
 		<text>Сменить тип патронов</text>
 	</string>

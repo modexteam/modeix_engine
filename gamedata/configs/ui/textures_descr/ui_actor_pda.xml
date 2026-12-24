@@ -185,6 +185,7 @@
 	    <texture id="ui_inGame2_pda_ranking_icon_over_r"    x="921" y="195" width="2" height="2" />
 	    <texture id="ui_inGame2_pda_ranking_icon_over_rb"   x="921" y="212" width="2" height="2" />
 
+	    <texture id="ui_inGame2_pda_ranking_center_caption"         x="197" y="1" width="100" height="27" />
 	    <texture id="ui_inGame2_pda_ranking_center_caption_b"       x="197" y="1" width="3" height="27" />
 	    <texture id="ui_inGame2_pda_ranking_center_caption_back"    x="200" y="1" width="12" height="27" />
 	    <texture id="ui_inGame2_pda_ranking_center_caption_e"       x="289" y="1" width="8" height="27" />

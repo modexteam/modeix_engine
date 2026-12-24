@@ -132,6 +132,21 @@ void CSpecificCharacter::load_shared	(LPCSTR)
 
 	data()->m_critical_wound_weights= pXML->Read("critical_wound_weights", 0, "1");
 
+	// Optional: hours spent in the Zone
+	if (pXML->NavigateToNode("hours", 0))
+		data()->m_hours_in_zone = pXML->ReadInt("hours", 0, -1);
+	else
+		data()->m_hours_in_zone = -1;
+
+	// Optional: whether this profile is private (true = hidden from other stalkers)
+	if (pXML->NavigateToNode("private", 0))
+	{
+		LPCSTR privStr = pXML->Read("private", 0, "false");
+		data()->m_profile_private = (xr_strcmp(privStr, "true") == 0);
+	}
+	else
+		data()->m_profile_private = false;
+
 #endif
 
 	data()->m_sVisual		= pXML->Read("visual", 0, "");

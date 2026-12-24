@@ -34,6 +34,7 @@ enum EGameActions
 	kWPN_4,
 	kWPN_5,
 	kWPN_6,
+	kWPN_7,
 	kARTEFACT,
 	kWPN_NEXT,
 	kWPN_FIRE,

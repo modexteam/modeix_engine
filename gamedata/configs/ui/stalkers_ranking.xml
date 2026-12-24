@@ -1,0 +1,103 @@
+<w>
+	<main_wnd x="0" y="0" width="1024" height="768"/>
+
+	<chicon_frame_window x="35" y="245" width="480" height="463">
+		<texture>ui_inGame2_pda_buttons_background</texture>
+	</chicon_frame_window>
+
+	<chicon_frame_line x="7" y="7" width="466" height="23" vertical="0">
+		<texture>ui_inGame2_pda_ranking_center_caption</texture>
+		<auto_static x="7" y="0" width="452" height="23">
+			<text align="c" vert_align="c" font="letterica16" r="200" g="200" b="200">stalkers_ranking_caption</text>
+		</auto_static>
+	</chicon_frame_line>
+
+	<character_info x="10" y="35" width="460" height="420"/>
+
+	<profile_button x="350" y="420" width="100" height="28">
+		<texture>ui_button_main02</texture>
+		<text align="c" vert_align="c" font="letterica16" r="200" g="200" b="200">st_profile</text>
+		<text_color>
+			<e r="220" g="220" b="220"/>
+			<t r="0" g="0" b="0"/>
+			<d r="135" g="123" b="116"/>
+			<h r="0" g="0" b="0"/>
+		</text_color>
+	</profile_button>
+
+	<!-- Minimalist separator lines between biography sections -->
+	<bio_separator_1 x="20" y="250" width="440" height="1">
+		<texture>ui_inGame2_pda_line_horizontal</texture>
+	</bio_separator_1>
+	<bio_separator_2 x="20" y="310" width="440" height="1">
+		<texture>ui_inGame2_pda_line_horizontal</texture>
+	</bio_separator_2>
+
+	<info_frame_window x="530" y="245" width="460" height="463">
+		<texture>ui_inGame2_pda_buttons_background</texture>
+	</info_frame_window>
+
+	<info_frame_line x="7" y="7" width="446" height="23" vertical="0">
+		<texture>ui_inGame2_pda_ranking_center_caption</texture>
+		<a_static x="400" y="2" width="20" height="20"/>
+	</info_frame_line>
+
+	<list x="10" y="35" width="440" height="418" always_show_scroll="0"/>
+
+	<left_auto/>
+	<right_auto/>
+
+	<stalkers_list>
+		<no_items x="10" y="5" width="430" height="20">
+			<text_1 x="0" y="0" width="30" height="20">
+				<text font="letterica16" color="ui_3"/>
+			</text_1>
+			<text_2 x="30" y="0" width="300" height="20">
+				<text font="letterica16" color="ui_3">st_no_stalkers</text>
+			</text_2>
+			<text_3 x="340" y="0" width="80" height="20">
+				<text font="letterica16" color="ui_3" align="r"/>
+			</text_3>
+			<auto/>
+		</no_items>
+
+		<item_human x="0" y="0" width="430" height="22">
+			<text_1 x="0" y="0" width="30" height="22">
+				<text font="letterica16" color="ui_3"/>
+			</text_1>
+			<text_2 x="30" y="0" width="300" height="22">
+				<text font="letterica16" r="170" g="170" b="170" a="160"/>
+			</text_2>
+			<text_3 x="340" y="0" width="80" height="22">
+				<text font="letterica16" color="ui_3" align="r"/>
+			</text_3>
+			<auto/>
+		</item_human>
+
+		<item_actor x="0" y="0" width="430" height="22">
+			<text_1 x="0" y="0" width="30" height="22">
+				<text font="letterica16" color="ui_2"/>
+			</text_1>
+			<text_2 x="30" y="0" width="300" height="22">
+				<text font="letterica16" r="238" g="153" b="26" a="200"/>
+			</text_2>
+			<text_3 x="340" y="0" width="80" height="22">
+				<text font="letterica16" color="ui_2" align="r"/>
+			</text_3>
+			<auto/>
+		</item_actor>
+
+		<item_ellipsis x="0" y="0" width="430" height="22">
+			<text_1 x="0" y="0" width="30" height="22">
+				<text font="letterica16" color="ui_3"/>
+			</text_1>
+			<text_2 x="30" y="0" width="300" height="22">
+				<text font="letterica16" color="ui_3">...</text>
+			</text_2>
+			<text_3 x="340" y="0" width="80" height="22">
+				<text font="letterica16" color="ui_3" align="r"/>
+			</text_3>
+			<auto/>
+		</item_ellipsis>
+	</stalkers_list>
+</w>

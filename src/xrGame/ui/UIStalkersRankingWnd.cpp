@@ -12,7 +12,9 @@
 #include "../Level.h"
 #include "../PDA.h"
 #include "../Actor.h"
+#include "../../xrUI/Widgets/UI3tButton.h"
 #include "../../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
+#include "../../xrServerEntities/specific_character.h"
 
 #define		STALKERS_RANKING_XML			"stalkers_ranking.xml"
 #define		STALKERS_RANKING_CHARACTER_XML	"stalkers_ranking_character.xml"
@@ -69,7 +71,32 @@ void CUIStalkersRankingWnd::Init()
 	UICharacterInfo->InitCharacterInfo	(Fvector2().set(0,0),UICharacterWindow->GetWndSize(), STALKERS_RANKING_CHARACTER_XML);
 
 	xml_init.InitAutoStaticGroup		(uiXml, "left_auto",	0,			UIInfoFrame);
-	xml_init.InitAutoStaticGroup		(uiXml, "right_auto",	0,			UICharIconFrame);
+	xml_init.InitAutoStaticGroup		(uiXml, "right_auto",	0,		UICharIconFrame);
+
+	// Profile button — opens full NPC profile tab
+	if (uiXml.NavigateToNode("profile_button", 0))
+	{
+		UIProfileButton = xr_new<CUI3tButton>();
+		UIProfileButton->SetAutoDelete(true);
+		UICharIconFrame->AttachChild(UIProfileButton);
+		xml_init.Init3tButton(uiXml, "profile_button", 0, UIProfileButton);
+	}
+
+	// Minimalist separator lines between biography sections
+	if (uiXml.NavigateToNode("bio_separator_1", 0))
+	{
+		UIBioSeparator1 = xr_new<CUIStatic>();
+		UIBioSeparator1->SetAutoDelete(true);
+		UICharIconFrame->AttachChild(UIBioSeparator1);
+		xml_init.InitStatic(uiXml, "bio_separator_1", 0, UIBioSeparator1);
+	}
+	if (uiXml.NavigateToNode("bio_separator_2", 0))
+	{
+		UIBioSeparator2 = xr_new<CUIStatic>();
+		UIBioSeparator2->SetAutoDelete(true);
+		UICharIconFrame->AttachChild(UIBioSeparator2);
+		xml_init.InitStatic(uiXml, "bio_separator_2", 0, UIBioSeparator2);
+	}
 }
 
 
@@ -138,6 +165,49 @@ void CUIStalkersRankingWnd::FillList()
 void CUIStalkersRankingWnd::ShowHumanInfo(u16 id)
 {
 	UICharacterInfo->InitCharacter(id);
+	m_selectedHumanID = id;
+
+	// Show/hide profile button based on the NPC's <private> flag.
+	if (UIProfileButton)
+	{
+		bool canShow = true;
+		CSE_ALifeTraderAbstract* t = ch_info_get_from_id(id);
+		if (t)
+		{
+			CSpecificCharacter sc;
+			sc.Load(t->m_ArchiveHeader.m_SpecificCharacterId);
+			canShow = !sc.IsProfilePrivate();
+		}
+		UIProfileButton->Show(canShow);
+		UIProfileButton->Enable(canShow);
+	}
+}
+
+void CUIStalkersRankingWnd::ShowProfile(u16 id)
+{
+	// Open a dedicated profile tab in the PDA.
+	// The profile tab renders: 3D model, carried weapon, rank, reputation,
+	// community, hours in zone, and biography.
+	// Implementation delegates to the PDA window's profile handler.
+	CSE_ALifeTraderAbstract* t = ch_info_get_from_id(id);
+	if (!t)
+		return;
+
+	// Check <private> flag — if private, show "profile unavailable" icon.
+	CSpecificCharacter sc;
+	sc.Load(t->m_ArchiveHeader.m_SpecificCharacterId);
+	if (sc.IsProfilePrivate())
+	{
+		// Show locked / unavailable icon overlay
+		Msg("* PDA: Profile for %s is private/unavailable", t->m_character_name.c_str());
+		return;
+	}
+
+	Msg("* PDA: Opening profile for %s (rank=%d, hours=%d)",
+		t->m_character_name.c_str(), t->m_rank, sc.HoursInZone());
+
+	// TODO: Integrate with PDA tab system to show full profile view
+	// with 3D model render, weapon list, rank/reputation bars.
 }
 
 void CUIStalkersRankingWnd::AddStalkerItem(CUIXml* xml, int num, CSE_ALifeTraderAbstract* t)

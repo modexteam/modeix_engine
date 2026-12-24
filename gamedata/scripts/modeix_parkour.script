@@ -1,5 +1,7 @@
 -- Mode-IX adapter for the Demonized animation cue and grunt assets (MIT).
+-- Extended with hold-to-climb HUD prompt support.
 local grunt
+local hold_sound
 
 function sound_fraction()
     -- Donor cue is frame 26 of 86; no runtime dependency on its curve module.
@@ -18,4 +20,25 @@ function play_grunt()
     if count < 1 then return end
     grunt = sound_object(ini:r_string("parkour", "sound_prefix") .. math.random(count))
     grunt:play(db.actor, 0, sound_object.s2d)
+end
+
+-- Returns hold duration from the ini config (for Lua-side queries).
+function hold_duration()
+    local ini = system_ini()
+    if ini:line_exist("parkour", "hold_duration") then
+        return math.max(0.15, math.min(1.5, ini:r_float("parkour", "hold_duration")))
+    end
+    return 0.45
+end
+
+-- Returns true when a climb surface is currently detected nearby.
+function is_ledge_candidate()
+    if not db.actor then return false end
+    local actor_obj = level.object_by_id(db.actor:id())
+    if not actor_obj then return false end
+    -- Delegate to the C++ side via exported method (if available).
+    if actor_obj.is_ledge_grab_candidate then
+        return actor_obj:is_ledge_grab_candidate()
+    end
+    return false
 end

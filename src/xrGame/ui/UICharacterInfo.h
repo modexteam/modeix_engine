@@ -49,6 +49,10 @@ protected:
 		eReputationCaption,
 		eRelation,
 		eRelationCaption,
+		eHours,
+		eHoursCaption,
+		eSeparator1,
+		eSeparator2,
 		
 		eMaxCaption
 	};

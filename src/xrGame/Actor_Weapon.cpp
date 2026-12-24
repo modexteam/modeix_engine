@@ -143,10 +143,11 @@ void CActor::SetWeaponHideState (u16 State, bool bSet)
 }
 
 static	u16 BestWeaponSlots [] = {
-	INV_SLOT_3		,		// 2
-	INV_SLOT_2		,		// 1
-	GRENADE_SLOT	,		// 3
-	KNIFE_SLOT		,		// 0
+	INV_SLOT_3		,		// primary weapon
+	INV_SLOT_2		,		// pistol
+	INV_SLOT_4		,		// secondary weapon
+	GRENADE_SLOT	,		// grenade
+	KNIFE_SLOT		,		// knife
 };
 
 void CActor::SelectBestWeapon(CObject* O)

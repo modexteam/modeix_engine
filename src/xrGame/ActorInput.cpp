@@ -947,10 +947,11 @@ BOOL CActor::HUDview()const
 
 static	u16 SlotsToCheck [] = {
 		KNIFE_SLOT		,		// 0
-		INV_SLOT_2		,		// 1
-		INV_SLOT_3		,		// 2
-		GRENADE_SLOT	,		// 3
-		ARTEFACT_SLOT	,		// 10
+		INV_SLOT_2		,		// 1  (pistol)
+		INV_SLOT_3		,		// 2  (primary weapon)
+		INV_SLOT_4		,		// 3  (secondary weapon)
+		GRENADE_SLOT	,		// 4
+		ARTEFACT_SLOT	,		// 5
 };
 
 void	CActor::OnNextWeaponSlot()

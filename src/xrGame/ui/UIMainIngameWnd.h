@@ -16,6 +16,7 @@ class	CInventoryItem;
 class	CUIHudStatesWnd;
 class	CUIMotionIcon;
 class	CUIStackPanel;
+class	CUIParkourIndicator;
 
 class CUIMainIngameWnd: public CUIWindow  
 {
@@ -64,6 +65,7 @@ public:
 	CUIStackPanel* UIStackPanelIndicators;
 
 	CUIHudStatesWnd*	m_ui_hud_states;
+	CUIParkourIndicator* m_parkourIndicator = nullptr;
 
 public:
 		void			ShowZoneMap(bool status);

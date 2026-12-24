@@ -50,6 +50,7 @@
 
 #include "game_cl_capture_the_artefact.h"
 #include "UIHudStatesWnd.h"
+#include "UIParkourIndicator.h"
 #include "UIActorMenu.h"
 
 void test_draw	();
@@ -321,6 +322,15 @@ void CUIMainIngameWnd::Init()
 	m_ui_hud_states->SetAutoDelete			(true);
 	AttachChild								(m_ui_hud_states);
 	m_ui_hud_states->InitFromXml			(uiXml, "hud_states");
+
+	// Parkour HUD indicator (prompt + hold-progress wheel)
+	m_parkourIndicator						= xr_new<CUIParkourIndicator>();
+	m_parkourIndicator->SetAutoDelete		(true);
+	AttachChild								(m_parkourIndicator);
+	if (uiXml.NavigateToNode("parkour_indicator", 0))
+		m_parkourIndicator->Init			(&uiXml, "parkour_indicator");
+	else
+		m_parkourIndicator->Show			(false);
 
 	for(int i=0; i<4; i++)
 	{

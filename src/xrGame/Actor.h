@@ -692,7 +692,10 @@ private:
 	bool TryStartLedgeGrab();
 	bool UpdateLedgeGrab(float dt);
 	void CancelLedgeGrab();
+	// Probe whether a climb is currently possible (for HUD indicator).
+	bool ProbeLedgeGrab();
 	bool m_ledgeGrabActive = false;
+	bool m_ledgeGrabCandidate = false; // true when a valid ledge is detected nearby
 	u32 m_ledgeGrabNextRetry = 0;
 	float m_ledgeGrabElapsed = 0.f;
 	float m_ledgeGrabDuration = 0.7f;
@@ -701,8 +704,14 @@ private:
 	Fvector m_ledgeGrabPath[4]{};
 	Fvector m_ledgeGrabGrip{};
 	Fbox m_ledgeGrabBox{};
+	// Hold-to-climb: accumulates while SPACE is held near a valid ledge.
+	float m_ledgeGrabHoldTime = 0.f;
+	float m_ledgeGrabHoldRequired = 0.45f;
+	bool m_ledgeGrabHoldPending = false;
 public:
 	float LedgeGrabProgress() const;
+	float LedgeGrabHoldProgress() const; // 0..1 hold progress, -1 if not holding
+	bool IsLedgeGrabCandidate() const { return m_ledgeGrabCandidate; }
 	const Fvector& LedgeGrabGripPoint() const { return m_ledgeGrabGrip; }
 			void			g_Physics		(Fvector& accel, float jump, float dt);
 	virtual void			ForceTransform	(const Fmatrix &m);

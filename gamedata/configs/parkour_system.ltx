@@ -6,8 +6,29 @@ clearance_step = 0.10
 landing_gap = 0.06
 duration = 1.20
 duration_per_meter = 0.18
+
+; --- Hold-to-climb ---
+; How long SPACE must be held near a valid ledge before the climb begins (seconds).
+hold_duration = 0.45
+; Speed of the HUD prompt fade-in/out (higher = snappier).
+prompt_fade_speed = 6.0
+
+; --- HUD progress wheel ---
+; Scale multiplier for the hold-progress wheel radius.
+wheel_radius_scale = 1.0
+
+; --- Narrow / dynamic surface support ---
+; Minimum wall width (m) accepted for fence-like geometry (narrow surfaces).
+min_wall_width = 0.08
+; Also consider dynamic objects (destroyable_object) as valid climb surfaces.
+allow_dynamic_surfaces = true
+
+; --- Camera ---
 camera_motion = camera_effects\modeix_ledge_climb.anm
 camera_strength = 0.30
+; Gentle downward camera tilt during climb (0 = no tilt, 1 = full downward).
+camera_look_down = 0.25
+
 hands_omf = anomaly_weapons\hud_hands_animation\climbing_in
 hands_motion = climbing_in
 ; Optional override visual, otherwise use the current Mode-IX HUD hands.

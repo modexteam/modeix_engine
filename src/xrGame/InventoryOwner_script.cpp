@@ -28,8 +28,9 @@ void CInventoryOwner::script_register(lua_State *L)
 			[
 				luabind::value("NO_ACTIVE_SLOT", NO_ACTIVE_SLOT),
 				luabind::value("KNIFE_SLOT", KNIFE_SLOT),
-				luabind::value("INV_SLOT_2", INV_SLOT_2),
+			luabind::value("INV_SLOT_2", INV_SLOT_2),
 				luabind::value("INV_SLOT_3", INV_SLOT_3),
+				luabind::value("INV_SLOT_4", INV_SLOT_4),
 				luabind::value("GRENADE_SLOT", GRENADE_SLOT),
 				luabind::value("BINOCULAR_SLOT", BINOCULAR_SLOT),
 				luabind::value("BOLT_SLOT", BOLT_SLOT),

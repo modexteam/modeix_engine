@@ -47,6 +47,11 @@ struct SSpecificCharacterData : CSharedResource
 	mutable bool m_upgrade_mechanic;
 
 	xr_string	m_critical_wound_weights;
+
+	// Time in the Zone (hours). Optional; -1 = not specified.
+	int			m_hours_in_zone = -1;
+	// Whether this stalker's profile is publicly viewable. Optional; true by default.
+	bool		m_profile_private = false;
 #endif
 	shared_str	m_terrain_sect;
 
@@ -159,6 +164,9 @@ public:
 	int							crouch_type				() const ;
 	bool						upgrade_mechanic		() const ;
 	LPCSTR						critical_wound_weights	() const ;
+
+	int							HoursInZone				() const	{return data()->m_hours_in_zone;}
+	bool						IsProfilePrivate		() const	{return data()->m_profile_private;}
 
 	const shared_str&			IconName				() const	{return data()->m_icon_name;};
 #endif

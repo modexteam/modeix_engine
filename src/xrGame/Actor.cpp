@@ -15,6 +15,7 @@
 #include "CameraFirstEye.h"
 #include "EffectorBobbing.h"
 #include "ActorEffector.h"
+#include "ParkourSettings.h"
 #include "EffectorZoomInertion.h"
 #include "SleepEffector.h"
 #include "character_info.h"
@@ -1116,6 +1117,39 @@ void CActor::g_Physics			(Fvector& _accel, float jump, float dt)
 	if(m_hit_slowmo<0)			m_hit_slowmo = 0.f;
 
 	accel.mul					(1.f-m_hit_slowmo);
+	// Parkour hold-to-climb: probe for nearby ledges and accumulate hold time.
+	if (g_ledge_grab && g_Alive() && !m_ledgeGrabActive && Local() && HUDview() && cam_active == eacFirstEye)
+	{
+		m_ledgeGrabCandidate = ProbeLedgeGrab();
+		if (m_ledgeGrabCandidate)
+		{
+			m_ledgeGrabHoldRequired = ParkourSettings::HoldDuration();
+			// If jump (SPACE) is currently held, accumulate hold time.
+			if (mstate_real & mcJump)
+			{
+				m_ledgeGrabHoldTime += dt;
+				if (m_ledgeGrabHoldTime >= m_ledgeGrabHoldRequired)
+				{
+					m_ledgeGrabHoldTime = 0.f;
+					TryStartLedgeGrab();
+				}
+			}
+			else
+			{
+				m_ledgeGrabHoldTime = 0.f;
+			}
+		}
+		else
+		{
+			m_ledgeGrabHoldTime = 0.f;
+		}
+	}
+	else if (!m_ledgeGrabActive)
+	{
+		m_ledgeGrabCandidate = false;
+		m_ledgeGrabHoldTime = 0.f;
+	}
+
 	if (UpdateLedgeGrab(dt))
 		return;
 

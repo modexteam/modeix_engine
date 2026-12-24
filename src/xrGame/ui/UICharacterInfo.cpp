@@ -86,6 +86,14 @@ void CUICharacterInfo::InitCharacterInfo(Fvector2 pos, Fvector2 size, CUIXml* xm
 	Init_StrInfoItem( *xml_doc, "relation_caption",  eRelationCaption   );
 	Init_StrInfoItem( *xml_doc, "relation_static",   eRelation          );
 
+	// Hours in zone (optional field from <hours> in character_desc XML)
+	Init_StrInfoItem( *xml_doc, "hours_caption",     eHoursCaption      );
+	Init_StrInfoItem( *xml_doc, "hours_static",      eHours             );
+
+	// Minimalist separator lines between biography sections
+	Init_IconInfoItem( *xml_doc, "separator_1",      eSeparator1        );
+	Init_IconInfoItem( *xml_doc, "separator_2",      eSeparator2        );
+
 	if (xml_doc->NavigateToNode("biography_list", 0))
 	{
 		pUIBio = new CUIScrollView();
@@ -177,6 +185,25 @@ void CUICharacterInfo::SetCharacterProfile(u16 id, LPCSTR name, const CCharacter
 	if (m_icons[eReputation])
 	{
 		m_icons[eReputation]->TextItemControl()->SetTextST(GetReputationAsText(chInfo.Reputation().value()));
+	}
+
+	// Hours in Zone (optional <hours> field)
+	if (m_icons[eHours])
+	{
+		const int hours = chInfo.HoursInZone();
+		if (hours >= 0)
+		{
+			string32 buf;
+			xr_sprintf(buf, sizeof(buf), "%d", hours);
+			m_icons[eHours]->TextItemControl()->SetText(buf);
+			if (m_icons[eHoursCaption]) m_icons[eHoursCaption]->Show(true);
+			m_icons[eHours]->Show(true);
+		}
+		else
+		{
+			if (m_icons[eHoursCaption]) m_icons[eHoursCaption]->Show(false);
+			m_icons[eHours]->Show(false);
+		}
 	}
 
 	// Bio
@@ -291,6 +318,7 @@ void CUICharacterInfo::ResetAllStrings()
 	if(m_icons[eCommunity])		m_icons[eCommunity]->TextItemControl()->SetText("");
 	if(m_icons[eReputation])	m_icons[eReputation]->TextItemControl()->SetText("");
 	if(m_icons[eRelation])		m_icons[eRelation]->TextItemControl()->SetText("");
+	if(m_icons[eHours])			m_icons[eHours]->TextItemControl()->SetText("");
 }
 
 void CUICharacterInfo::UpdateRelation()

@@ -21,12 +21,20 @@ namespace
 {
 class CIxLedgeCamera : public CAnimatorCamLerpEffectorConst
 {
+    float m_lookDown = 0.25f;
 public:
+    void SetLookDown(float v) { m_lookDown = v; }
     BOOL ProcessCam(SCamEffectorInfo& info) override
     {
         const Fvector position = info.p;
         const BOOL result = CAnimatorCamLerpEffectorConst::ProcessCam(info);
         info.p = position; // Native movement already accounts for the climb's translation.
+        // Gentle downward look during climb to reveal the grip point.
+        if (m_lookDown > 0.001f)
+        {
+            info.d.y -= m_lookDown * 0.15f;
+            info.d.normalize_safe();
+        }
         return result;
     }
 };
@@ -45,7 +53,7 @@ bool IxLedgeSolidTriangle(int id)
 }
 
 bool IxLedgeSurface(CDB::COLLIDER& query, const Fvector& from, const Fvector& direction, float length,
-    float& distance, Fvector& normal)
+    float& distance, Fvector& normal, CActor* actor = nullptr)
 {
     auto& space = Level().ObjectSpace;
     query.ray_query(space.GetStaticModel(), from, direction, length);
@@ -53,13 +61,40 @@ bool IxLedgeSurface(CDB::COLLIDER& query, const Fvector& from, const Fvector& di
     for (const auto& hit : query.r_vec())
         if (hit.range >= 0.f && (!nearest || hit.range < nearest->range) && IxLedgeSolidTriangle(hit.id))
             nearest = &hit;
-    if (!nearest)
+
+    // Dynamic object support: also raycast dynamic collisions (destroyable_object).
+    float dynDistance = distance;
+    Fvector dynNormal;
+    bool hasDyn = false;
+    if (ParkourSettings::AllowDynamicSurfaces() && actor)
+    {
+        collide::rq_result dynHit;
+        if (space.RayPick(from, direction, length, collide::rqtObject, dynHit, actor))
+        {
+            hasDyn = true;
+            dynDistance = dynHit.range;
+            dynNormal.set(0.f, 0.f, -1.f); // Approximate normal from ray direction
+            // Use the triangle normal from the dynamic object if available.
+            if (dynHit.element)
+                dynNormal.invert(direction);
+        }
+    }
+
+    if (!nearest && !hasDyn)
         return false;
 
-    normal.mknormal(nearest->verts[0], nearest->verts[1], nearest->verts[2]);
-    if (normal.dotproduct(direction) > 0.f)
-        normal.invert();
-    distance = nearest->range;
+    if (nearest && (!hasDyn || nearest->range <= dynDistance))
+    {
+        normal.mknormal(nearest->verts[0], nearest->verts[1], nearest->verts[2]);
+        if (normal.dotproduct(direction) > 0.f)
+            normal.invert();
+        distance = nearest->range;
+    }
+    else
+    {
+        normal = dynNormal;
+        distance = dynDistance;
+    }
     return true;
 }
 
@@ -170,7 +205,7 @@ bool CActor::TryStartLedgeGrab()
         ground.y += 0.12f;
         float depth;
         if (_abs(velocity.y) > 1.25f ||
-            !IxLedgeSurface(rayQuery, ground, down, 0.34f, depth, normal) || normal.y < 0.65f)
+            !IxLedgeSurface(rayQuery, ground, down, 0.34f, depth, normal, this) || normal.y < 0.65f)
         {
             if (g_ledge_grab_debug)
                 Msg("* Ledge grab: no nearby ground support (vertical speed %.2f m/s)", velocity.y);
@@ -245,7 +280,7 @@ bool CActor::TryStartLedgeGrab()
                 probe.mad(start, forward, wallDistance + bodyReach + 0.08f + float(i) * 0.12f);
                 probe.y += ixLedgeMaxRise + 0.02f;
                 float depth;
-                if (!IxLedgeSurface(rayQuery, probe, down, ixLedgeMaxRise - ixLedgeMinRise + 0.02f, depth, normal) || normal.y < 0.866f)
+                if (!IxLedgeSurface(rayQuery, probe, down, ixLedgeMaxRise - ixLedgeMinRise + 0.02f, depth, normal, this) || normal.y < 0.866f)
                     continue;
                 Fvector end = probe;
                 end.y -= depth - ixLedgeFloorGap;
@@ -265,7 +300,7 @@ bool CActor::TryStartLedgeGrab()
                 grip.mad(start, forward, edgeDistance + 0.09f / alignment);
                 grip.y = end.y + 0.17f;
                 float gripDepth;
-                if (!IxLedgeSurface(rayQuery, grip, down, 0.36f, gripDepth, normal) || normal.y < 0.866f)
+                if (!IxLedgeSurface(rayQuery, grip, down, 0.36f, gripDepth, normal, this) || normal.y < 0.866f)
                 {
                     rejection = "no support immediately behind the lip";
                     continue;
@@ -278,7 +313,7 @@ bool CActor::TryStartLedgeGrab()
                     {
                         Fvector side{end.x + float(x) * radius * 0.65f, end.y + 0.12f, end.z + float(z) * radius * 0.65f};
                         float sideDepth;
-                        if (!IxLedgeSurface(rayQuery, side, down, 0.31f, sideDepth, normal) || normal.y < 0.866f || _abs(sideDepth - 0.18f) > 0.10f)
+                        if (!IxLedgeSurface(rayQuery, side, down, 0.31f, sideDepth, normal, this) || normal.y < 0.866f || _abs(sideDepth - 0.18f) > 0.10f)
                             supported = false;
                     }
                 if (!supported)
@@ -317,6 +352,7 @@ bool CActor::TryStartLedgeGrab()
                     effect->SetType(eCELedgeGrab);
                     effect->SetCyclic(false);
                     effect->SetFactor(ParkourSettings::Number("camera_strength", 0.30f, 0.f, 1.f));
+                    effect->SetLookDown(ParkourSettings::CameraLookDown());
                     effect->Start(ixLedgeCamera);
                     Cameras().AddCamEffector(effect);
                     if (g_ledge_grab_debug)
@@ -407,4 +443,89 @@ bool CActor::UpdateLedgeGrab(float dt)
             Msg("* Ledge grab: landed");
     }
     return true;
+}
+
+// ------------------------------------------------------------------
+// Probe whether a climb is possible (used for HUD parkour indicator).
+// Runs the same detection as TryStartLedgeGrab but does not start the climb.
+bool CActor::ProbeLedgeGrab()
+{
+    if (m_ledgeGrabActive)
+        return true;
+    if (!g_ledge_grab)
+        return false;
+    if (!IsGameTypeSingle() || !Local() || !g_Alive() || Holder() ||
+        Level().IsDemoPlay() || Level().CurrentControlEntity() != this || !HUDview() || cam_active != eacFirstEye ||
+        (mstate_real & (mcClimb | mcCrouch)) || (CurrentGameUI() && CurrentGameUI()->TopInputReceiver()))
+        return false;
+
+    auto* movement = character_physics_support()->movement();
+    if (!movement->CharacterExist() || movement->bNonInteractiveMode)
+        return false;
+
+    const float ixLedgeMinRise = ParkourSettings::Number("min_height", 0.65f, 0.25f, 2.5f);
+    const float ixLedgeMaxRise = ParkourSettings::Number("max_height", 3.10f, ixLedgeMinRise, 3.5f);
+    const float ixLedgeReach = ParkourSettings::Number("reach", 1.45f, 0.3f, 2.f);
+    const float ixLedgeFloorGap = ParkourSettings::Number("landing_gap", 0.06f, 0.02f, 0.12f);
+    Fvector start;
+    movement->GetPosition(start);
+    const Fbox box = movement->Box();
+    const float radius = _max((box.max.x - box.min.x) * 0.5f, (box.max.z - box.min.z) * 0.5f);
+    CDB::COLLIDER rayQuery;
+    rayQuery.ray_options(0);
+    Fvector normal;
+
+    Fvector facing = cam_Active()->vDirection;
+    facing.y = 0.f;
+    if (facing.square_magnitude() < 0.01f)
+        facing.set(sin(-cam_Active()->yaw), 0.f, cos(-cam_Active()->yaw));
+    facing.normalize();
+    const Fvector right{facing.z, 0.f, -facing.x};
+
+    for (float angle : {0.f, -0.20f, 0.20f, -0.40f, 0.40f})
+    {
+        Fvector forward;
+        forward.mad(facing, right, angle).normalize();
+        const float bodyReach = _abs(forward.x) * (box.max.x - box.min.x) * 0.5f +
+            _abs(forward.z) * (box.max.z - box.min.z) * 0.5f;
+        const float maxDistance = ixLedgeReach + bodyReach;
+        constexpr float rayBackoff = 0.10f;
+        const auto face = [&, this](float y, float& distance, float& alignment)
+        {
+            Fvector origin;
+            origin.mad(start, forward, -rayBackoff);
+            origin.y = y;
+            if (!IxLedgeSurface(rayQuery, origin, forward, maxDistance + rayBackoff, distance, normal, this))
+                return false;
+            distance -= rayBackoff;
+            alignment = -normal.dotproduct(forward);
+            return distance >= -0.025f && _abs(normal.y) <= 0.35f && alignment >= 0.40f;
+        };
+        constexpr float heights[] = {0.24f, 0.45f, 0.65f, 0.85f, 1.05f, 1.25f, 1.45f, 1.70f, 1.95f, 2.20f, 2.45f, 2.70f};
+        for (float height : heights)
+        {
+            float distance, alignment;
+            if (!face(start.y + height, distance, alignment))
+                continue;
+            // Quick landing check
+            for (int i = 0; i != 4; ++i)
+            {
+                Fvector probe;
+                probe.mad(start, forward, distance + bodyReach + 0.08f + float(i) * 0.12f);
+                probe.y += ixLedgeMaxRise + 0.02f;
+                float depth;
+                if (!IxLedgeSurface(rayQuery, probe, Fvector{0.f, -1.f, 0.f}, ixLedgeMaxRise - ixLedgeMinRise + 0.02f, depth, normal) || normal.y < 0.866f)
+                    continue;
+                return true; // Found a valid ledge
+            }
+        }
+    }
+    return false;
+}
+
+float CActor::LedgeGrabHoldProgress() const
+{
+    if (!m_ledgeGrabCandidate || m_ledgeGrabHoldRequired <= 0.f)
+        return -1.f;
+    return _min(m_ledgeGrabHoldTime / m_ledgeGrabHoldRequired, 1.f);
 }

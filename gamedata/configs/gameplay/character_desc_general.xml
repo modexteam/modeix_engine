@@ -9,6 +9,8 @@
 	<specific_character id="actor" no_random = "1">
 		<name>st_actor_name</name>
 		<icon>ui_inGame2_Hero</icon>
+		<hours>0</hours>
+		<private>false</private>
 		<map_icon x="2" y="5"></map_icon>
 
 		<team>Actor</team>

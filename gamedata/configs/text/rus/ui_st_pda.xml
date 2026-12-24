@@ -276,4 +276,19 @@
 	<string id="st_ui_pda_sleep_place">
 		<text>Место сна</text>
 	</string>
+	<string id="st_profile">
+		<text>Профиль</text>
+	</string>
+	<string id="st_hours_in_zone">
+		<text>Время в Зоне</text>
+	</string>
+	<string id="st_profile_unavailable">
+		<text>Профиль недоступен</text>
+	</string>
+	<string id="stalkers_ranking_caption">
+		<text>Рейтинг сталкеров</text>
+	</string>
+	<string id="st_no_stalkers">
+		<text>-</text>
+	</string>
 </string_table>

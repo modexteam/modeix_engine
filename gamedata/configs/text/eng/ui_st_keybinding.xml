@@ -195,6 +195,9 @@
 	<string id="kb_weapon6">
 		<text>Weapon 6</text>
 	</string>
+	<string id="kb_weapon7">
+		<text>Weapon 7</text>
+	</string>
 	<string id="kb_wpn_next">
 		<text>Change ammo type</text>
 	</string>

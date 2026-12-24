@@ -8,7 +8,8 @@ enum
 	NO_ACTIVE_SLOT	= 0,
 	KNIFE_SLOT		= 1,//btn1			was (0)			!!!
 	INV_SLOT_2,		//btn2 PISTOL_SLOT	was (1)
-	INV_SLOT_3,		//btn3 RIFLE_SLOT	was (2)
+	INV_SLOT_3,		//btn3 PRIMARY_WEAPON_SLOT (rifle)
+	INV_SLOT_4,		//btn7 SECONDARY_WEAPON_SLOT
 	GRENADE_SLOT,	//btn4 GRENADE_SLOT	was (3)
 	BINOCULAR_SLOT,	//btn5 BINOCULAR_SLOT
 	BOLT_SLOT,		//btn6 BOLT_SLOT
@@ -32,6 +33,11 @@ enum
 	CUSTOM_SLOT_10,
 	LAST_SLOT = CUSTOM_SLOT_10,
 };
+
+// Weapon-slot aliases for clarity in gameplay code
+#define PISTOL_SLOT			INV_SLOT_2
+#define PRIMARY_WEAPON_SLOT	INV_SLOT_3
+#define SECONDARY_WEAPON_SLOT INV_SLOT_4
 
 #define RUCK_HEIGHT			280
 #define RUCK_WIDTH			7
