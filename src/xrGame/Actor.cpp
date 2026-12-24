@@ -1120,18 +1120,22 @@ void CActor::g_Physics			(Fvector& _accel, float jump, float dt)
 	// Parkour hold-to-climb: probe for nearby ledges and accumulate hold time.
 	if (g_ledge_grab && g_Alive() && !m_ledgeGrabActive && Local() && HUDview() && cam_active == eacFirstEye)
 	{
-		m_ledgeGrabCandidate = ProbeLedgeGrab();
+		if (s32(Device.dwTimeGlobal - m_ledgeGrabNextRetry) >= 0)
+		{
+			m_ledgeGrabNextRetry = Device.dwTimeGlobal + 90;
+			m_ledgeGrabCandidate = ProbeLedgeGrab();
+		}
 		if (m_ledgeGrabCandidate)
 		{
 			m_ledgeGrabHoldRequired = ParkourSettings::HoldDuration();
-			// If jump (SPACE) is currently held, accumulate hold time.
-			if (mstate_real & mcJump)
+			if (IsParkourHeld() && !(CurrentGameUI() && CurrentGameUI()->TopInputReceiver()))
 			{
 				m_ledgeGrabHoldTime += dt;
 				if (m_ledgeGrabHoldTime >= m_ledgeGrabHoldRequired)
 				{
 					m_ledgeGrabHoldTime = 0.f;
-					TryStartLedgeGrab();
+					if (TryStartLedgeGrab())
+						inventory().Action(kWPN_FIRE, CMD_STOP);
 				}
 			}
 			else

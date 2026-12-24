@@ -2,6 +2,7 @@
 #include "pch_script.h"
 #include "UIGameSP.h"
 #include "Actor.h"
+#include "ParkourSettings.h"
 #include "Level.h"
 #include "../xrEngine/xr_input.h"
 
@@ -67,9 +68,9 @@ public:
 		if (key == SDL_SCANCODE_J || key == SDL_SCANCODE_ESCAPE || get_binded_action(key) == kQUIT)
 			HideDialog();
 		else if (key == SDL_SCANCODE_UP)
-			m_row = (m_row + 3) % 4;
+			m_row = (m_row + 6) % 7;
 		else if (key == SDL_SCANCODE_DOWN)
-			m_row = (m_row + 1) % 4;
+			m_row = (m_row + 1) % 7;
 		else if (key == SDL_SCANCODE_LEFT || key == SDL_SCANCODE_RIGHT || key == SDL_SCANCODE_RETURN)
 		{
 			const int step = key == SDL_SCANCODE_LEFT ? -1 : 1;
@@ -79,6 +80,9 @@ public:
 			case 1: size = std::clamp(size + 4 * step, MinSize, MaxSize); break;
 			case 2: opacity = std::clamp(opacity + 10 * step, MinOpacity, 100); break;
 			case 3: distance = !distance; break;
+			case 4: g_ledge_grab = !g_ledge_grab; break;
+			case 5: g_parkour_hud = !g_parkour_hud; break;
+			case 6: g_parkour_world_marker = !g_parkour_world_marker; break;
 			}
 		}
 		return true;
@@ -87,8 +91,8 @@ public:
 	void Draw() override
 	{
 		using namespace QuestMarkerOptions;
-		DrawQuad(512.f, 384.f, 550.f, 340.f, 0xf0182028, false);
-		DrawQuad(512.f, 216.f, 550.f, 3.f, markerAccent, false);
+		DrawQuad(512.f, 384.f, 610.f, 432.f, 0xf0182028, false);
+		DrawQuad(512.f, 168.f, 610.f, 3.f, markerAccent, false);
 		DrawMarker(-0.42f, -0.06f, markerAccent, 125);
 
 		auto& font = *UI().Font().pFontSystem;
@@ -96,23 +100,28 @@ public:
 		DrawMarkerText(font, 0.f, -0.36f, markerAccent, title.c_str());
 
 		const LPCSTR labels[] = {"st_quest_markers_mode", "st_quest_markers_size",
-			"st_quest_markers_opacity", "st_quest_markers_distance"};
+			"st_quest_markers_opacity", "st_quest_markers_distance",
+			"st_modeix_parkour", "st_modeix_parkour_hud", "st_modeix_parkour_world"};
 		const LPCSTR modes[] = {"st_quest_markers_off", "st_quest_markers_story", "st_quest_markers_all"};
 		const auto modeText = g_pStringTable->translate(modes[mode]);
 		const auto distanceText = g_pStringTable->translate(distance ? "st_quest_markers_on" : modes[Off]);
 		string32 sizeText, opacityText;
 		xr_sprintf(sizeText, "%d", size);
 		xr_sprintf(opacityText, "%d%%", opacity);
-		const LPCSTR values[] = {modeText.c_str(), sizeText, opacityText, distanceText.c_str()};
-		for (int row = 0; row < 4; ++row)
+		const auto on = g_pStringTable->translate("st_quest_markers_on");
+		const auto off = g_pStringTable->translate("st_quest_markers_off");
+		const LPCSTR values[] = {modeText.c_str(), sizeText, opacityText, distanceText.c_str(),
+			g_ledge_grab ? on.c_str() : off.c_str(), g_parkour_hud ? on.c_str() : off.c_str(),
+			g_parkour_world_marker ? on.c_str() : off.c_str()};
+		for (int row = 0; row < 7; ++row)
 		{
 			const auto label = g_pStringTable->translate(labels[row]);
 			string256 text;
 			xr_sprintf(text, "%s   %s: %s", row == m_row ? ">" : " ", label.c_str(), values[row]);
-			DrawMarkerText(font, 0.08f, -0.22f + row * 0.11f, row == m_row ? markerAccent : 0xffffffff, text);
+			DrawMarkerText(font, 0.08f, -0.28f + row * 0.09f, row == m_row ? markerAccent : 0xffffffff, text);
 		}
 		const auto help = g_pStringTable->translate("st_quest_markers_help");
-		DrawMarkerText(font, 0.f, 0.30f, 0xffc4ced8, help.c_str());
+		DrawMarkerText(font, 0.f, 0.49f, 0xffc4ced8, help.c_str());
 	}
 
 	void DrawMarker(float x, float y, u32 color, int meters)

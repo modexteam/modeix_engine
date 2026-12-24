@@ -97,11 +97,10 @@
 	</partner_money_static>
 
 	<inventory_slot_wnd>
-		<slot> <!-- Knife (KNIFE_SLOT = 1) -->
-			<slot_dragdrop x="342" y="394" width="38" height="46"
-				cell_width="38" cell_height="46" rows_num="1" cols_num="1"
-				custom_placement="0" a="0" virtual_cells="1"
-				vc_vert_align="c" vc_horiz_align="c"/>
+		<slot> <!-- Knife -->
+			<slot_dragdrop x="345" y="452" width="42" height="54"
+				cell_width="27" cell_height="34" rows_num="2" cols_num="6"
+				custom_placement="0" a="0" virtual_cells="1" vc_vert_align="c" vc_horiz_align="c"/>
 		</slot>
 		<slot> <!-- Pistol (INV_SLOT_2 = 2) -->
 			<slot_highlight x="359" y="17" width="82" height="353" stretch="1">
@@ -137,22 +136,17 @@
 				<max_color r="107" g="207" b="119"/>
     		</slot_progress>
 		</slot>
-		<slot> <!-- Secondary Weapon (INV_SLOT_4 = 4) -->
-			<slot_highlight x="469" y="17" width="93" height="110" stretch="1">
-				<texture>ui_inGame2_weapon_highlighter</texture>
-			</slot_highlight>
-			<slot_dragdrop x="469" y="394" width="93" height="46"
-				cell_width="33" cell_height="41" rows_num="1" cols_num="2"
-				custom_placement="0" a="0"
-				virtual_cells="1" vc_vert_align="c" vc_horiz_align="c"/>
+		<slot> <!-- Secondary -->
+			<slot_dragdrop x="443" y="452" width="75" height="54"
+				cell_width="27" cell_height="34" rows_num="2" cols_num="6"
+				custom_placement="0" a="0" virtual_cells="1" vc_vert_align="c" vc_horiz_align="c"/>
 		</slot>
 		<slot> <!-- Grenade (GRENADE_SLOT = 5) -->
 		</slot>
-		<slot> <!-- Binocular (BINOCULAR_SLOT = 6) -->
-			<slot_dragdrop x="575" y="394" width="93" height="46"
-				cell_width="33" cell_height="41" rows_num="1" cols_num="2"
-				custom_placement="0" a="0"
-				virtual_cells="1" vc_vert_align="c" vc_horiz_align="c"/>
+		<slot> <!-- Binocular -->
+			<slot_dragdrop x="575" y="452" width="72" height="54"
+				cell_width="27" cell_height="34" rows_num="2" cols_num="6"
+				custom_placement="0" a="0" virtual_cells="1" vc_vert_align="c" vc_horiz_align="c"/>
 		</slot>
 		<slot> <!-- Bolt -->
 		</slot>

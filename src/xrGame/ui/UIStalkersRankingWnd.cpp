@@ -76,7 +76,7 @@ void CUIStalkersRankingWnd::Init()
 	// Profile button — opens full NPC profile tab
 	if (uiXml.NavigateToNode("profile_button", 0))
 	{
-		UIProfileButton = xr_new<CUI3tButton>();
+		UIProfileButton = new CUI3tButton();
 		UIProfileButton->SetAutoDelete(true);
 		UICharIconFrame->AttachChild(UIProfileButton);
 		xml_init.Init3tButton(uiXml, "profile_button", 0, UIProfileButton);

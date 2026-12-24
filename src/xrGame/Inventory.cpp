@@ -752,8 +752,9 @@ bool CInventory::Action(u16 cmd, u32 flags)
 		{
 			b_send_event = true;
 			if (cmd == kWPN_7 && !IsGameTypeSingleCompatible()) return false;
-			
-			u16 slot = u16(cmd - kWPN_1 + 1);
+
+			u16 slot = cmd == kWPN_7 ? SECONDARY_WEAPON_SLOT : cmd == kWPN_4 ? GRENADE_SLOT :
+				cmd == kWPN_5 ? BINOCULAR_SLOT : cmd == kWPN_6 ? BOLT_SLOT : u16(cmd - kWPN_1 + 1);
 			if ( flags & CMD_START )
 			{
 				ActiveWeapon( slot );
@@ -778,7 +779,8 @@ bool CInventory::Action(u16 cmd, u32 flags)
 
 	if (b_send_event && g_pGameLevel && OnClient() && pActor)
 	{
-		u16 slot = u16(cmd - kWPN_1 + 1);
+		u16 slot = cmd == kWPN_7 ? SECONDARY_WEAPON_SLOT : cmd == kWPN_4 ? GRENADE_SLOT :
+				cmd == kWPN_5 ? BINOCULAR_SLOT : cmd == kWPN_6 ? BOLT_SLOT : u16(cmd - kWPN_1 + 1);
 		// Pavel: для ножа и болта нам не нужны проверки
 		// Они нормально достаются / убираются с детектором в руках
 		if (flags & CMD_START && cmd != kWPN_1 && cmd != kWPN_6)

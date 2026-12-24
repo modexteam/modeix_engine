@@ -324,7 +324,7 @@ void CUIMainIngameWnd::Init()
 	m_ui_hud_states->InitFromXml			(uiXml, "hud_states");
 
 	// Parkour HUD indicator (prompt + hold-progress wheel)
-	m_parkourIndicator						= xr_new<CUIParkourIndicator>();
+	m_parkourIndicator						= new CUIParkourIndicator();
 	m_parkourIndicator->SetAutoDelete		(true);
 	AttachChild								(m_parkourIndicator);
 	if (uiXml.NavigateToNode("parkour_indicator", 0))

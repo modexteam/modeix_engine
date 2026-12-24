@@ -138,11 +138,11 @@ void CSpecificCharacter::load_shared	(LPCSTR)
 	else
 		data()->m_hours_in_zone = -1;
 
-	// Optional: whether this profile is private (true = hidden from other stalkers)
+	// Optional: access flag used by PDA profiles (true = open, false = unavailable)
 	if (pXML->NavigateToNode("private", 0))
 	{
 		LPCSTR privStr = pXML->Read("private", 0, "false");
-		data()->m_profile_private = (xr_strcmp(privStr, "true") == 0);
+		data()->m_profile_private = (0 == _stricmp(privStr, "false"));
 	}
 	else
 		data()->m_profile_private = false;

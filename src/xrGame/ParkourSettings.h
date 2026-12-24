@@ -2,6 +2,10 @@
 
 #include <cmath>
 
+extern u32 g_ledge_grab;
+extern bool g_parkour_hud;
+extern bool g_parkour_world_marker;
+
 namespace ParkourSettings
 {
 inline float Number(LPCSTR key, float fallback, float lo, float hi)

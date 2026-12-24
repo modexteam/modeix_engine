@@ -4,6 +4,7 @@
 #include "../encyclopedia_article_defs.h"
 
 class CInventoryOwner;
+class IRenderVisual;
 class CUIFrameLineWnd;
 class CUI3tButton;
 class CUITabControl;
@@ -61,6 +62,21 @@ private:
 	CUIListBox* m_rankList = nullptr;
 	void FillRankList();
 	void ShowRankSelection();
+	void OpenStalkerProfile();
+	void CloseStalkerProfile();
+	void PrepareStalkerProfile();
+	CUIWindow* m_stalkerProfile = nullptr;
+	CUICharacterInfo* m_stalkerDossier = nullptr;
+	CUI3tButton* m_profileButton = nullptr;
+	CUI3tButton* m_profileBack = nullptr;
+	CUIStatic* m_profileViewport = nullptr;
+	CUIStatic* m_profileUnavailable = nullptr;
+	CUIStatic* m_profileLock = nullptr;
+	CUIScrollView* m_profileWeapons = nullptr;
+	IRenderVisual* m_profileModel = nullptr;
+	u16 m_profileId = u16(-1);
+	bool m_profileOpen = false;
+	bool m_profileTextureReady = false;
 	void FillArticleList();
 	CUIWindow* m_ranksView = nullptr;
 	CUICharacterInfo* m_rankProfile = nullptr;

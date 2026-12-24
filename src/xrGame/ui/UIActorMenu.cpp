@@ -1010,6 +1010,13 @@ bool CUIActorMenu::CanSetItemToList(PIItem item, CUIDragDropListEx* l, u16& ret_
 		return		true;
 	}
 
+	if ((item_slot == INV_SLOT_2 || item_slot == INV_SLOT_3) && item->cast_weapon() &&
+		l == m_pInvList[SECONDARY_WEAPON_SLOT])
+	{
+		ret_slot = SECONDARY_WEAPON_SLOT;
+		return true;
+	}
+
 	const static bool pistolsOnly = EngineExternal()[EEngineExternalGame::EnableInventoryPistolSlot];
 	if (item_slot == INV_SLOT_3 && l == m_pInvList[INV_SLOT_2] && !pistolsOnly)
 	{

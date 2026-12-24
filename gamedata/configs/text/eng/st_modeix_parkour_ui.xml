@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+  <string id="kb_parkour"><text>Parkour (unbound: use jump)</text></string>
+  <string id="st_modeix_parkour"><text>Parkour</text></string>
+  <string id="st_modeix_parkour_hud"><text>HUD indicator</text></string>
+  <string id="st_modeix_parkour_world"><text>Ledge marker</text></string>
+  <string id="st_modeix_climb"><text>Climb</text></string>
+  <string id="st_modeix_profile_back"><text>Back</text></string>
+  <string id="st_modeix_profile_weapons"><text>Carried weapons</text></string>
+</string_table>

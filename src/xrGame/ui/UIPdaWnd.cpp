@@ -3,6 +3,11 @@
 #include "../../xrEngine/xr_input.h"
 #include "../../xrEngine/xr_level_controller.h"
 #include "UICharacterInfo.h"
+#include "../inventory_item.h"
+#include "../../xrServerEntities/xrServer_Objects_ALife_Items.h"
+#include "../../xrEngine/Render.h"
+#include "../../xrUI/ui_base.h"
+#include "../../xrUI/Widgets/UI3tButton.h"
 #include "../Actor.h"
 #include "../Inventory.h"
 #include "../alife_simulator.h"
@@ -247,6 +252,7 @@ CUIPdaWnd::CUIPdaWnd()
 
 CUIPdaWnd::~CUIPdaWnd()
 {
+	CloseStalkerProfile();
 	if (m_progressionView && UIMainPdaFrame->IsChild(m_progressionView))
 		UIMainPdaFrame->DetachChild(m_progressionView);
 	delete_data(m_progressionView);
@@ -352,6 +358,31 @@ void CUIPdaWnd::Init()
 		m_rankProfile->SetAutoDelete(true);
 		m_ranksView->AttachChild(m_rankProfile);
 		m_rankProfile->InitCharacterInfo(&ranksXml, "character_info");
+		m_profileButton = UIHelper::Create3tButton(ranksXml, "profile_button", m_ranksView);
+		m_profileButton->SetMessageTarget(this);
+		m_profileButton->Show(false);
+		m_stalkerProfile = new CUIWindow();
+		m_stalkerProfile->SetAutoDelete(true);
+		UIMainPdaFrame->AttachChild(m_stalkerProfile);
+		CUIXmlInit::InitWindow(ranksXml, "root", 0, m_stalkerProfile);
+		UIHelper::CreateFrameWindow(ranksXml, "rank_frame", m_stalkerProfile);
+		UIHelper::CreateFrameWindow(ranksXml, "bio_frame", m_stalkerProfile);
+		m_profileViewport = UIHelper::CreateStatic(ranksXml, "profile_viewport", m_stalkerProfile);
+		m_profileViewport->TextureOff();
+		m_profileUnavailable = UIHelper::CreateStatic(ranksXml, "profile_unavailable", m_stalkerProfile);
+		m_profileLock = UIHelper::CreateStatic(ranksXml, "profile_lock", m_stalkerProfile);
+		m_profileWeapons = new CUIScrollView();
+		m_profileWeapons->SetAutoDelete(true);
+		m_stalkerProfile->AttachChild(m_profileWeapons);
+		CUIXmlInit::InitScrollView(ranksXml, "profile_weapons", 0, m_profileWeapons);
+		m_stalkerDossier = new CUICharacterInfo();
+		m_stalkerDossier->SetAutoDelete(true);
+		m_stalkerProfile->AttachChild(m_stalkerDossier);
+		m_stalkerDossier->InitCharacterInfo(&ranksXml, "character_info");
+		UIHelper::CreateStatic(ranksXml, "profile_separator", m_stalkerProfile);
+		m_profileBack = UIHelper::Create3tButton(ranksXml, "profile_back", m_stalkerProfile);
+		m_profileBack->SetMessageTarget(this);
+		m_stalkerProfile->Show(false);
 	}
 
 	pUITaskWnd					= new CUITaskWnd();
@@ -388,6 +419,16 @@ void CUIPdaWnd::Init()
 
 void CUIPdaWnd::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
 {
+	if (msg == BUTTON_CLICKED && pWnd && pWnd == m_profileButton)
+	{
+		OpenStalkerProfile();
+		return;
+	}
+	if (msg == BUTTON_CLICKED && pWnd && pWnd == m_profileBack)
+	{
+		CloseStalkerProfile();
+		return;
+	}
 	if (msg == LIST_ITEM_SELECT && pWnd == m_rankList)
 	{
 		ShowRankSelection();
@@ -464,6 +505,7 @@ void CUIPdaWnd::Show(bool status)
 			SetActiveSubdialog(m_sActiveSection);
 	}else
 	{
+		CloseStalkerProfile();
 		m_pdaEquipPending = false;
 		SetRenderOnHud(false);
 		m_pdaReleasePending = m_pdaRequestedSlot;
@@ -602,6 +644,7 @@ void CUIPdaWnd::Update()
 
 void CUIPdaWnd::SetActiveSubdialog(const shared_str& section)
 {
+	CloseStalkerProfile();
 	if ( m_pActiveDialog )
 	{
 		if (UIMainPdaFrame->IsChild(m_pActiveDialog))
@@ -768,6 +811,7 @@ void CUIPdaWnd::DrawOnHud()
 
 void CUIPdaWnd::DrawContents()
 {
+    PrepareStalkerProfile();
     inherited::Draw();
     DrawHint();
     UINoice->Draw();
@@ -857,6 +901,7 @@ void RearrangeTabButtons(CUITabControl* pTab)
 void CUIPdaWnd::FillRankList()
 {
 	m_rankList->Clear();
+	m_profileButton->Show(false);
 	if (!Actor() || !ai().get_alife())
 		return;
 
@@ -909,6 +954,7 @@ void CUIPdaWnd::ShowRankSelection()
 	if (!entry || !Actor())
 		return;
 	const u16 id = u16(entry->GetTAG());
+	m_profileButton->Show(true);
 	if (id == Actor()->ID())
 	{
 		m_rankProfile->Show(true);
@@ -922,6 +968,110 @@ void CUIPdaWnd::ShowRankSelection()
 	m_rankProfile->Show(hasProfile);
 	if (hasProfile)
 		m_rankProfile->InitCharacter(id, *trader);
+}
+
+void CUIPdaWnd::OpenStalkerProfile()
+{
+	const auto* actor = Actor();
+	auto* entry = m_rankList->GetSelectedItem();
+	if (!actor || !entry)
+		return;
+	CloseStalkerProfile();
+	m_profileId = u16(entry->GetTAG());
+	CSE_ALifeDynamicObject* entity = ai().get_alife() ? ai().alife().objects().object(m_profileId, true) : nullptr;
+	auto* trader = smart_cast<CSE_ALifeTraderAbstract*>(entity);
+	CCharacterInfo profile;
+	const bool player = m_profileId == actor->ID();
+	bool available = false;
+	if (player)
+		available = !Actor()->CharacterInfo().IsProfilePrivate();
+	else if (trader && trader->character_profile().size() && trader->specific_character().size())
+	{
+		profile.Init(trader);
+		available = !profile.IsProfilePrivate();
+	}
+	m_profileOpen = true;
+	m_ranksView->Show(false);
+	m_stalkerProfile->Show(true);
+	m_profileViewport->Show(false);
+	m_profileUnavailable->Show(!available);
+	m_profileLock->Show(!available);
+	m_stalkerDossier->Show(available);
+	m_profileWeapons->Show(available);
+	if (!available)
+		return;
+	if (player)
+		m_stalkerDossier->InitCharacter(Actor());
+	else
+		m_stalkerDossier->InitCharacter(m_profileId, *trader);
+
+	xr_string weapons = CStringTable().translate("st_modeix_profile_weapons").c_str();
+	auto* online = Level().Objects.net_Find(m_profileId);
+	auto* gameObject = online ? online->cast_game_object() : nullptr;
+	auto* owner = gameObject ? gameObject->cast_inventory_owner() : nullptr;
+	if (owner)
+	{
+		for (auto* item : owner->inventory().m_all)
+			if (item->cast_weapon())
+			{
+				weapons += "\\n";
+				weapons += item->NameItem();
+			}
+	}
+	else if (entity)
+	{
+		const auto& registry = ai().alife().objects();
+		for (const u16 id : entity->children)
+			if (auto* item = smart_cast<CSE_ALifeItemWeapon*>(registry.object(id, true)))
+			{
+				weapons += "\\n";
+				const auto section = item->name();
+				const auto title = READ_IF_EXISTS(pSettings, r_string, section, "inv_name", section);
+				weapons += CStringTable().translate(title).c_str();
+			}
+	}
+	ShowPdaText(*m_profileWeapons, weapons.c_str());
+	if (!::Render->SupportsItemPreview())
+		return;
+	auto* serverVisual = entity ? entity->visual() : nullptr;
+	const LPCSTR model = serverVisual ? serverVisual->get_visual() : nullptr;
+	string_path file;
+	if (model && *model && (FS.exist(file, "$game_meshes$", model) || FS.exist(file, "$game_meshes$", model, ".ogf")))
+		m_profileModel = ::Render->model_Create(model);
+}
+
+void CUIPdaWnd::CloseStalkerProfile()
+{
+	if (!m_profileOpen)
+		return;
+	m_profileOpen = false;
+	m_stalkerProfile->Show(false);
+	m_ranksView->Show(true);
+	if (m_profileModel)
+		::Render->model_Delete(m_profileModel);
+	m_profileId = u16(-1);
+}
+
+void CUIPdaWnd::PrepareStalkerProfile()
+{
+	if (!m_profileOpen || !m_stalkerDossier->IsShown() || !::Render->SupportsItemPreview())
+		return;
+	auto* object = Level().Objects.net_Find(m_profileId);
+	auto* visual = object && object->Visual() ? object->Visual() : m_profileModel;
+	Fmatrix rotation;
+	rotation.setHPB(deg2rad(155.f), deg2rad(-4.f), 0.f);
+	const float aspect = UI().ClientToScreenScaledY(m_profileViewport->GetHeight()) /
+		UI().ClientToScreenScaledX(m_profileViewport->GetWidth());
+	const bool rendered = visual && ::Render->RenderItemPreview(visual, rotation, .9f, aspect);
+	if (rendered && !m_profileTextureReady)
+	{
+		m_profileViewport->CreateShader("$user$item_inspect", "hud\\default");
+		m_profileViewport->SetTextureRect(Frect().set(0.f, 0.f, 720.f, 360.f));
+		m_profileViewport->SetStretchTexture(true);
+		m_profileViewport->TextureOn();
+		m_profileTextureReady = true;
+	}
+	m_profileViewport->Show(rendered);
 }
 
 namespace

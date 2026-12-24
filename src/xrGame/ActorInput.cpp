@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "Actor.h"
+#include "ParkourSettings.h"
 #include "Torch.h"
 #include "trade.h"
 #include "../xrEngine/CameraBase.h"
@@ -101,11 +102,9 @@ void CActor::IR_OnKeyboardPress(int cmd)
 	{
 	case kJUMP:		
 		{
-			m_ledgeGrabNextRetry = Device.dwTimeGlobal + 120;
-			if (!TryStartLedgeGrab())
+			const bool sharedParkourKey = !get_action_dik(kPARKOUR, 0) && !get_action_dik(kPARKOUR, 1);
+			if (!g_ledge_grab || !sharedParkourKey || !(m_ledgeGrabCandidate = ProbeLedgeGrab()))
 				mstate_wishful |= mcJump;
-			else
-				inventory().Action(kWPN_FIRE, CMD_STOP);
 		}break;
 	case kSPRINT_TOGGLE:	
 		{
@@ -367,16 +366,6 @@ void CActor::IR_OnKeyboardHold(int cmd)
 		return;
 	}
 
-    // Keep the normal jump on press. Holding jump retries as the actor approaches the lip.
-    extern u32 g_ledge_grab;
-    if (cmd == kJUMP && g_ledge_grab && s32(Device.dwTimeGlobal - m_ledgeGrabNextRetry) >= 0)
-    {
-        m_ledgeGrabNextRetry = Device.dwTimeGlobal + 120;
-        if (TryStartLedgeGrab())
-            inventory().Action(kWPN_FIRE, CMD_STOP);
-        return;
-    }
-
 	float LookFactor = GetLookFactor();
 	switch(cmd)
 	{
@@ -613,6 +602,12 @@ static bool IsActionKeyPressed(const EGameActions& EGameAction)
 	int key2 = get_action_dik(EGameAction, 1);
 
 	return ((key1 != 0) && IsKeyPressed(key1)) || ((key2 != 0) && IsKeyPressed(key2));
+}
+
+bool CActor::IsParkourHeld() const
+{
+	const bool separate = get_action_dik(kPARKOUR, 0) || get_action_dik(kPARKOUR, 1);
+	return IsActionKeyPressed(separate ? kPARKOUR : kJUMP) && !Console->bVisible;
 }
 
 static bool IsActionKeyPressedInGame(const EGameActions& EGameAction)

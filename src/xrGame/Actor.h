@@ -689,7 +689,8 @@ virtual	bool				can_validate_position_on_spawn	(){return false;}
 	// Actor physics
 	//////////////////////////////////////////////////////////////////////////
 private:
-	bool TryStartLedgeGrab();
+	bool TryStartLedgeGrab(bool probeOnly = false);
+	bool IsParkourHeld() const;
 	bool UpdateLedgeGrab(float dt);
 	void CancelLedgeGrab();
 	// Probe whether a climb is currently possible (for HUD indicator).
