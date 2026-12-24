@@ -55,6 +55,8 @@ void CUIActorMenu::InitInventoryMode()
 	{
 		if (m_pInvList[i])
 			m_pInvList[i]->Show(true);
+        if (m_slotPlates[i]) m_slotPlates[i]->Show(true);
+        if (m_slotLabels[i]) m_slotLabels[i]->Show(true);
 	}
 	if (m_pQuickSlot)
 	m_pQuickSlot->Show(true);
@@ -71,6 +73,11 @@ void CUIActorMenu::InitInventoryMode()
 
 void CUIActorMenu::DeInitInventoryMode()
 {
+    for (u8 i = 1; i <= m_slot_count; ++i)
+    {
+        if (m_slotPlates[i]) m_slotPlates[i]->Show(false);
+        if (m_slotLabels[i]) m_slotLabels[i]->Show(false);
+    }
 	m_pTrashList->Show(false);
 	if (m_clock_value)
 		m_clock_value->Show(false);

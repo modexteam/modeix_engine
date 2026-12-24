@@ -27,3 +27,28 @@ for locale in ('eng', 'rus'):
     strings = {entry.get('id') for entry in ET.parse(CFG / 'text' / locale / 'st_modeix_parkour_ui.xml').iter('string')}
     assert {'kb_parkour', 'st_modeix_climb', 'st_modeix_profile_back', 'st_modeix_profile_weapons'} <= strings
 print('Equipment slots, default keys and PDA/profile assets verified')
+
+# Verify the three compact equipment cards stay clear of quick-use and belt cells.
+def bounds(node):
+    x, y, w, h = (int(node.get(attr)) for attr in ('x', 'y', 'width', 'height'))
+    return x, y, x + w, y + h
+
+
+def separates(a, b):
+    return a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]
+
+
+for name in ('actor_menu.xml', 'actor_menu_16.xml'):
+    menu = ET.parse(UI / name)
+    slots = {int(slot.get('id', i)): slot for i, slot in enumerate(menu.findall('./inventory_slot_wnd/slot'), 1)}
+    cards = [bounds(slots[i].find('slot_plate')) for i in (1, 5, 24)]
+    assert len({(card[1], card[3]) for card in cards}) == 1
+    for index, card in enumerate(cards):
+        assert all(separates(card, other) for other in cards[index + 1:])
+        assert all(separates(card, bounds(menu.find(widget))) for widget in ('dragdrop_belt', 'dragdrop_quick_slots'))
+
+portrait = ranks.find('./character_info/icon_static')
+character = ranks.find('./character_info')
+button = ranks.find('profile_button')
+assert int(button.get('x')) == int(character.get('x')) + int(portrait.get('x'))
+assert 0 < int(button.get('y')) - (int(character.get('y')) + int(portrait.get('height'))) <= 12

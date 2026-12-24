@@ -171,9 +171,22 @@ void CUIActorMenu::Construct()
 		if (uiXml.GetNodesNum(slot_node, "slot_dragdrop") == 0)
 			continue;
 
+        if (uiXml.NavigateToNode("slot_plate", 0))
+        {
+            m_slotPlates[i] = UIHelper::CreateStatic(uiXml, "slot_plate", this);
+            m_slotPlates[i]->Enable(false);
+            m_slotPlates[i]->Show(false);
+        }
+        if (uiXml.NavigateToNode("slot_label", 0))
+        {
+            m_slotLabels[i] = UIHelper::CreateStatic(uiXml, "slot_label", this);
+            m_slotLabels[i]->Enable(false);
+            m_slotLabels[i]->Show(false);
+        }
 		m_pInvList[i] = new CUIDragDropListEx();
 		AttachChild(m_pInvList[i]);
 		CUIXmlInitGame::InitDragDropListEx(uiXml, "slot_dragdrop", 0, m_pInvList[i]);
+        m_pInvList[i]->m_fitEquipmentIcon = uiXml.ReadAttribInt("slot_dragdrop", 0, "fit_icon", 0) != 0;
 		m_pInvList[i]->SetAutoDelete(true);
 
 		BindDragDropListEvents(m_pInvList[i]);

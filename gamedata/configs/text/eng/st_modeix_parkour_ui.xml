@@ -7,4 +7,9 @@
   <string id="st_modeix_climb"><text>Climb</text></string>
   <string id="st_modeix_profile_back"><text>Back</text></string>
   <string id="st_modeix_profile_weapons"><text>Carried weapons</text></string>
+  <string id="st_equipment_1"><text>Knife</text></string>
+  <string id="st_equipment_2"><text>Pistol</text></string>
+  <string id="st_equipment_3"><text>Primary</text></string>
+  <string id="st_equipment_5"><text>Binoculars</text></string>
+  <string id="st_equipment_7"><text>Secondary</text></string>
 </string_table>

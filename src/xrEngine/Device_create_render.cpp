@@ -5,7 +5,43 @@
 #include "IGame_Persistent.h"
 
 #include <d3d11.h>
+#include "VideoDemo.h"
+#include "IGame_Level.h"
 
+
+#if defined(DEBUG) && !defined(_EDITOR)
+VideoDemoOptions g_videoDemo;
+
+static void DrawVideoDemoSettings()
+{
+    auto& demo = g_videoDemo;
+    const bool active = demo.recording;
+    ImGui::TextUnformatted(demo.paused ? "Paused" : demo.status);
+    ImGui::Text("Captured: %u | Skipped: %u", demo.frames, demo.dropped);
+    ImGui::TextUnformatted("Output: appdata/videodemo (MP4, video only)");
+    ImGui::BeginDisabled(active);
+    ImGui::SliderInt("FPS limit", &demo.fps, 15, 120);
+    ImGui::SliderInt("Quality (lower is better)", &demo.quality, 12, 35);
+    ImGui::Combo("Encoder", &demo.encoder, "CPU (x264)\0NVIDIA (NVENC)\0Intel (QSV)\0AMD (AMF)\0");
+    ImGui::Combo("Output size", &demo.scale, "Native\0Half resolution\0");
+    ImGui::Checkbox("Include debug overlay", &demo.includeEditor);
+    ImGui::EndDisabled();
+    constexpr auto keys = "F9\0F10\0F11\0F12\0Disabled\0";
+    int* binds[] = {&demo.recordKey, &demo.pauseKey, &demo.stopKey};
+    const char* labels[] = {"Record toggle", "Pause toggle", "Stop"};
+    for (int i = 0; i < 3; ++i)
+        if (ImGui::Combo(labels[i], binds[i], keys) && *binds[i] != 4)
+            for (int j = 0; j < 3; ++j)
+                if (i != j && *binds[i] == *binds[j]) *binds[j] = 4;
+    if (active)
+    {
+        if (ImGui::Button(demo.paused ? "Resume" : "Pause")) demo.paused = !demo.paused;
+        ImGui::SameLine();
+        if (ImGui::Button("Stop and save")) demo.recording = demo.paused = false;
+    }
+    ImGui::TextUnformatted("DX11 only; requires FFmpeg in PATH.");
+}
+#endif
 
 static APILevel CurrentAPILevel = APILevel::DX11;
 
@@ -229,6 +265,15 @@ bool CRenderDevice::InitRenderDevice(APILevel API)
 
 			if (ImGui::BeginMenu("Game"))
 			{
+				#if defined(DEBUG) && !defined(_EDITOR)
+                if (ImGui::MenuItem("Demo Editor", nullptr, false, g_videoDemo.supported && g_pGameLevel && !g_videoDemo.recording))
+                    g_videoDemo.recording = true;
+                if (ImGui::BeginMenu("Video recording settings"))
+                {
+                    DrawVideoDemoSettings();
+                    ImGui::EndMenu();
+                }
+                #endif
 				ImGui::MenuItem("Spawn Manager", nullptr, &States[static_cast<u8>(EditorUI::Game_SpawnManager)]);
 				ImGui::MenuItem("Weapon Manager", nullptr, &States[static_cast<u8>(EditorUI::Game_WeaponManager)]);
 				ImGui::MenuItem("Search Manager", nullptr, &States[static_cast<u8>(EditorUI::Game_SearchManager)]);

@@ -645,13 +645,29 @@ void CUICellContainer::PlaceItemAtPos(CUICellItem* itm, Ivector2& cell_pos)
 	}
 	else
 	{
-		Fvector2 AlignPos = m_pParentDragDropList->GetWndSize();;
+        const Fvector2 slotSize = m_pParentDragDropList->GetWndSize();
+        if (m_pParentDragDropList->m_fitEquipmentIcon)
+        {
+            auto icon = itm->GetWndSize();
+            const bool vertical = m_pParentDragDropList->GetVerticalPlacement();
+            const auto visualWidth = vertical ? icon.y : icon.x;
+            const auto visualHeight = vertical ? icon.x : icon.y;
+            const float scale = _min(1.f, _min((slotSize.x - 8.f) / visualWidth, (slotSize.y - 8.f) / visualHeight));
+            icon.mul(_max(0.05f, scale));
+            itm->SetWndSize(icon);
+            itm->SetWndPos(Fvector2().set((slotSize.x - visualWidth * scale) * .5f,
+                (slotSize.y - visualHeight * scale) * .5f));
+        }
+        else
+        {
+		Fvector2 AlignPos = slotSize;
 
 		// FX: We get the coordinates from the center of the window, taking into account the size of the item
 		AlignPos.sub(Fvector2().set(m_cellSize.x * cs.x,m_cellSize.y * cs.y));
 		AlignPos.div(2);
 
 		itm->SetWndPos(AlignPos);
+        }
 	}
 
 

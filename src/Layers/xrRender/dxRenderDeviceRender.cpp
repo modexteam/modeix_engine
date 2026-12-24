@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "dxRenderDeviceRender.h"
+#include "dxVideoDemo.h"
 
 #ifdef DEBUG_DRAW
 #include "dxDebugRender.h"
@@ -74,6 +75,10 @@ void dxRenderDeviceRender::updateGamma()
 
 void dxRenderDeviceRender::OnDeviceDestroy( BOOL bKeepTextures)
 {
+#if defined(DEBUG) && defined(USE_DX11) && !defined(_EDITOR)
+    videoDemoCapture.Reset();
+    g_videoDemo.supported = false;
+#endif
 #ifndef _EDITOR
 #ifdef USE_DX11
 #ifdef DEBUG_DRAW
@@ -103,6 +108,9 @@ void dxRenderDeviceRender::DestroyHW()
 
 void  dxRenderDeviceRender::Reset(SDL_Window* window, u32 &dwWidth, u32 &dwHeight, float &fWidth_2, float &fHeight_2)
 {
+#if defined(DEBUG) && defined(USE_DX11) && !defined(_EDITOR)
+    videoDemoCapture.Reset();
+#endif
 #ifndef _EDITOR
 	Resources->reset_begin	();
 	Memory.mem_compact		();
@@ -435,6 +443,11 @@ void dxRenderDeviceRender::End()
 	}
 #endif
 
+#if defined(DEBUG) && defined(USE_DX11) && !defined(_EDITOR)
+    videoDemoCapture.Controls();
+    if (!g_videoDemo.includeEditor)
+        videoDemoCapture.Frame(RDevice, RContext, RTarget);
+#endif
 	RCache.OnFrameEnd();
 	{
 		PROF_EVENT("Async Screenshot");
@@ -477,6 +490,10 @@ void dxRenderDeviceRender::End()
 
 	PROF_EVENT("Present");
 #ifdef USE_DX11
+#if defined(DEBUG) && !defined(_EDITOR)
+    if (g_videoDemo.includeEditor)
+        videoDemoCapture.Frame(RDevice, RContext, RSwapchainTarget);
+#endif
 	RSwapchain->Present(psDeviceFlags.test(rsVSync) ? 1 : 0, 0);
 #else
 	CHK_DX				(RDevice->EndScene());

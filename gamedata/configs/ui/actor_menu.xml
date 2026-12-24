@@ -98,18 +98,30 @@
 
 	<inventory_slot_wnd>
 		<slot> <!-- Knife -->
-			<slot_dragdrop x="345" y="452" width="42" height="54"
+			<slot_plate x="352" y="530" width="100" height="80" stretch="1">
+				<texture a="195">ui\modeix_inspect_panel</texture>
+			</slot_plate>
+			<slot_label x="352" y="531" width="100" height="17">
+				<text align="c" vert_align="c" font="arial_14" r="219" g="218" b="199">st_equipment_1</text>
+			</slot_label>
+			<slot_dragdrop x="352" y="548" width="100" height="62"
 				cell_width="27" cell_height="34" rows_num="2" cols_num="6"
-				custom_placement="0" a="0" virtual_cells="1" vc_vert_align="c" vc_horiz_align="c"/>
+				custom_placement="0" a="0" virtual_cells="1" fit_icon="1" vc_vert_align="c" vc_horiz_align="c"/>
 		</slot>
 		<slot> <!-- Pistol (INV_SLOT_2 = 2) -->
+			<slot_plate x="352" y="16" width="93" height="356" stretch="1">
+				<texture a="195">ui\modeix_inspect_panel</texture>
+			</slot_plate>
+			<slot_label x="352" y="17" width="93" height="17">
+				<text align="c" vert_align="c" font="arial_14" r="219" g="218" b="199">st_equipment_2</text>
+			</slot_label>
 			<slot_highlight x="359" y="17" width="82" height="353" stretch="1">
 				<texture>ui_inGame2_weapon_highlighter</texture>
 			</slot_highlight>
-			<slot_dragdrop x="352" y="14" width="93" height="368"
+			<slot_dragdrop x="352" y="34" width="93" height="338"
 				cell_width="33" cell_height="41" rows_num="6" cols_num="2"
 				custom_placement="0" vertical_placement="1" a="0"
-				virtual_cells="1" vc_vert_align="c" vc_horiz_align="c"/>
+				virtual_cells="1" fit_icon="1" vc_vert_align="c" vc_horiz_align="c"/>
     		<slot_progress x="372" y="378" width="58" height="5" horz="1" min="0" max="1" pos="0">
     		    <progress stretch="1">
     		        <texture r="142" g="149" b="149">ui_inGame2_inventory_status_bar</texture>
@@ -120,13 +132,19 @@
     		</slot_progress>
 		</slot>
 		<slot> <!-- Auto -->
+			<slot_plate x="579" y="16" width="93" height="356" stretch="1">
+				<texture a="195">ui\modeix_inspect_panel</texture>
+			</slot_plate>
+			<slot_label x="579" y="17" width="93" height="17">
+				<text align="c" vert_align="c" font="arial_14" r="219" g="218" b="199">st_equipment_3</text>
+			</slot_label>
 			<slot_highlight x="576" y="17" width="93" height="353" stretch="1">
 				<texture>ui_inGame2_weapon_highlighter</texture>
 			</slot_highlight>
-			<slot_dragdrop x="583" y="14" width="82" height="370"
+			<slot_dragdrop x="579" y="34" width="93" height="338"
 				cell_width="33" cell_height="41" rows_num="6" cols_num="2"
 				custom_placement="0" vertical_placement="1" a="0"
-				virtual_cells="1" vc_vert_align="c" vc_horiz_align="c" />
+				virtual_cells="1" fit_icon="1" vc_vert_align="c" vc_horiz_align="c" />
     		<slot_progress x="596" y="378" width="58" height="5" horz="1" min="0" max="1" pos="0">
     		    <progress stretch="1">
     		        <texture r="142" g="149" b="149">ui_inGame2_inventory_status_bar</texture>
@@ -139,9 +157,15 @@
 		<slot> <!-- Grenade (GRENADE_SLOT = 5) -->
 		</slot>
 		<slot> <!-- Binocular -->
-			<slot_dragdrop x="575" y="452" width="72" height="54"
+			<slot_plate x="562" y="530" width="100" height="80" stretch="1">
+				<texture a="195">ui\modeix_inspect_panel</texture>
+			</slot_plate>
+			<slot_label x="562" y="531" width="100" height="17">
+				<text align="c" vert_align="c" font="arial_14" r="219" g="218" b="199">st_equipment_5</text>
+			</slot_label>
+			<slot_dragdrop x="562" y="548" width="100" height="62"
 				cell_width="27" cell_height="34" rows_num="2" cols_num="6"
-				custom_placement="0" a="0" virtual_cells="1" vc_vert_align="c" vc_horiz_align="c"/>
+				custom_placement="0" a="0" virtual_cells="1" fit_icon="1" vc_vert_align="c" vc_horiz_align="c"/>
 		</slot>
 		<slot> <!-- Bolt -->
 		</slot>
@@ -196,9 +220,15 @@
 		<slot> <!-- Backpack -->
 		</slot>
 		<slot id="24"> <!-- Secondary -->
-			<slot_dragdrop x="443" y="452" width="75" height="54"
+			<slot_plate x="457" y="530" width="100" height="80" stretch="1">
+				<texture a="195">ui\modeix_inspect_panel</texture>
+			</slot_plate>
+			<slot_label x="457" y="531" width="100" height="17">
+				<text align="c" vert_align="c" font="arial_14" r="219" g="218" b="199">st_equipment_7</text>
+			</slot_label>
+			<slot_dragdrop x="457" y="548" width="100" height="62"
 				cell_width="27" cell_height="34" rows_num="2" cols_num="6"
-				custom_placement="0" a="0" virtual_cells="1" vc_vert_align="c" vc_horiz_align="c"/>
+				custom_placement="0" a="0" virtual_cells="1" fit_icon="1" vc_vert_align="c" vc_horiz_align="c"/>
 		</slot>
 	</inventory_slot_wnd>
 	<quick_slot_highlight x="356" y="398" width="66" height="59" dx="81" stretch="1">

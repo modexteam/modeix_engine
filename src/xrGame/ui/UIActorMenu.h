@@ -107,6 +107,8 @@ protected:
 	CUIStatic*					m_HelmetOver;
 
 	u8							m_slot_count;
+	CUIStatic* m_slotPlates[LAST_SLOT + 1]{};
+	CUIStatic* m_slotLabels[LAST_SLOT + 1]{};
 	CUIStatic*					m_pInvSlotHighlight[LAST_SLOT + 1];
 	CUIProgressBar*				m_pInvSlotProgress[LAST_SLOT + 1];
 	CUIDragDropListEx*			m_pInvList[LAST_SLOT + 1];

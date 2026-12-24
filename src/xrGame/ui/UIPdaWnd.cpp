@@ -360,6 +360,7 @@ void CUIPdaWnd::Init()
 		m_rankProfile->InitCharacterInfo(&ranksXml, "character_info");
 		m_profileButton = UIHelper::Create3tButton(ranksXml, "profile_button", m_ranksView);
 		m_profileButton->SetMessageTarget(this);
+		m_profileButton->TextItemControl()->SetTextST("st_profile");
 		m_profileButton->Show(false);
 		m_stalkerProfile = new CUIWindow();
 		m_stalkerProfile->SetAutoDelete(true);
@@ -955,6 +956,7 @@ void CUIPdaWnd::ShowRankSelection()
 		return;
 	const u16 id = u16(entry->GetTAG());
 	m_profileButton->Show(true);
+	m_profileButton->Enable(true);
 	if (id == Actor()->ID())
 	{
 		m_rankProfile->Show(true);

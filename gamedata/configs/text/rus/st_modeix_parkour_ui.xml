@@ -7,4 +7,9 @@
   <string id="st_modeix_climb"><text>Карабкаться</text></string>
   <string id="st_modeix_profile_back"><text>Назад</text></string>
   <string id="st_modeix_profile_weapons"><text>Оружие при себе</text></string>
+  <string id="st_equipment_1"><text>Нож</text></string>
+  <string id="st_equipment_2"><text>Пистолет</text></string>
+  <string id="st_equipment_3"><text>Основное</text></string>
+  <string id="st_equipment_5"><text>Бинокль</text></string>
+  <string id="st_equipment_7"><text>Второе</text></string>
 </string_table>
