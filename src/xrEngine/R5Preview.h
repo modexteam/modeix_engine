@@ -1,0 +1,209 @@
+#pragma once
+
+#ifdef _WIN32
+#include "R5Capabilities.h"
+#include <array>
+
+namespace R5
+{
+using Microsoft::WRL::ComPtr;
+
+// Experimental presentation backend. Owns its HWND and GPU resources so
+// existing DX9/11 renderers keep exclusive ownership of the main game window.
+class Preview final : public pureFrame, public pureAppEnd
+{
+    static constexpr UINT Buffers = 2;
+    SystemLibrary d3d12{L"d3d12.dll"}, dxgi{L"dxgi.dll"};
+    HWND window = nullptr;
+    HANDLE event = nullptr;
+    bool subscribed = false;
+    UINT width = 0, height = 0, stride = 0;
+    UINT64 serial = 0;
+    std::array<UINT64, Buffers> inFlight{};
+    ComPtr<ID3D12Device> device;
+    ComPtr<ID3D12CommandQueue> queue;
+    ComPtr<IDXGISwapChain3> swap;
+    ComPtr<ID3D12DescriptorHeap> rtv;
+    ComPtr<ID3D12GraphicsCommandList> list;
+    ComPtr<ID3D12Fence> fence;
+    std::array<ComPtr<ID3D12CommandAllocator>, Buffers> allocators;
+    std::array<ComPtr<ID3D12Resource>, Buffers> targets;
+
+    static LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM w, LPARAM l)
+    {
+        if (message == WM_CLOSE) { ShowWindow(hwnd, SW_HIDE); return 0; }
+        return DefWindowProcW(hwnd, message, w, l);
+    }
+
+    bool CreateWindowAndSwapchain(IDXGIFactory4* factory)
+    {
+        WNDCLASSW klass{};
+        klass.lpfnWndProc = WindowProc;
+        klass.hInstance = GetModuleHandleW(nullptr);
+        klass.lpszClassName = L"ModeIX.R5.Preview";
+        if (!RegisterClassW(&klass) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) return false;
+        window = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, klass.lpszClassName, L"Mode-IX R5 | DX12 presentation test",
+            WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 960, 560, nullptr, nullptr, klass.hInstance, nullptr);
+        RECT rect{};
+        if (!window || !GetClientRect(window, &rect)) return false;
+        width = UINT(rect.right);
+        height = UINT(rect.bottom);
+        DXGI_SWAP_CHAIN_DESC1 desc{};
+        desc.Width = width;
+        desc.Height = height;
+        desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+        desc.SampleDesc.Count = 1;
+        desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+        desc.BufferCount = Buffers;
+        desc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+        ComPtr<IDXGISwapChain1> base;
+        if (FAILED(factory->CreateSwapChainForHwnd(queue.Get(), window, &desc, nullptr, nullptr, base.GetAddressOf())) ||
+            FAILED(base.As(&swap))) return false;
+        factory->MakeWindowAssociation(window, DXGI_MWA_NO_ALT_ENTER);
+        return true;
+    }
+
+    D3D12_CPU_DESCRIPTOR_HANDLE Handle(UINT i) const
+    {
+        auto handle = rtv->GetCPUDescriptorHandleForHeapStart();
+        handle.ptr += SIZE_T(i) * stride;
+        return handle;
+    }
+
+    bool BuildTargets()
+    {
+        for (UINT i = 0; i < Buffers; ++i)
+        {
+            if (FAILED(swap->GetBuffer(i, IID_PPV_ARGS(targets[i].ReleaseAndGetAddressOf())))) return false;
+            device->CreateRenderTargetView(targets[i].Get(), nullptr, Handle(i));
+        }
+        return true;
+    }
+
+    bool WaitIdle()
+    {
+        if (!queue || !fence || !event) return true;
+        const UINT64 value = ++serial;
+        if (FAILED(queue->Signal(fence.Get(), value))) return false;
+        if (fence->GetCompletedValue() >= value) return SUCCEEDED(device->GetDeviceRemovedReason());
+        return SUCCEEDED(fence->SetEventOnCompletion(value, event)) && WaitForSingleObject(event, 1500) == WAIT_OBJECT_0;
+    }
+
+    bool Draw(UINT w, UINT h)
+    {
+        if (FAILED(device->GetDeviceRemovedReason())) return false;
+        if (width != w || height != h)
+        {
+            if (!WaitIdle()) return false;
+            for (auto& target : targets) target.Reset();
+            if (FAILED(swap->ResizeBuffers(Buffers, w, h, DXGI_FORMAT_R8G8B8A8_UNORM, 0)) || !BuildTargets()) return false;
+            width = w;
+            height = h;
+            inFlight.fill(0);
+        }
+        const UINT index = swap->GetCurrentBackBufferIndex();
+        if (fence->GetCompletedValue() < inFlight[index]) return true;
+        if (FAILED(allocators[index]->Reset()) || FAILED(list->Reset(allocators[index].Get(), nullptr))) return false;
+        D3D12_RESOURCE_BARRIER transition{};
+        transition.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+        transition.Transition.pResource = targets[index].Get();
+        transition.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+        transition.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
+        transition.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
+        list->ResourceBarrier(1, &transition);
+        const float background[] = {.02f, .04f, .065f, 1.f};
+        const float accent[] = {.09f, .62f, .57f, 1.f};
+        const LONG cursor = LONG((SDL_GetTicks() % 2400) * width / 2400);
+        const D3D12_RECT bar{0, LONG(height / 2), cursor, LONG(height / 2 + 8)};
+        const auto handle = Handle(index);
+        list->ClearRenderTargetView(handle, background, 0, nullptr);
+        if (bar.right > 0 && bar.bottom <= LONG(height)) list->ClearRenderTargetView(handle, accent, 1, &bar);
+        transition.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
+        transition.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
+        list->ResourceBarrier(1, &transition);
+        if (FAILED(list->Close())) return false;
+        ID3D12CommandList* commands[] = {list.Get()};
+        queue->ExecuteCommandLists(1, commands);
+        const HRESULT presented = swap->Present(0, DXGI_PRESENT_DO_NOT_WAIT);
+        inFlight[index] = ++serial;
+        if (FAILED(queue->Signal(fence.Get(), serial))) return false;
+        return SUCCEEDED(presented) || presented == DXGI_ERROR_WAS_STILL_DRAWING;
+    }
+
+public:
+    bool Active() const { return subscribed; }
+
+    bool Start()
+    {
+        if (subscribed) return true;
+        const auto createDevice = d3d12.Find<decltype(&D3D12CreateDevice)>("D3D12CreateDevice");
+        const auto createFactory = dxgi.Find<decltype(&CreateDXGIFactory1)>("CreateDXGIFactory1");
+        ComPtr<IDXGIFactory4> factory;
+        if (!createDevice || !createFactory || FAILED(createFactory(IID_PPV_ARGS(factory.GetAddressOf())))) return false;
+        for (UINT i = 0; ; ++i)
+        {
+            ComPtr<IDXGIAdapter1> adapter;
+            if (FAILED(factory->EnumAdapters1(i, adapter.GetAddressOf()))) break;
+            DXGI_ADAPTER_DESC1 desc{};
+            if (SUCCEEDED(adapter->GetDesc1(&desc)) && !(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) &&
+                SUCCEEDED(createDevice(adapter.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(device.ReleaseAndGetAddressOf())))) break;
+        }
+        D3D12_COMMAND_QUEUE_DESC desc{};
+        D3D12_DESCRIPTOR_HEAP_DESC heap{};
+        heap.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+        heap.NumDescriptors = Buffers;
+        if (!device || FAILED(device->CreateCommandQueue(&desc, IID_PPV_ARGS(queue.GetAddressOf()))) ||
+            !CreateWindowAndSwapchain(factory.Get()) || FAILED(device->CreateDescriptorHeap(&heap, IID_PPV_ARGS(rtv.GetAddressOf())))) return false;
+        stride = device->GetDescriptorHandleIncrementSize(heap.Type);
+        if (!BuildTargets()) return false;
+        for (auto& allocator : allocators)
+            if (FAILED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(allocator.GetAddressOf())))) return false;
+        if (FAILED(device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, allocators[0].Get(), nullptr, IID_PPV_ARGS(list.GetAddressOf()))) ||
+            FAILED(list->Close()) || FAILED(device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(fence.GetAddressOf())))) return false;
+        event = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+        if (!event) return false;
+        ShowWindow(window, SW_SHOWNOACTIVATE);
+        subscribed = true;
+        Device.seqFrame.Add(this);
+        Device.seqAppEnd.Add(this);
+        return true;
+    }
+
+    void Stop()
+    {
+        if (subscribed)
+        {
+            Device.seqFrame.Remove(this);
+            Device.seqAppEnd.Remove(this);
+            subscribed = false;
+        }
+        WaitIdle();
+        for (auto& target : targets) target.Reset();
+        for (auto& allocator : allocators) allocator.Reset();
+        list.Reset();
+        rtv.Reset();
+        swap.Reset();
+        queue.Reset();
+        fence.Reset();
+        device.Reset();
+        if (event) { CloseHandle(event); event = nullptr; }
+        if (window) { DestroyWindow(window); window = nullptr; }
+        serial = 0;
+        inFlight.fill(0);
+    }
+
+    void OnFrame() override
+    {
+        if (!IsWindowVisible(window)) { Stop(); return; }
+        if (IsIconic(window)) return;
+        RECT rect{};
+        if (GetClientRect(window, &rect) && rect.right && rect.bottom && !Draw(UINT(rect.right), UINT(rect.bottom)))
+        {
+            Msg("! R5 preview: DX12 submission, presentation or resize failed");
+            Stop();
+        }
+    }
+    void OnAppEnd() override { Stop(); }
+};
+}
+#endif

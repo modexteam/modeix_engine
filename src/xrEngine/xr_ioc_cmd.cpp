@@ -5,7 +5,7 @@
 #include "x_ray.h"
 #include "XR_IOConsole.h"
 #include "xr_ioc_cmd.h"
-#include "R5Capabilities.h"
+#include "R5Preview.h"
 //#include "fbasicvisual.h"
 #include "CameraManager.h"
 #include "Environment.h"
@@ -91,6 +91,21 @@ class CCC_R5Probe final : public IConsole_Command
 public:
     explicit CCC_R5Probe(LPCSTR name) : IConsole_Command(name) { bEmptyArgsHandled = true; }
     void Execute(LPCSTR) override { R5::PrintCapabilities(); }
+};
+class CCC_R5Preview final : public IConsole_Command
+{
+    R5::Preview preview;
+public:
+    explicit CCC_R5Preview(LPCSTR name) : IConsole_Command(name) { bEmptyArgsHandled = true; }
+    void Execute(LPCSTR) override
+    {
+        if (preview.Active()) { preview.Stop(); return; }
+        if (!preview.Start())
+        {
+            preview.Stop();
+            Msg("! R5 preview: could not initialise DX12; run r5_probe for adapter diagnostics");
+        }
+    }
 };
 #endif
 
@@ -747,6 +762,7 @@ void CCC_Register()
 	// General video control
 #ifdef _WIN32
 	CMD1(CCC_R5Probe, "r5_probe");
+	CMD1(CCC_R5Preview, "r5_preview");
 #endif
 	CMD1(CCC_VidMode, "vid_mode");
 	CMD3(CCC_Token, "vid_scale_preset", &ps_render_scale_preset, vid_scale_preset_token);
