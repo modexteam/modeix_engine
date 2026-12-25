@@ -5,6 +5,7 @@
 #include "x_ray.h"
 #include "XR_IOConsole.h"
 #include "xr_ioc_cmd.h"
+#include "R5Capabilities.h"
 //#include "fbasicvisual.h"
 #include "CameraManager.h"
 #include "Environment.h"
@@ -83,6 +84,15 @@ void  IConsole_Command::add_LRU_to_tips(vecTips& tips) {
 }
 
 // =======================================================
+
+#ifdef _WIN32
+class CCC_R5Probe final : public IConsole_Command
+{
+public:
+    explicit CCC_R5Probe(LPCSTR name) : IConsole_Command(name) { bEmptyArgsHandled = true; }
+    void Execute(LPCSTR) override { R5::PrintCapabilities(); }
+};
+#endif
 
 class CCC_Quit : public IConsole_Command
 {
@@ -735,6 +745,9 @@ void CCC_Register()
 	CMD4(CCC_Integer,	"net_dedicated_sleep",	&psNET_DedicatedSleep,		0,	64	);
 
 	// General video control
+#ifdef _WIN32
+	CMD1(CCC_R5Probe, "r5_probe");
+#endif
 	CMD1(CCC_VidMode, "vid_mode");
 	CMD3(CCC_Token, "vid_scale_preset", &ps_render_scale_preset, vid_scale_preset_token);
 	CMD4(CCC_Float, "vid_scale", &ps_render_scale, 0.3f, 2.0f);
