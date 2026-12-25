@@ -1,6 +1,6 @@
 #pragma once
 
-#if defined(DEBUG) && defined(USE_DX11) && !defined(_EDITOR)
+#if defined(DEBUG) && !defined(_EDITOR)
 #include "../../xrEngine/VideoDemo.h"
 #include "../../xrEngine/IGame_Level.h"
 #include <array>
@@ -19,9 +19,14 @@ namespace
 class VideoDemoCapture
 {
     using Clock = std::chrono::steady_clock;
-    using Texture = Microsoft::WRL::ComPtr<ID3D11Texture2D>;
     static constexpr size_t capacity = 4;
+#ifdef USE_DX11
+    using Texture = Microsoft::WRL::ComPtr<ID3D11Texture2D>;
     std::array<Texture, capacity> staging;
+#else
+    Microsoft::WRL::ComPtr<IDirect3DSurface9> renderCopy;
+    Microsoft::WRL::ComPtr<IDirect3DSurface9> systemCopy;
+#endif
     std::array<std::vector<char>, capacity> pixels;
     size_t gpuRead = 0, gpuWrite = 0;
     size_t queueRead = 0, queueWrite = 0;
@@ -70,21 +75,20 @@ class VideoDemoCapture
         done = true;
     }
 
-    bool Start(ID3D11Device* device, D3D11_TEXTURE2D_DESC desc)
+    void ReleaseCaptureSurfaces()
     {
-        if (desc.SampleDesc.Count != 1 || desc.Width == 0 || desc.Height == 0 || desc.Width > 8192 || desc.Height > 8192)
-            return false;
-        const bool bgra = desc.Format == DXGI_FORMAT_B8G8R8A8_UNORM || desc.Format == DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
-        if (!bgra && desc.Format != DXGI_FORMAT_R8G8B8A8_UNORM && desc.Format != DXGI_FORMAT_R8G8B8A8_UNORM_SRGB)
-            return false;
-        width = desc.Width;
-        height = desc.Height;
-        desc.Usage = D3D11_USAGE_STAGING;
-        desc.BindFlags = desc.MiscFlags = 0;
-        desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
-        for (auto& texture : staging)
-            if (FAILED(device->CreateTexture2D(&desc, nullptr, texture.ReleaseAndGetAddressOf())))
-                return false;
+#ifdef USE_DX11
+        for (auto& texture : staging) texture.Reset();
+#else
+        renderCopy.Reset();
+        systemCopy.Reset();
+#endif
+    }
+
+    bool StartEncoder(UINT w, UINT h, bool bgra, bool gpuScaled)
+    {
+        width = w;
+        height = h;
         for (auto& frame : pixels)
             frame.resize(size_t(width) * height * 4);
 
@@ -126,7 +130,7 @@ class VideoDemoCapture
         PROCESS_INFORMATION child{};
         const int fps = g_videoDemo.fps;
         const auto quality = std::to_wstring(g_videoDemo.quality);
-        const int scale = g_videoDemo.scale;
+        const int scale = gpuScaled ? 0 : g_videoDemo.scale;
         std::wstring cmd = L"\"ffmpeg.exe\" -hide_banner -loglevel error -n -f rawvideo -pixel_format ";
         cmd += bgra ? L"bgra" : L"rgba";
         cmd += L" -video_size " + std::to_wstring(width) + L"x" + std::to_wstring(height) +
@@ -191,7 +195,7 @@ public:
         encoder.join();
         CloseHandle(process);
         process = nullptr;
-        for (auto& texture : staging) texture.Reset();
+        ReleaseCaptureSurfaces();
         for (auto& frame : pixels) std::vector<char>().swap(frame);
         g_videoDemo.status = failed ? "Encoder failed; check FFmpeg and selected codec" : "Saved in appdata/videodemo";
     }
@@ -223,6 +227,25 @@ public:
             Finish();
             attempt = false;
         }
+    }
+
+#ifdef USE_DX11
+    bool Start(ID3D11Device* device, D3D11_TEXTURE2D_DESC desc)
+    {
+        if (desc.SampleDesc.Count != 1 || desc.Width == 0 || desc.Height == 0 || desc.Width > 8192 || desc.Height > 8192)
+            return false;
+        const bool bgra = desc.Format == DXGI_FORMAT_B8G8R8A8_UNORM || desc.Format == DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
+        if (!bgra && desc.Format != DXGI_FORMAT_R8G8B8A8_UNORM && desc.Format != DXGI_FORMAT_R8G8B8A8_UNORM_SRGB)
+            return false;
+        width = desc.Width;
+        height = desc.Height;
+        desc.Usage = D3D11_USAGE_STAGING;
+        desc.BindFlags = desc.MiscFlags = 0;
+        desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+        for (auto& texture : staging)
+            if (FAILED(device->CreateTexture2D(&desc, nullptr, texture.ReleaseAndGetAddressOf())))
+                return false;
+        return StartEncoder(desc.Width, desc.Height, bgra, false);
     }
 
     void Frame(ID3D11Device* device, ID3D11DeviceContext* context, ID3D11RenderTargetView* target)
@@ -278,6 +301,72 @@ public:
         target->GetResource(source.GetAddressOf());
         if (source) context->CopyResource(staging[gpuWrite++ % capacity].Get(), source.Get());
     }
+#else
+    // D3D9 cannot map an asynchronously copied render target. Downscale on the
+    // GPU before the synchronous readback, only on frames due for capture.
+    void Frame(IDirect3DDevice9* device, IDirect3DSurface9* target)
+    {
+        if (!target || !g_videoDemo.recording || (stopping && encoder.joinable())) return;
+        if (!attempt)
+        {
+            attempt = true;
+            g_videoDemo.status = "Could not start D3D9 video capture";
+            D3DSURFACE_DESC desc{};
+            if (FAILED(target->GetDesc(&desc)) || desc.Width < 4 || desc.Height < 4 ||
+                (desc.Format != D3DFMT_X8R8G8B8 && desc.Format != D3DFMT_A8R8G8B8))
+            {
+                g_videoDemo.recording = false;
+                return;
+            }
+            const UINT divisor = g_videoDemo.scale ? 2 : 1;
+            const UINT w = (desc.Width / divisor) & ~1u;
+            const UINT h = (desc.Height / divisor) & ~1u;
+            if (FAILED(device->CreateRenderTarget(w, h, desc.Format, D3DMULTISAMPLE_NONE, 0, FALSE,
+                    renderCopy.ReleaseAndGetAddressOf(), nullptr)) ||
+                FAILED(device->CreateOffscreenPlainSurface(w, h, desc.Format, D3DPOOL_SYSTEMMEM,
+                    systemCopy.ReleaseAndGetAddressOf(), nullptr)) ||
+                !StartEncoder(w, h, true, true))
+            {
+                g_videoDemo.recording = false;
+                ReleaseCaptureSurfaces();
+                for (auto& frame : pixels) std::vector<char>().swap(frame);
+                return;
+            }
+            g_videoDemo.status = "Recording (D3D9)";
+        }
+        const auto now = Clock::now();
+        if (g_videoDemo.paused) { next = now; return; }
+        if (now < next) return;
+        next += period;
+        if (next < now) next = now + period;
+        {
+            std::unique_lock lock(mutex, std::try_to_lock);
+            if (!lock || queueWrite - queueRead >= capacity)
+            {
+                ++g_videoDemo.dropped;
+                return;
+            }
+        }
+        D3DLOCKED_RECT mapped{};
+        if (FAILED(device->StretchRect(target, nullptr, renderCopy.Get(), nullptr, D3DTEXF_LINEAR)) ||
+            FAILED(device->GetRenderTargetData(renderCopy.Get(), systemCopy.Get())) ||
+            FAILED(systemCopy->LockRect(&mapped, nullptr, D3DLOCK_READONLY)))
+        {
+            ++g_videoDemo.dropped;
+            return;
+        }
+        {
+            std::lock_guard lock(mutex);
+            auto& frame = pixels[queueWrite++ % capacity];
+            const size_t pitch = size_t(width) * 4;
+            for (UINT y = 0; y < height; ++y)
+                std::memcpy(frame.data() + y * pitch, static_cast<const char*>(mapped.pBits) + y * mapped.Pitch, pitch);
+            ++g_videoDemo.frames;
+        }
+        systemCopy->UnlockRect();
+        ready.notify_one();
+    }
+#endif
 };
 
 VideoDemoCapture videoDemoCapture;

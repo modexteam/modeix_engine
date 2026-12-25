@@ -111,6 +111,9 @@ float		ps_r1_pps_u					= 0.f	;
 float		ps_r1_pps_v					= 0.f	;
 
 // R1-specific
+#ifdef XRRENDER_R1_1
+int ps_r11_shadow_budget = 32;
+#endif
 int			ps_r1_GlowsPerFrame			= 16	;					// r1-only
 float		ps_r1_fog_luminance			= 1.1f	;					// r1-only
 int			ps_r1_use_terrain_mask		= 0;
@@ -660,6 +663,9 @@ void		xrRender_initconsole	()
 	CMD4(CCC_Float,		"r1_pps_v",				&ps_r1_pps_v,				-1.f,	+1.f	);
 
 	// R1-specific
+	#ifdef XRRENDER_R1_1
+    CMD4(CCC_Integer, "r1_1_shadow_budget", &ps_r11_shadow_budget, 1, 36);
+#endif
 	CMD4(CCC_Integer,	"r1_glows_per_frame",	&ps_r1_GlowsPerFrame,		2,		32		);
 	CMD3(CCC_Mask,		"r1_detail_textures",	&ps_r2_ls_flags,			R1FLAG_DETAIL_TEXTURES);
 

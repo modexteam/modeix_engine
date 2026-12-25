@@ -11,8 +11,6 @@
 #include "FStaticRender_RenderTarget.h"
 #include "../xrRender/ModelPool.h"
 
-#include "LightShadows.h"
-#include "LightProjector.h"
 #include "LightPPA.h"
 #include "../xrRender/Light_DB.h"
 #include "../../xrEngine/Fmesh.h"
@@ -66,8 +64,6 @@ public:
 
 	CLight_DB*													L_DB;
 	CLightR_Manager*											L_Dynamic;
-	CLightShadows*												L_Shadows;
-	CLightProjector*											L_Projector;
 	CGlowManager*												L_Glows;
 	CWallmarksEngine*											Wallmarks;
 	CDetailManager*												Details;

@@ -75,7 +75,7 @@ void dxRenderDeviceRender::updateGamma()
 
 void dxRenderDeviceRender::OnDeviceDestroy( BOOL bKeepTextures)
 {
-#if defined(DEBUG) && defined(USE_DX11) && !defined(_EDITOR)
+#if defined(DEBUG) && !defined(_EDITOR)
     videoDemoCapture.Reset();
     g_videoDemo.supported = false;
 #endif
@@ -108,7 +108,7 @@ void dxRenderDeviceRender::DestroyHW()
 
 void  dxRenderDeviceRender::Reset(SDL_Window* window, u32 &dwWidth, u32 &dwHeight, float &fWidth_2, float &fHeight_2)
 {
-#if defined(DEBUG) && defined(USE_DX11) && !defined(_EDITOR)
+#if defined(DEBUG) && !defined(_EDITOR)
     videoDemoCapture.Reset();
 #endif
 #ifndef _EDITOR
@@ -443,10 +443,12 @@ void dxRenderDeviceRender::End()
 	}
 #endif
 
-#if defined(DEBUG) && defined(USE_DX11) && !defined(_EDITOR)
+#if defined(DEBUG) && !defined(_EDITOR)
     videoDemoCapture.Controls();
+#ifdef USE_DX11
     if (!g_videoDemo.includeEditor)
         videoDemoCapture.Frame(RDevice, RContext, RTarget);
+#endif
 #endif
 	RCache.OnFrameEnd();
 	{
@@ -497,6 +499,9 @@ void dxRenderDeviceRender::End()
 	RSwapchain->Present(psDeviceFlags.test(rsVSync) ? 1 : 0, 0);
 #else
 	CHK_DX				(RDevice->EndScene());
+#if defined(DEBUG) && !defined(_EDITOR)
+    videoDemoCapture.Frame(RDevice, g_videoDemo.includeEditor ? RSwapchainTarget : RTarget);
+#endif
 	RDevice->Present( nullptr, nullptr, nullptr, nullptr );
 #endif
 #endif

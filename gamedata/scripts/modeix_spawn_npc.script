@@ -1,0 +1,11 @@
+-- The engine validates the XML ID and applies it before spawning supplies.
+function spawn(id, source)
+    if type(id) ~= "string" or #id == 0 or #id > 110 or not id:match("^[%w_.%-]+$") then
+        return false
+    end
+    if source ~= nil and source ~= "character" and source ~= "profile" then
+        return false
+    end
+    get_console():execute("g_spawn_npc " .. (source and (source .. ":") or "") .. id)
+    return true -- the command was submitted; its result is reported by the engine
+end

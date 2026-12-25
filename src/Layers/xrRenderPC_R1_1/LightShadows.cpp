@@ -4,6 +4,8 @@
 
 #include "stdafx.h"
 #include "LightShadows.h"
+
+extern int ps_r11_shadow_budget;
 #include "../xrRender/LightTrack.h"
 #include "../../xrEngine/xr_object.h"
 #include "../xrRender/FBasicVisual.h"
@@ -95,12 +97,9 @@ void CLightShadows::set_object	(IRenderable* O)
 		const vis_data	&vis = O->renderable.visual->getVisData();
 		Fvector		C;	O->renderable.xform.transform_tiny		(C,vis.sphere.P);
 		float		R				= vis.sphere.R;
-		float		D				= C.distance_to(Device.vCameraPosition)+R;
-					// D=0 -> P=0; 
-					// R<S_ideal_size -> P=max, R>S_ideal_size -> P=min
-		float		_priority		= (D/S_distance)*(S_ideal_size/(R+EPS));
-		if (_priority<1.f)		current	= O;
-		else					current = 0;
+        const float distanceSq = C.distance_to_sqr(Device.vCameraPosition);
+        const float maxDistance = S_distance * (R + EPS) / S_ideal_size - R;
+        current = maxDistance > 0.f && distanceSq < maxDistance * maxDistance ? O : nullptr;
 		
 		if (current)
 		{
@@ -118,7 +117,7 @@ void CLightShadows::set_object	(IRenderable* O)
 			casters.push_back	(cs);
 			cs->O				= current;
 			cs->C				= C;
-			cs->D				= D;
+			cs->D				= _sqrt(distanceSq) + R;
 			cs->nodes.clear		();
 		}
 	}
@@ -144,9 +143,11 @@ void CLightShadows::calculate	()
 	// iterate on objects
 	int	slot_id		= 0;
 	int slot_line	= S_rt_size/S_size;
-	int slot_max	= slot_line*slot_line;
+	int slot_max = _min(slot_line * slot_line, ps_r11_shadow_budget);
+    // Spend the atlas on nearby casters first; stop selecting lights once full.
+    std::stable_sort(casters.begin(), casters.end(), [](const caster* a, const caster* b) { return a->D < b->D; });
 	const float	eps = 2*EPS_L;
-	for (u32 o_it=0; o_it<casters.size(); o_it++)
+	for (u32 o_it=0; o_it<casters.size() && slot_id<slot_max; o_it++)
 	{
 		caster&	C	= *casters	[o_it];
 		if (C.nodes.empty())	continue;
@@ -414,6 +415,7 @@ void  PLC_calc3_SSE(int& c0, int& c1, int& c2, CRenderDevice& Device_, Fvector* 
 
 void CLightShadows::render	()
 {
+    if (shadows.empty()) return;
 	// Gain access to collision-DB
 	CDB::MODEL*		DB		= g_pGameLevel->ObjectSpace.GetStaticModel();
 	CDB::TRI*		TRIS	= DB->get_tris();

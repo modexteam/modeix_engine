@@ -25,6 +25,9 @@ static void DrawVideoDemoSettings()
     ImGui::Combo("Encoder", &demo.encoder, "CPU (x264)\0NVIDIA (NVENC)\0Intel (QSV)\0AMD (AMF)\0");
     ImGui::Combo("Output size", &demo.scale, "Native\0Half resolution\0");
     ImGui::Checkbox("Include debug overlay", &demo.includeEditor);
+    if (ImGui::Button("Low overhead: 30 FPS / half size")) { demo.fps = 30; demo.scale = 1; }
+    ImGui::SameLine();
+    if (ImGui::Button("Quality: 60 FPS / native")) { demo.fps = 60; demo.scale = 0; }
     ImGui::EndDisabled();
     constexpr auto keys = "F9\0F10\0F11\0F12\0Disabled\0";
     int* binds[] = {&demo.recordKey, &demo.pauseKey, &demo.stopKey};
@@ -39,7 +42,7 @@ static void DrawVideoDemoSettings()
         ImGui::SameLine();
         if (ImGui::Button("Stop and save")) demo.recording = demo.paused = false;
     }
-    ImGui::TextUnformatted("DX11 only; requires FFmpeg in PATH.");
+    ImGui::TextUnformatted("Requires FFmpeg in PATH. For D3D9 use half resolution and 30 FPS to reduce readback cost.");
 }
 #endif
 

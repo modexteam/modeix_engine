@@ -39,6 +39,8 @@
 #include "MainMenu.h"
 #include "saved_game_wrapper.h"
 #include "level_graph.h"
+#include "game_level_cross_table.h"
+#include "game_graph.h"
 #include "cameralook.h"
 #include "character_hit_animations_params.h"
 #include "inventory_upgrade_manager.h"
@@ -57,6 +59,8 @@
 
 #include "ai_object_location.h"
 #include "xrServer_Objects_ALife_Monsters.h"
+#include "specific_character.h"
+#include "character_info.h"
 
 string_path		g_last_saved_game;
 
@@ -1846,6 +1850,76 @@ static bool isValidSection(std::string_view section)
 	return FS.exist(full_path.c_str());
 }
 
+class CCC_GSpawnNpc final : public IConsole_Command
+{
+public:
+    explicit CCC_GSpawnNpc(LPCSTR name) : IConsole_Command(name) {}
+
+    void Execute(LPCSTR args) override
+    {
+        if (!g_pGameLevel || !IsGameTypeSingle() || !Level().Server || !ai().get_alife() || !Actor())
+        {
+            Msg("! g_spawn_npc is available only in a loaded single-player game");
+            return;
+        }
+        string128 input{};
+        char extra{};
+        if (sscanf_s(args, "%127s %c", input, unsigned(sizeof(input)), &extra, 1u) != 1)
+        {
+            Msg("Usage: g_spawn_npc <profile_id | profile:id | character:id>");
+            return;
+        }
+        LPCSTR id = input;
+        const bool characterOnly = strncmp(id, "character:", 10) == 0;
+        const bool profileOnly = strncmp(id, "profile:", 8) == 0;
+        if (characterOnly) id += 10;
+        if (profileOnly) id += 8;
+        const bool profile = *id && !characterOnly && CCharacterInfo::GetById(id, true);
+        const bool character = *id && !profileOnly && !profile && CSpecificCharacter::GetById(id, true);
+        if (!profile && !character)
+        {
+            Msg("! g_spawn_npc: unknown NPC profile or character '%s'", id);
+            return;
+        }
+        auto* actor = Actor();
+        auto& alife = Level().Server->game->alife();
+        const auto node = actor->ai_location().level_vertex_id();
+        const auto graph = actor->ai_location().game_vertex_id();
+        if (!ai().level_graph().valid_vertex_id(node) || !ai().game_graph().valid_vertex_id(graph))
+        {
+            Msg("! g_spawn_npc: move to a location on the AI navigation map");
+            return;
+        }
+        // Keep the actor's valid navigation vertex; avoid spawning inside their collision box.
+        Fvector forward = actor->XFORM().k;
+        forward.y = 0.f;
+        forward.normalize_safe();
+        Fvector pos;
+        pos.mad(actor->Position(), forward, 1.5f);
+        const auto candidate = ai().level_graph().vertex(node, pos);
+        if (!ai().level_graph().valid_vertex_id(candidate))
+        {
+            Msg("! g_spawn_npc: no navigable spawn point in front of the player");
+            return;
+        }
+        const auto candidateGraph = ai().cross_table().vertex(candidate).game_vertex_id();
+        if (!ai().game_graph().valid_vertex_id(candidateGraph))
+        {
+            Msg("! g_spawn_npc: the spawn point has no game-graph vertex");
+            return;
+        }
+        pos = ai().level_graph().vertex_position(candidate);
+        if (pos.distance_to_sqr(actor->Position()) < .64f)
+        {
+            Msg("! g_spawn_npc: choose a clear spot in front of the player");
+            return;
+        }
+        auto* spawned = alife.spawn_item("stalker", pos, candidate, candidateGraph, u16(-1), true,
+            profile ? id : nullptr, character ? id : nullptr);
+        Msg("* Spawned stalker '%s' (ID %u)", id, unsigned(spawned->ID));
+    }
+};
+
 class CCC_GSpawn : public IConsole_Command {
 public:
 	CCC_GSpawn(LPCSTR N) : IConsole_Command(N) {
@@ -2419,6 +2493,7 @@ void CCC_RegisterCommands()
 	CMD1(CCC_DisableInfo, "d_info");
 	CMD1(CCC_GiveMoney, "g_money");
 	CMD1(CCC_GSpawn, "g_spawn");
+	CMD1(CCC_GSpawnNpc, "g_spawn_npc");
 	CMD1(CCC_GSpawnToInventory, "g_spawn_inv");
 	CMD1(CCC_SpawnSquad, "g_spawn_squad");
 	CMD1(CCC_SetCharComm, "g_character_community");

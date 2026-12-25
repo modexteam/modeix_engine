@@ -20,6 +20,7 @@
 #include "alife_group_registry.h"
 #include "alife_registry_container.h"
 #include "xrServer.h"
+#include "xrServer_Objects_ALife_Monsters.h"
 #include "level_graph.h"
 #include "inventory_upgrade_manager.h"
 #include "Level.h"
@@ -93,7 +94,7 @@ void CALifeSimulatorBase::reload			(LPCSTR section)
 	m_initialized				= true;
 }
 
-CSE_Abstract *CALifeSimulatorBase::spawn_item	(LPCSTR section, const Fvector &position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id, u16 parent_id, bool registration)
+CSE_Abstract *CALifeSimulatorBase::spawn_item	(LPCSTR section, const Fvector &position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id, u16 parent_id, bool registration, LPCSTR npcProfile, LPCSTR specificCharacter)
 {
 	CSE_Abstract				*abstract = F_entity_Create(section);
 	R_ASSERT3					(abstract,"Cannot find item with section",section);
@@ -130,6 +131,16 @@ CSE_Abstract *CALifeSimulatorBase::spawn_item	(LPCSTR section, const Fvector &po
 	dynamic_object->m_tNodeID	= level_vertex_id;
 	dynamic_object->m_tGraphID	= game_vertex_id;
 	dynamic_object->m_tSpawnID	= u16(-1);
+
+	if (auto* stalker = (npcProfile || specificCharacter) ? smart_cast<CSE_ALifeHumanStalker*>(abstract) : nullptr)
+	{
+		if (npcProfile)
+			stalker->set_character_profile(npcProfile);
+		if (specificCharacter)
+			stalker->set_specific_character(specificCharacter);
+		else
+			stalker->specific_character();
+	}
 
 	if (registration)
 		register_object				(dynamic_object,true);
