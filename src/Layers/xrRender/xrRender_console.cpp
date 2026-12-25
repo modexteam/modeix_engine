@@ -113,6 +113,7 @@ float		ps_r1_pps_v					= 0.f	;
 // R1-specific
 #ifdef XRRENDER_R1_1
 int ps_r11_shadow_budget = 32;
+float ps_r11_shadow_distance = 0.f;
 #endif
 int			ps_r1_GlowsPerFrame			= 16	;					// r1-only
 float		ps_r1_fog_luminance			= 1.1f	;					// r1-only
@@ -665,6 +666,7 @@ void		xrRender_initconsole	()
 	// R1-specific
 	#ifdef XRRENDER_R1_1
     CMD4(CCC_Integer, "r1_1_shadow_budget", &ps_r11_shadow_budget, 1, 36);
+    CMD4(CCC_Float, "r1_1_shadow_distance", &ps_r11_shadow_distance, 0.f, 200.f);
 #endif
 	CMD4(CCC_Integer,	"r1_glows_per_frame",	&ps_r1_GlowsPerFrame,		2,		32		);
 	CMD3(CCC_Mask,		"r1_detail_textures",	&ps_r2_ls_flags,			R1FLAG_DETAIL_TEXTURES);

@@ -6,6 +6,7 @@
 #include "LightShadows.h"
 
 extern int ps_r11_shadow_budget;
+extern float ps_r11_shadow_distance;
 #include "../xrRender/LightTrack.h"
 #include "../../xrEngine/xr_object.h"
 #include "../xrRender/FBasicVisual.h"
@@ -98,7 +99,9 @@ void CLightShadows::set_object	(IRenderable* O)
 		Fvector		C;	O->renderable.xform.transform_tiny		(C,vis.sphere.P);
 		float		R				= vis.sphere.R;
         const float distanceSq = C.distance_to_sqr(Device.vCameraPosition);
-        const float maxDistance = S_distance * (R + EPS) / S_ideal_size - R;
+        float maxDistance = S_distance * (R + EPS) / S_ideal_size - R;
+        if (ps_r11_shadow_distance > 0.f)
+            maxDistance = _min(maxDistance, ps_r11_shadow_distance + R);
         current = maxDistance > 0.f && distanceSq < maxDistance * maxDistance ? O : nullptr;
 		
 		if (current)

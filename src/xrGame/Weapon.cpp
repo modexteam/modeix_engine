@@ -2254,14 +2254,16 @@ float CWeapon::GetConditionMisfireProbability() const
 	else {
 		if (GetCondition() > misfireStartCondition)
 			return 0.0f;
-		if (GetCondition() < misfireEndCondition)
-			return misfireEndProbability;
+		if (GetCondition() < misfireEndCondition || misfireStartCondition <= misfireEndCondition)
+		{
+			mis = misfireEndProbability;
+			clamp(mis, 0.0f, 0.99f);
+			return mis;
+		}
 		mis = misfireStartProbability + (
 			(misfireStartCondition - GetCondition()) *				// condition goes from 1.f to 0.f
 			(misfireEndProbability - misfireStartProbability) /		// probability goes from 0.f to 1.f
-			((misfireStartCondition == misfireEndCondition) ?		// !!!say "No" to devision by zero
-				misfireStartCondition :
-				(misfireStartCondition - misfireEndCondition))
+			(misfireStartCondition - misfireEndCondition)
 			);
 	}
 	clamp(mis, 0.0f, 0.99f);
@@ -2312,7 +2314,7 @@ bool CWeapon::OnWeaponJam()
 
 		float curprob = 0.0f;
 
-		if (curcond < endcond)
+		if (curcond <= endcond)
 		{
 			curprob = endprob;
 		}
@@ -2322,9 +2324,11 @@ bool CWeapon::OnWeaponJam()
 		}
 		else
 		{
-			curprob = endprob + curcond * (startprob - endprob) / (startcond - endcond);
+			const float fraction = (curcond - endcond) / (startcond - endcond);
+			curprob = endprob + fraction * (startprob - endprob);
 		}
 
+		clamp(curprob, 0.0f, 1.0f);
 		if (::Random.randF(0.0f, 1.0f) < curprob)
 		{
 			//ApplyLensRecoil(GetMisfireRecoil());

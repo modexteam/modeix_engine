@@ -152,8 +152,8 @@ void CStats::Show()
 	{
 		static float	r_ps		= 0;
 		static float	b_ps		= 0;
-		r_ps						= .99f*r_ps + .01f*(clRAY.count/clRAY.result);
-		b_ps						= .99f*b_ps + .01f*(clBOX.count/clBOX.result);
+		r_ps						= .99f*r_ps + (clRAY.result > EPS_S ? .01f * clRAY.count / clRAY.result : 0.f);
+		b_ps						= .99f*b_ps + (clBOX.result > EPS_S ? .01f * clBOX.count / clBOX.result : 0.f);
 
 		CSound_stats				snd_stat;
 		::Sound->statistic			(&snd_stat,0);
@@ -161,6 +161,7 @@ void CStats::Show()
 
 		F.OutSet	(10,35);
 		F.OutNext	("FPS/RFPS:    %3.1f/%3.1f",fFPS,fRFPS);
+		F.OutNext("CPU render:  %3.2f ms", RenderTOTAL.result);
 		F.OutNext	("TPS:         %2.2f M",	fTPS);
 		m_pRender->OutData1(F);
 		//F.OutNext	("VERT:        %d/%d",		RCache.stat.verts,RCache.stat.calls?RCache.stat.verts/RCache.stat.calls:0);
