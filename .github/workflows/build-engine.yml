@@ -35,6 +35,7 @@ jobs:
     name: 'Build engine'
 
     strategy:
+      fail-fast: false
       matrix:
         system:
           - windows-2022
@@ -74,7 +75,18 @@ jobs:
         run: |
           cmake `
             --build `
-            --preset ${{ matrix.preset }}-${{ matrix.platform }}-${{ runner.os }}-${{ matrix.config }}
+            --preset ${{ matrix.preset }}-${{ matrix.platform }}-${{ runner.os }}-${{ matrix.config }} `
+            2>&1 | Tee-Object -FilePath engine-build.log
+          $buildExit = $LASTEXITCODE
+          if ($buildExit -ne 0) {
+            $diagnostics = Select-String -Path engine-build.log -Pattern '(?:fatal )?error (?:C|LNK|MSB|D)\d+:|CMake Error|ninja: error|FAILED:' |
+              ForEach-Object { $_.Line.Trim() } | Select-Object -Unique -First 8
+            foreach ($line in $diagnostics) {
+              $message = $line.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Host "::error::$message"
+            }
+          }
+          exit $buildExit
 
       - name: Upload binaries
         uses: actions/upload-artifact@v7
