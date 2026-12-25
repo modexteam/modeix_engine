@@ -15,7 +15,7 @@ add_compile_definitions(_WINDOWS)
 # Enable gcc/clang style for MSVC
 add_compile_options(/permissive- /fp:fast /wd4073 /wd4390 /wd4273 /sdl /wd4566 /wd4297 /wd4275 /wd4530)
 string(REGEX REPLACE "/EH[a-z]+" "" CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS})
-add_compile_options("$<$<CONFIG:DEBUG>:/Od>" "$<$<CONFIG:DEBUG>:/MD>" "/Ob1")
+add_compile_options("$<$<CONFIG:DEBUG>:/O2>" "$<$<CONFIG:DEBUG>:/MD>" "/Ob1")
 add_compile_options("$<$<CONFIG:RELEASE>:/Ot>"  "$<$<CONFIG:RELEASE>:/Ob2>" "$<$<CONFIG:RELWITHDEBINFO>:/wd4577>")
 
 add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/MP>)
@@ -42,7 +42,7 @@ endif()
 if (IXRAY_ASAN)
     add_compile_options("$<$<CONFIG:DEBUG>:/Zi>" "$<$<CONFIG:RELWITHDEBINFO>:/Zi>" "$<$<CONFIG:RELEASE>:/Zi>")
 else()
-    add_compile_options("$<$<CONFIG:DEBUG>:/ZI>" "$<$<CONFIG:RELWITHDEBINFO>:/Zi>" "$<$<CONFIG:RELEASE>:/Zi>")
+    add_compile_options("$<$<CONFIG:DEBUG>:/Zi>" "$<$<CONFIG:RELWITHDEBINFO>:/Zi>" "$<$<CONFIG:RELEASE>:/Zi>")
 endif()
 
 if(${CMAKE_GENERATOR_PLATFORM} MATCHES "arm64")

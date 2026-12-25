@@ -8,8 +8,8 @@ struct VideoDemoOptions
     bool paused = false;
     bool includeEditor = false;
     int fps = 60;
-    int quality = 18;
-    int encoder = 0;
+    int bitrateMbps = 8;
+    bool hardware = false;
     int scale = 0;
     int recordKey = 0, pauseKey = 1, stopKey = 2;
     unsigned frames = 0, dropped = 0;

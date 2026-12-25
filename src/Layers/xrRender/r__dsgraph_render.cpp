@@ -579,6 +579,16 @@ void R_dsgraph_structure::RenderItemPreviewVisual(dxRender_Visual* visual)
     RCache.set_xform_world(world); // Rigid skinned meshes can change it.
 }
 
+void* R_dsgraph_structure::ItemPreviewTextureForEditor() const
+{
+    if (!itemPreviewColor._get()) return nullptr;
+#ifdef USE_DX11
+    return itemPreviewColor->pTexture ? itemPreviewColor->pTexture->get_SRView() : nullptr;
+#else
+    return itemPreviewColor->pSurface;
+#endif
+}
+
 bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom,
     float aspect, IRenderVisual* attachment, const Fmatrix* attachmentTransform)
 {

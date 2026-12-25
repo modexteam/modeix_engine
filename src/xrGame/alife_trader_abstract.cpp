@@ -25,16 +25,24 @@ void CSE_ALifeTraderAbstract::spawn_supplies()
 {
 	CSE_ALifeDynamicObject* dynamic_object = smart_cast<CSE_ALifeDynamicObject*>(this);
 	VERIFY(dynamic_object);
-	CSE_Abstract* abstract = dynamic_object->alife().spawn_item(pGameGlobals->r_string("actor_item", "pda_item"), base()->o_Position, dynamic_object->m_tNodeID, dynamic_object->m_tGraphID, base()->ID);
-	CSE_ALifeItemPDA* pda = smart_cast<CSE_ALifeItemPDA*>(abstract);
-	pda->m_original_owner = base()->ID;
-
+    // Resolve the character once. A console spawn can already have a specific
+    // character selected, including one without a matching npc_profile ID.
 #ifdef XRGAME_EXPORTS
-	character_profile();
-	m_SpecificCharacter = shared_str();
-	m_community_index = NO_COMMUNITY_INDEX;
-	pda->m_specific_character = specific_character();
+    specific_character();
 #endif
+    const auto pdaSection = READ_IF_EXISTS(pGameGlobals, r_string, "actor_item", "pda_item", nullptr);
+    if (pdaSection && pSettings->section_exist(pdaSection))
+    {
+        auto* abstract = dynamic_object->alife().spawn_item(pdaSection, base()->o_Position,
+            dynamic_object->m_tNodeID, dynamic_object->m_tGraphID, base()->ID);
+        if (auto* pda = smart_cast<CSE_ALifeItemPDA*>(abstract))
+        {
+            pda->m_original_owner = base()->ID;
+#ifdef XRGAME_EXPORTS
+            pda->m_specific_character = m_SpecificCharacter;
+#endif
+        }
+    }
 
 	if (m_SpecificCharacter.size())
 	{

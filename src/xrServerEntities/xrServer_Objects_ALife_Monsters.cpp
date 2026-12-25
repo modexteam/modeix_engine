@@ -310,7 +310,7 @@ void CSE_ALifeTraderAbstract::OnChangeProfile(PropValue* sender)
 
 #endif
 
-shared_str CSE_ALifeTraderAbstract::specific_character()
+shared_str CSE_ALifeTraderAbstract::specific_character(bool allowMissing)
 {
 	if(m_SpecificCharacter.size())
 		return m_SpecificCharacter;
@@ -323,6 +323,8 @@ shared_str CSE_ALifeTraderAbstract::specific_character()
 	//профиль задан индексом
 	if(char_info.data()->m_CharacterId.size() )
 	{
+        if (allowMissing && !CSpecificCharacter::GetById(char_info.data()->m_CharacterId, true))
+            return {};
 		set_specific_character(char_info.data()->m_CharacterId);
 		return m_SpecificCharacter;
 	}
@@ -374,7 +376,9 @@ shared_str CSE_ALifeTraderAbstract::specific_character()
 				}
 			}
 		}
-		R_ASSERT3(!m_DefaultCharacters.empty(), 
+        if (allowMissing && m_CheckedCharacters.empty() && m_DefaultCharacters.empty())
+            return {};
+		R_ASSERT3(!m_DefaultCharacters.empty() || !m_CheckedCharacters.empty(),
 			"no default specific character set for class", *char_info.data()->m_Class);
 
 #ifdef XRGAME_EXPORTS
@@ -463,7 +467,7 @@ void CSE_ALifeTraderAbstract::set_specific_character	(shared_str new_spec_char)
 	m_character_name_raw = selected_char.Name();
 	
 	LPCSTR gen_name = "GENERATE_NAME_";
-	if (strstr(m_character_name_raw.c_str(), gen_name))
+	if (m_character_name_raw.size() && strstr(m_character_name_raw.c_str(), gen_name))
 	{
 		// select name and lastname
 		xr_string subset = m_character_name_raw.c_str() + xr_strlen(gen_name);

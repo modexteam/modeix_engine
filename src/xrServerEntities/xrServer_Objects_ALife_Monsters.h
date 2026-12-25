@@ -42,7 +42,7 @@ SERVER_ENTITY_DECLARE_BEGIN0(CSE_ALifeTraderAbstract)
 #ifndef  AI_COMPILER
 	shared_str						character_profile		();
 	void							set_character_profile	(shared_str);
-	shared_str						specific_character		();
+	shared_str						specific_character		(bool allowMissing = false);
 	void							set_specific_character	(shared_str);
 #endif
 

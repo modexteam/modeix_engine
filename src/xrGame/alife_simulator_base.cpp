@@ -99,6 +99,18 @@ CSE_Abstract *CALifeSimulatorBase::spawn_item	(LPCSTR section, const Fvector &po
 	CSE_Abstract				*abstract = F_entity_Create(section);
 	R_ASSERT3					(abstract,"Cannot find item with section",section);
 
+    if (npcProfile || specificCharacter)
+    {
+        auto* stalker = smart_cast<CSE_ALifeHumanStalker*>(abstract);
+        if (stalker && npcProfile) stalker->set_character_profile(npcProfile);
+        if (stalker && specificCharacter) stalker->set_specific_character(specificCharacter);
+        if (!stalker || !stalker->specific_character(true).size())
+        {
+            F_entity_Destroy(abstract);
+            return nullptr;
+        }
+    }
+
 	abstract->s_name			= section;
 //.	abstract->s_gameid			= u8(GAME_SINGLE);
 	abstract->s_RP				= 0xff;
@@ -132,15 +144,6 @@ CSE_Abstract *CALifeSimulatorBase::spawn_item	(LPCSTR section, const Fvector &po
 	dynamic_object->m_tGraphID	= game_vertex_id;
 	dynamic_object->m_tSpawnID	= u16(-1);
 
-	if (auto* stalker = (npcProfile || specificCharacter) ? smart_cast<CSE_ALifeHumanStalker*>(abstract) : nullptr)
-	{
-		if (npcProfile)
-			stalker->set_character_profile(npcProfile);
-		if (specificCharacter)
-			stalker->set_specific_character(specificCharacter);
-		else
-			stalker->specific_character();
-	}
 
 	if (registration)
 		register_object				(dynamic_object,true);

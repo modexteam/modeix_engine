@@ -7,6 +7,13 @@
 #include <cstring>
 #include <vector>
 #include <wrl/client.h>
+#include <mfapi.h>
+#include <mfidl.h>
+#include <mfreadwrite.h>
+#pragma comment(lib, "mfplat.lib")
+#pragma comment(lib, "mfreadwrite.lib")
+#pragma comment(lib, "mfuuid.lib")
+#pragma comment(lib, "ole32.lib")
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -35,7 +42,6 @@ class VideoDemoCapture
     std::thread encoder;
     std::atomic<bool> failed{false};
     std::atomic<bool> done{false};
-    HANDLE process = nullptr;
     bool stopping = false;
     bool keyDown[3]{};
     bool attempt = false;
@@ -43,35 +49,105 @@ class VideoDemoCapture
     Clock::duration period{};
     Clock::time_point next{};
 
-    void Encode(HANDLE pipe, HANDLE child)
+    static HRESULT VideoType(IMFMediaType* type, REFGUID format, UINT w, UINT h, UINT fps)
     {
+        HRESULT hr = type->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
+        if (SUCCEEDED(hr)) hr = type->SetGUID(MF_MT_SUBTYPE, format);
+        if (SUCCEEDED(hr)) hr = MFSetAttributeSize(type, MF_MT_FRAME_SIZE, w, h);
+        if (SUCCEEDED(hr)) hr = MFSetAttributeRatio(type, MF_MT_FRAME_RATE, fps, 1);
+        if (SUCCEEDED(hr)) hr = MFSetAttributeRatio(type, MF_MT_PIXEL_ASPECT_RATIO, 1, 1);
+        if (SUCCEEDED(hr)) hr = type->SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive);
+        return hr;
+    }
+
+    HRESULT WriteVideo(const std::wstring& path, UINT fps, UINT bitrate, bool bgra, UINT divisor, bool hardware)
+    {
+        using Microsoft::WRL::ComPtr;
+        const UINT w = (width / divisor) & ~1u;
+        const UINT h = (height / divisor) & ~1u;
+        if (!w || !h) return E_INVALIDARG;
+        ComPtr<IMFSinkWriter> writer;
+        ComPtr<IMFAttributes> attrs;
+        ComPtr<IMFMediaType> output, input;
+        HRESULT hr = MFCreateAttributes(attrs.GetAddressOf(), 2);
+        if (SUCCEEDED(hr)) hr = attrs->SetUINT32(MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS, hardware);
+        if (SUCCEEDED(hr)) hr = attrs->SetUINT32(MF_SINK_WRITER_DISABLE_THROTTLING, TRUE);
+        if (SUCCEEDED(hr)) hr = MFCreateSinkWriterFromURL(path.c_str(), nullptr, attrs.Get(), writer.GetAddressOf());
+        if (SUCCEEDED(hr)) hr = MFCreateMediaType(output.GetAddressOf());
+        if (SUCCEEDED(hr)) hr = VideoType(output.Get(), MFVideoFormat_H264, w, h, fps);
+        if (SUCCEEDED(hr)) hr = output->SetUINT32(MF_MT_AVG_BITRATE, bitrate);
+        DWORD stream = 0;
+        if (SUCCEEDED(hr)) hr = writer->AddStream(output.Get(), &stream);
+        if (SUCCEEDED(hr)) hr = MFCreateMediaType(input.GetAddressOf());
+        if (SUCCEEDED(hr)) hr = VideoType(input.Get(), MFVideoFormat_NV12, w, h, fps);
+        if (SUCCEEDED(hr)) hr = writer->SetInputMediaType(stream, input.Get(), nullptr);
+        if (SUCCEEDED(hr)) hr = writer->BeginWriting();
+        if (FAILED(hr)) return hr;
+
+        const DWORD bytes = w * h * 3 / 2;
+        LONGLONG frameIndex = 0;
         for (;;)
         {
             std::unique_lock lock(mutex);
             ready.wait(lock, [&] { return stopping || queueWrite != queueRead; });
-            if (queueWrite == queueRead)
-                break;
-            const auto& frame = pixels[queueRead % capacity];
+            if (queueWrite == queueRead) break;
+            const auto* rgb = reinterpret_cast<const BYTE*>(pixels[queueRead % capacity].data());
             lock.unlock();
-            DWORD written = 0;
-            if (!WriteFile(pipe, frame.data(), DWORD(frame.size()), &written, nullptr) || written != frame.size())
-            {
-                failed = true;
-                break;
-            }
+            ComPtr<IMFMediaBuffer> buffer;
+            ComPtr<IMFSample> sample;
+            BYTE* nv12 = nullptr;
+            hr = MFCreateMemoryBuffer(bytes, buffer.GetAddressOf());
+            if (SUCCEEDED(hr)) hr = buffer->Lock(&nv12, nullptr, nullptr);
+            if (FAILED(hr)) break;
+            auto* chroma = nv12 + w * h;
+            for (UINT y = 0; y < h; y += 2)
+                for (UINT x = 0; x < w; x += 2)
+                {
+                    int red = 0, green = 0, blue = 0;
+                    for (UINT dy = 0; dy < 2; ++dy)
+                        for (UINT dx = 0; dx < 2; ++dx)
+                        {
+                            const auto* p = rgb + (size_t(y + dy) * width + x + dx) * divisor * 4;
+                            const int r = p[bgra ? 2 : 0], g = p[1], b = p[bgra ? 0 : 2];
+                            nv12[(y + dy) * w + x + dx] = BYTE(((66*r + 129*g + 25*b + 128) >> 8) + 16);
+                            red += r; green += g; blue += b;
+                        }
+                    chroma[y / 2 * w + x] = BYTE(((-38*red - 74*green + 112*blue + 512) >> 10) + 128);
+                    chroma[y / 2 * w + x + 1] = BYTE(((112*red - 94*green - 18*blue + 512) >> 10) + 128);
+                }
+            buffer->Unlock();
+            hr = buffer->SetCurrentLength(bytes);
+            if (SUCCEEDED(hr)) hr = MFCreateSample(sample.GetAddressOf());
+            if (SUCCEEDED(hr)) hr = sample->AddBuffer(buffer.Get());
+            const auto time = frameIndex * 10000000 / fps;
+            const auto duration = (++frameIndex * 10000000 / fps) - time;
+            if (SUCCEEDED(hr)) hr = sample->SetSampleTime(time);
+            if (SUCCEEDED(hr)) hr = sample->SetSampleDuration(duration);
+            if (SUCCEEDED(hr)) hr = writer->WriteSample(stream, sample.Get());
+            if (FAILED(hr)) break;
             lock.lock();
             ++queueRead;
         }
-        CloseHandle(pipe);
-        if (WaitForSingleObject(child, 15000) == WAIT_TIMEOUT)
+        const HRESULT finalized = writer->Finalize();
+        return FAILED(hr) ? hr : finalized;
+    }
+
+    void Encode(const std::wstring& path, UINT fps, UINT bitrate, bool bgra, UINT divisor, bool hardware)
+    {
+        const HRESULT com = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+        HRESULT hr = com;
+        if (SUCCEEDED(com))
         {
-            TerminateProcess(child, 1);
-            failed = true;
+            hr = MFStartup(MF_VERSION, MFSTARTUP_FULL);
+            if (SUCCEEDED(hr))
+            {
+                hr = WriteVideo(path, fps, bitrate, bgra, divisor, hardware);
+                MFShutdown();
+            }
+            CoUninitialize();
         }
-        DWORD code = 1;
-        GetExitCodeProcess(child, &code);
-        if (code != 0)
-            failed = true;
+        failed = FAILED(hr);
+        if (failed) Msg("! Video Demo: Media Foundation encoder error 0x%08X", unsigned(hr));
         done = true;
     }
 
@@ -103,64 +179,19 @@ class VideoDemoCapture
             return false;
         const auto stamp = std::chrono::system_clock::now().time_since_epoch().count();
         const auto path = root / (L"gameplay-" + std::to_wstring(stamp) + L".mp4");
-        wchar_t executable[MAX_PATH]{};
-        const DWORD length = SearchPathW(nullptr, L"ffmpeg.exe", nullptr, MAX_PATH, executable, nullptr);
-        if (!length || length >= MAX_PATH)
-        {
-            g_videoDemo.status = "ffmpeg.exe not found in PATH";
-            return false;
-        }
-        SECURITY_ATTRIBUTES security{sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE};
-        HANDLE read = nullptr, write = nullptr;
-        if (!CreatePipe(&read, &write, &security, 0))
-            return false;
-        HANDLE sink = CreateFileW(L"NUL", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, &security, OPEN_EXISTING, 0, nullptr);
-        if (sink == INVALID_HANDLE_VALUE || !SetHandleInformation(write, HANDLE_FLAG_INHERIT, 0))
-        {
-            if (sink != INVALID_HANDLE_VALUE) CloseHandle(sink);
-            CloseHandle(read);
-            CloseHandle(write);
-            return false;
-        }
-        STARTUPINFOW start{};
-        start.cb = sizeof(start);
-        start.dwFlags = STARTF_USESTDHANDLES;
-        start.hStdInput = read;
-        start.hStdOutput = start.hStdError = sink;
-        PROCESS_INFORMATION child{};
-        const int fps = g_videoDemo.fps;
-        const auto quality = std::to_wstring(g_videoDemo.quality);
-        const int scale = gpuScaled ? 0 : g_videoDemo.scale;
-        std::wstring cmd = L"\"ffmpeg.exe\" -hide_banner -loglevel error -n -f rawvideo -pixel_format ";
-        cmd += bgra ? L"bgra" : L"rgba";
-        cmd += L" -video_size " + std::to_wstring(width) + L"x" + std::to_wstring(height) +
-            L" -framerate " + std::to_wstring(fps) + L" -i pipe:0 -an ";
-        cmd += scale == 1 ? L"-vf scale=trunc(iw/4)*2:trunc(ih/4)*2 " : L"-vf scale=trunc(iw/2)*2:trunc(ih/2)*2 ";
-        switch (g_videoDemo.encoder)
-        {
-        case 1: cmd += L"-c:v h264_nvenc -preset p2 -cq " + quality; break;
-        case 2: cmd += L"-c:v h264_qsv -preset veryfast -global_quality " + quality; break;
-        case 3: cmd += L"-c:v h264_amf -quality speed -rc cqp -qp_i " + quality + L" -qp_p " + quality; break;
-        default: cmd += L"-c:v libx264 -preset ultrafast -threads 2 -crf " + quality; break;
-        }
-        cmd += L" -pix_fmt yuv420p \"" + path.wstring() + L"\"";
-        const BOOL launched = CreateProcessW(executable, cmd.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &start, &child);
-        CloseHandle(read);
-        CloseHandle(sink);
-        if (!launched)
-        {
-            CloseHandle(write);
-            return false;
-        }
-        CloseHandle(child.hThread);
-        process = child.hProcess;
+        const UINT fps = g_videoDemo.fps;
+        const UINT bitrate = g_videoDemo.bitrateMbps * 1000000u;
+        const UINT divisor = !gpuScaled && g_videoDemo.scale ? 2 : 1;
+        const bool hardware = g_videoDemo.hardware;
         stopping = false;
         failed = done = false;
         gpuRead = gpuWrite = queueRead = queueWrite = 0;
         next = Clock::now();
         period = std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(1. / fps));
         g_videoDemo.frames = g_videoDemo.dropped = 0;
-        encoder = std::thread([this, write, handle = process] { Encode(write, handle); });
+        encoder = std::thread([this, path = path.wstring(), fps, bitrate, bgra, divisor, hardware] {
+            Encode(path, fps, bitrate, bgra, divisor, hardware);
+        });
         return true;
     }
 
@@ -172,11 +203,7 @@ public:
         g_videoDemo.recording = g_videoDemo.paused = false;
         Finish();
         if (encoder.joinable())
-        {
-            if (WaitForSingleObject(process, 5000) == WAIT_TIMEOUT)
-                TerminateProcess(process, 1);
             Reap();
-        }
         attempt = false;
     }
 
@@ -193,11 +220,9 @@ public:
     void Reap()
     {
         encoder.join();
-        CloseHandle(process);
-        process = nullptr;
         ReleaseCaptureSurfaces();
         for (auto& frame : pixels) std::vector<char>().swap(frame);
-        g_videoDemo.status = failed ? "Encoder failed; check FFmpeg and selected codec" : "Saved in appdata/videodemo";
+        g_videoDemo.status = failed ? "Media Foundation H.264 failed; see engine log (Windows N: install Media Feature Pack)" : "Saved in appdata/videodemo";
     }
 
     void Controls()

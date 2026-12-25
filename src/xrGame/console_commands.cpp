@@ -1916,6 +1916,11 @@ public:
         }
         auto* spawned = alife.spawn_item("stalker", pos, candidate, candidateGraph, u16(-1), true,
             profile ? id : nullptr, character ? id : nullptr);
+        if (!spawned)
+        {
+            Msg("! g_spawn_npc: profile '%s' does not resolve to a valid character", id);
+            return;
+        }
         Msg("* Spawned stalker '%s' (ID %u)", id, unsigned(spawned->ID));
     }
 };

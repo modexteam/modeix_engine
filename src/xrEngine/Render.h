@@ -303,6 +303,7 @@ public:
 	virtual void					Calculate				()											{};
 	virtual void					Render	()											{};
 	virtual void RenderToTarget(RRT target) {};
+	virtual void* ItemPreviewTextureForEditor() const { return nullptr; }
 	virtual bool SupportsItemPreview() const { return false; }
 	virtual bool RenderItemPreview(IRenderVisual*, const Fmatrix&, float, float,
 		IRenderVisual* = nullptr, const Fmatrix* = nullptr) { return false; }

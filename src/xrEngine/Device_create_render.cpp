@@ -5,12 +5,75 @@
 #include "IGame_Persistent.h"
 
 #include <d3d11.h>
+#include <string_view>
 #include "VideoDemo.h"
 #include "IGame_Level.h"
+#include "Fmesh.h"
+#include "Render.h"
 
 
 #if defined(DEBUG) && !defined(_EDITOR)
 VideoDemoOptions g_videoDemo;
+
+static bool ogfViewerOpen = false;
+
+static void DrawOgfViewer()
+{
+    if (!ogfViewerOpen) return;
+    static char path[256] = "";
+    static xr_string selected;
+    static const char* status = "Enter a path relative to gamedata/meshes";
+    static float yaw = 155.f, pitch = -4.f, zoom = .85f;
+    ImGui::SetNextWindowSize(ImVec2(560.f, 450.f), ImGuiCond_FirstUseEver);
+    if (ImGui::Begin("OGF Viewer", &ogfViewerOpen))
+    {
+        ImGui::InputText("Mesh", path, sizeof(path));
+        ImGui::SameLine();
+        if (ImGui::Button("Load"))
+        {
+            selected.clear();
+            string_path filename{};
+            const std::string_view name(path);
+            if (!name.empty() && name.front() != '/' && name.front() != '\\' &&
+                name.find(':') == std::string_view::npos && name.find("..") == std::string_view::npos &&
+                (FS.exist(filename, "$game_meshes$", path) || FS.exist(filename, "$game_meshes$", path, ".ogf")))
+            {
+                if (auto* reader = FS.r_open(filename))
+                {
+                    const auto bytes = reader->find_chunk(OGF_HEADER);
+                    if (bytes >= sizeof(ogf_header))
+                    {
+                        ogf_header header{};
+                        reader->r(&header, sizeof(header));
+                        if (header.format_version == xrOGF_FormatVersion && header.type <= MT_TREE_PM)
+                            selected = path;
+                    }
+                    FS.r_close(reader);
+                }
+            }
+            status = selected.empty() ? "Mesh not found or unsupported OGF header" : "";
+        }
+        ImGui::SliderFloat("Yaw", &yaw, -180.f, 180.f);
+        ImGui::SliderFloat("Pitch", &pitch, -80.f, 80.f);
+        ImGui::SliderFloat("Zoom", &zoom, .25f, 1.8f);
+        if (*status) ImGui::TextUnformatted(status);
+        if (g_pGamePersistent && !selected.empty() && ::Render->SupportsItemPreview())
+        {
+            auto* model = ::Render->model_Create(selected.c_str());
+            if (model)
+            {
+                Fmatrix rotation;
+                rotation.setHPB(deg2rad(yaw), deg2rad(pitch), 0.f);
+                const float width = _max(64.f, ImGui::GetContentRegionAvail().x);
+                if (::Render->RenderItemPreview(model, rotation, zoom, .5f))
+                    if (auto* texture = ::Render->ItemPreviewTextureForEditor())
+                        ImGui::Image((ImTextureID)(uintptr_t)texture, ImVec2(width, width * .5f));
+                ::Render->model_Delete(model);
+            }
+        }
+    }
+    ImGui::End();
+}
 
 static void DrawVideoDemoSettings()
 {
@@ -21,8 +84,8 @@ static void DrawVideoDemoSettings()
     ImGui::TextUnformatted("Output: appdata/videodemo (MP4, video only)");
     ImGui::BeginDisabled(active);
     ImGui::SliderInt("FPS limit", &demo.fps, 15, 120);
-    ImGui::SliderInt("Quality (lower is better)", &demo.quality, 12, 35);
-    ImGui::Combo("Encoder", &demo.encoder, "CPU (x264)\0NVIDIA (NVENC)\0Intel (QSV)\0AMD (AMF)\0");
+    ImGui::SliderInt("Bitrate (Mbps)", &demo.bitrateMbps, 2, 40);
+    ImGui::Checkbox("Allow hardware encoding", &demo.hardware);
     ImGui::Combo("Output size", &demo.scale, "Native\0Half resolution\0");
     ImGui::Checkbox("Include debug overlay", &demo.includeEditor);
     if (ImGui::Button("Low overhead: 30 FPS / half size")) { demo.fps = 30; demo.scale = 1; }
@@ -42,7 +105,7 @@ static void DrawVideoDemoSettings()
         ImGui::SameLine();
         if (ImGui::Button("Stop and save")) demo.recording = demo.paused = false;
     }
-    ImGui::TextUnformatted("Requires FFmpeg in PATH. For D3D9 use half resolution and 30 FPS to reduce readback cost.");
+    ImGui::TextUnformatted("Built-in Windows H.264 encoder. On D3D9 use half resolution / 30 FPS.");
 }
 #endif
 
@@ -269,6 +332,7 @@ bool CRenderDevice::InitRenderDevice(APILevel API)
 			if (ImGui::BeginMenu("Game"))
 			{
 				#if defined(DEBUG) && !defined(_EDITOR)
+                ImGui::MenuItem("OGF Viewer", nullptr, &ogfViewerOpen);
                 if (ImGui::MenuItem("Demo Editor", nullptr, false, g_videoDemo.supported && g_pGameLevel && !g_videoDemo.recording))
                     g_videoDemo.recording = true;
                 if (ImGui::BeginMenu("Video recording settings"))
@@ -337,6 +401,9 @@ bool CRenderDevice::InitRenderDevice(APILevel API)
 			ImGui::EndMainMenuBar();
 		}
 
+#if defined(DEBUG) && !defined(_EDITOR)
+        DrawOgfViewer();
+#endif
 		const ImGuiViewport* Viewport = ImGui::GetMainViewport();
 		ImGui::SetNextWindowPos(Viewport->WorkPos);
 		ImGui::SetNextWindowSize(Viewport->WorkSize);
@@ -490,11 +557,12 @@ void CRenderDevice::ResizeWindow(u32 width, u32 height)
 {
 	if (psDeviceFlags.is(rsFullscreen)) 
 	{
-		SDL_DisplayMode displayMode;
-		displayMode.w = psCurrentVidMode[0];
-		displayMode.h = psCurrentVidMode[1];
-		SDL_SetWindowFullscreenMode(g_AppInfo.Window, &displayMode);
-		SDL_SetWindowFullscreen(g_AppInfo.Window, SDL_WINDOW_FULLSCREEN);
+        SDL_DisplayMode displayMode{};
+        const auto display = SDL_GetDisplayForWindow(g_AppInfo.Window);
+        const bool found = SDL_GetClosestFullscreenDisplayMode(display, width, height, 0.f, false, &displayMode);
+        if (!SDL_SetWindowFullscreenMode(g_AppInfo.Window, found ? &displayMode : nullptr) ||
+            !SDL_SetWindowFullscreen(g_AppInfo.Window, true))
+            Msg("! Fullscreen mode change failed: %s", SDL_GetError());
 	}
 	else 
 	{

@@ -87,6 +87,7 @@ public:
 		b_loaded			= FALSE	;
 	};
 
+	void* ItemPreviewTextureForEditor() const override;
 	bool SupportsItemPreview() const override { return true; }
 	bool RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom, float aspect,
 		IRenderVisual* attachment, const Fmatrix* attachmentTransform) override;
