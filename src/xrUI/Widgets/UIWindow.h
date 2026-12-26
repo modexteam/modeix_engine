@@ -1,4 +1,5 @@
 #pragma once
+#include "UIFade.h"
 #include "../xrEngine/xr_level_controller.h"
 #include "../xrCore/FormatParsers/XML/Expression.h"
 class CUIWindow;
@@ -108,24 +109,28 @@ public:
 			bool			IsEnabled			()												{return m_bIsEnabled;}
 
 	//убрать/показать окно и его дочерние окна
-	virtual void			Show				(bool status)									{SetVisible(status); Enable(status); }
+	virtual void			Show				(bool status)									;
 private:
-    u64 m_openingSince = 0;
+    UIFade m_fade;
+    float m_fadeDurationMs = 0.f;
+    bool m_fadingOut = false;
+    bool m_fadeUsed = false;
 public:
     void BeginOpeningAnimation();
-    class UI_API OpeningAnimationScope
+    void SetFadeDuration(float milliseconds) { m_fadeDurationMs = milliseconds; }
+    void DrawFaded();
+    class UI_API FadeDrawScope
     {
         CUIWindow& window;
-        Fvector2 position;
-        bool moved = false;
+        float previousAlpha;
     public:
-        explicit OpeningAnimationScope(CUIWindow& window);
-        ~OpeningAnimationScope();
-        OpeningAnimationScope(const OpeningAnimationScope&) = delete;
-        OpeningAnimationScope& operator=(const OpeningAnimationScope&) = delete;
+        explicit FadeDrawScope(CUIWindow& window);
+        ~FadeDrawScope();
+        FadeDrawScope(const FadeDrawScope&) = delete;
+        FadeDrawScope& operator=(const FadeDrawScope&) = delete;
     };
 
-	IC		bool			IsShown				()												{return GetVisible();}
+	IC		bool			IsShown				()												{return GetVisible() && !m_fadingOut;}
 			void			ShowChildren		(bool show);
 	
 	//абсолютные координаты

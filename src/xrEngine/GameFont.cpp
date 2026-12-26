@@ -1,5 +1,8 @@
 
 #include "stdafx.h"
+#include "../Include/xrRender/UIRender.h"
+
+float g_UIAlphaMul = 1.f;
 #include "GameFont.h"
 #include "string_table.h"
 
@@ -402,8 +405,8 @@ void CGameFont::MasterOut(
 
 	rs.x = (bUseCoords ? (bScaleCoords ? (DI2PX(_x)) : _x) : fCurrentX);
 	rs.y = (bUseCoords ? (bScaleCoords ? (DI2PY(_y)) : _y) : fCurrentY);
-	rs.c = dwCurrentColor;
-	rs.gradientColor = dwGradientColor;
+	rs.c = ApplyUIAlpha(dwCurrentColor);
+	rs.gradientColor = ApplyUIAlpha(dwGradientColor);
 	rs.height = fCurrentHeight;
 	rs.align = eCurrentAlignment;
 	rs.gradient = fGradientEnabled;

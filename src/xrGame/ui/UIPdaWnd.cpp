@@ -793,7 +793,7 @@ void CUIPdaWnd::Draw()
 
 void CUIPdaWnd::DrawOnHud()
 {
-    OpeningAnimationScope opening(*this);
+    FadeDrawScope fade(*this);
     if (!m_pdaScreenReported)
     {
         m_pdaScreenReported = true;

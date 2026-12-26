@@ -159,30 +159,61 @@ u32 g_ui_newgen_animation = 0;
 
 void CUIWindow::BeginOpeningAnimation()
 {
-    m_openingSince = g_ui_newgen_animation ? SDL_GetTicks() : 0;
+    m_fadingOut = false;
+    m_fade.Start(SDL_GetTicks(), 0.f, 1.f, g_ui_newgen_animation ? 100.f : 0.f);
 }
 
-CUIWindow::OpeningAnimationScope::OpeningAnimationScope(CUIWindow& wnd)
-    : window(wnd), position(wnd.GetWndPos())
+void CUIWindow::Show(bool status)
 {
-    if (!g_ui_newgen_animation || !window.m_openingSince)
+    const auto now = SDL_GetTicks();
+    const bool animate = g_ui_newgen_animation && m_fadeDurationMs > 0.f;
+    if (!animate)
+    {
+        m_fadingOut = false;
+        m_fade.Start(now, 1.f, 1.f, 0.f);
+        SetVisible(status);
+        Enable(status);
         return;
-    const auto elapsed = SDL_GetTicks() - window.m_openingSince;
-    constexpr u64 duration = 240;
-    if (elapsed >= duration)
+    }
+
+    Enable(status);
+    const bool firstFade = !m_fadeUsed;
+    m_fadeUsed = true;
+    if (firstFade && !status)
+    {
+        SetVisible(false);
         return;
-    const float t = float(elapsed) / float(duration);
-    const float eased = t * t * (3.f - 2.f * t);
-    Fvector2 offset = position;
-    offset.y += 24.f * (1.f - eased);
-    window.SetWndPos(offset);
-    moved = true;
+    }
+    if (!firstFade && status == IsShown()) return;
+    const float alpha = !firstFade && GetVisible() ? m_fade.Alpha(now) : 0.f;
+    m_fadingOut = !status;
+    m_fade.Start(now, alpha, status ? 1.f : 0.f, m_fadeDurationMs);
+    SetVisible(true);
 }
 
-CUIWindow::OpeningAnimationScope::~OpeningAnimationScope()
+CUIWindow::FadeDrawScope::FadeDrawScope(CUIWindow& wnd)
+    : previousAlpha(g_UIAlphaMul)
 {
-    if (moved)
-        window.SetWndPos(position);
+    if (g_ui_newgen_animation)
+        g_UIAlphaMul *= wnd.m_fade.Alpha(SDL_GetTicks());
+}
+
+CUIWindow::FadeDrawScope::~FadeDrawScope()
+{
+    g_UIAlphaMul = previousAlpha;
+}
+
+void CUIWindow::DrawFaded()
+{
+    if (m_fadingOut && (!g_ui_newgen_animation || m_fade.Alpha(SDL_GetTicks()) <= 0.f))
+    {
+        SetVisible(false);
+        m_fadingOut = false;
+        return;
+    }
+    FadeDrawScope fade(*this);
+    if (g_UIAlphaMul > 0.f)
+        Draw();
 }
 
 void CUIWindow::Draw()
@@ -192,10 +223,9 @@ void CUIWindow::Draw()
 	for (CUIWindow* W : m_ChildWndList)
 	{
 		if (!W)		continue;
-		if (!W->IsShown())		continue;
+		if (!W->GetVisible())	continue;
 		if (W->GetCustomDraw())	continue;
-		OpeningAnimationScope opening(*W);
-		W->Draw();
+		W->DrawFaded();
 	}
 #ifdef DEBUG
 	if (g_show_wnd_rect2) {

@@ -4,6 +4,15 @@
 
 class IUIShader;
 
+// Scoped on the UI submission thread. Text applies it at enqueue time, not flush time.
+extern ENGINE_API float g_UIAlphaMul;
+inline u32 ApplyUIAlpha(u32 color)
+{
+    if (g_UIAlphaMul == 1.f) return color;
+    const u32 alpha = u32(float(color >> 24) * g_UIAlphaMul + .5f);
+    return (color & 0x00ffffffu) | (alpha << 24);
+}
+
 class IUIRender
 {
 public:

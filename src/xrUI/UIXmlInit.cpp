@@ -85,6 +85,7 @@ bool CUIXmlInit::InitWindow(CUIXml& xml_doc, LPCSTR path,
 	size.y = xml_doc.ReadAttribFlt(path, index, "height");
 	pWnd->SetWndPos(pos);
 	pWnd->SetWndSize(size);
+	pWnd->SetFadeDuration(xml_doc.ReadAttribFlt(path, index, "fade_ms", 0.f));
 
 	const char* expressionStr = xml_doc.ReadAttrib(path, index, "expression");
 	if (expressionStr != nullptr)

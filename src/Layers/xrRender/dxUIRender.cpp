@@ -180,6 +180,7 @@ void dxUIRender::PushPoint(int x, int y, u32 c, float u, float v)
 
 void dxUIRender::PushPoint(float x, float y, float z, u32 C, float u, float v)
 {
+    C = ApplyUIAlpha(C);
 //.	VERIFY(m_PointType==pttLIT);
 	switch(m_PointType)
 	{
