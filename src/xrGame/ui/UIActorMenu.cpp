@@ -1098,7 +1098,9 @@ void CUIActorMenu::OpenItemInspect(PIItem item)
         InitItemInspect();
     m_inspectTitle->SetText(item->NameItem());
     m_inspectDescription->Clear();
-    const shared_str description = item->IsUsedAdditionalDescription() ? item->GetExtendedUnionDescription() : item->ItemDescription();
+    const auto longDescription = READ_IF_EXISTS(pSettings, r_string, item->m_section_id, "description_long", nullptr);
+    const shared_str description = longDescription && *longDescription
+        ? CStringTable().translate(longDescription) : item->ItemDescription();
     if (*description)
     {
         auto* text = new CUITextWnd();

@@ -936,4 +936,8 @@
 	<string id="ui_mm_confirm_changes">
 		<text>Apply changes? All changes will be reverted in</text>
 	</string>
+	<string id="ui_mm_r_item_inspect_lighting"><text>Inspect lighting</text></string>
+	<string id="item_light_off"><text>No lights</text></string>
+	<string id="item_light_performance"><text>Performance</text></string>
+	<string id="item_light_quality"><text>Quality</text></string>
 </string_table>

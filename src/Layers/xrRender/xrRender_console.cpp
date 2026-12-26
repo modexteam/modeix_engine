@@ -114,6 +114,10 @@ float		ps_r1_pps_v					= 0.f	;
 #ifdef XRRENDER_R1_1
 int ps_r11_shadow_budget = 32;
 float ps_r11_shadow_distance = 0.f;
+u32 ps_item_inspect_lighting = 1;
+static xr_token item_inspect_lighting_tokens[] = {
+    {"item_light_off", 0}, {"item_light_performance", 1}, {"item_light_quality", 2}, {nullptr, 0}
+};
 #endif
 int			ps_r1_GlowsPerFrame			= 16	;					// r1-only
 float		ps_r1_fog_luminance			= 1.1f	;					// r1-only
@@ -662,6 +666,8 @@ void		xrRender_initconsole	()
 	CMD4(CCC_Float,		"r1_dlights_clip",		&ps_r1_dlights_clip,		10.f,	150.f	);
 	CMD4(CCC_Float,		"r1_pps_u",				&ps_r1_pps_u,				-1.f,	+1.f	);
 	CMD4(CCC_Float,		"r1_pps_v",				&ps_r1_pps_v,				-1.f,	+1.f	);
+
+    CMD3(CCC_Token, "r_item_inspect_lighting", &ps_item_inspect_lighting, item_inspect_lighting_tokens);
 
 	// R1-specific
 	#ifdef XRRENDER_R1_1

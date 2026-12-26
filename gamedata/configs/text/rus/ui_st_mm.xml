@@ -936,4 +936,8 @@
 	<string id="ui_mm_confirm_changes">
 		<text>Применить сделанные изменения? Все изменения будут отменены через</text>
 	</string>
+	<string id="ui_mm_r_item_inspect_lighting"><text>Свет осмотра</text></string>
+	<string id="item_light_off"><text>Без источников</text></string>
+	<string id="item_light_performance"><text>Производительность</text></string>
+	<string id="item_light_quality"><text>Качество</text></string>
 </string_table>

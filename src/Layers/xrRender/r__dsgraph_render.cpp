@@ -562,12 +562,15 @@ void R_dsgraph_structure::RenderItemPreviewVisual(dxRender_Visual* visual)
     if (!skin && visual->getType() != MT_NORMAL && visual->getType() != MT_PROGRESSIVE)
         return;
     const int skinning = skin ? skin->PreviewSkinningMode() : -1;
-    auto& material = itemPreviewMaterials[{skinning, name}];
+    extern u32 ps_item_inspect_lighting;
+    const u32 lighting = ps_item_inspect_lighting <= 2 ? ps_item_inspect_lighting : 1;
+    static constexpr const char* presets[] = {"item_inspect_unlit", "item_inspect", "item_inspect_studio"};
+    auto& material = itemPreviewMaterials[lighting][{skinning, name}];
     if (!material._get())
     {
         const int previousSkinning = Engine.External.GetSkinningMode();
         Engine.External.SetSkinningMode(skinning);
-        material.create("item_inspect", *name);
+        material.create(presets[lighting], *name);
         Engine.External.SetSkinningMode(previousSkinning);
     }
     if (!material._get() || !material->E[0]._get())

@@ -106,12 +106,13 @@ public:
 #endif
 	}
 	STextureList itemPreviewEmptyTextures;
-	xr_map<std::pair<int, shared_str>, ref_shader> itemPreviewMaterials;
+	xr_map<std::pair<int, shared_str>, ref_shader> itemPreviewMaterials[3];
 	void RenderItemPreviewVisual(dxRender_Visual* visual);
 
 	void		r_dsgraph_destroy()
 	{
-		itemPreviewMaterials.clear();
+		for (auto& materials : itemPreviewMaterials)
+			materials.clear();
 		itemPreviewColor.destroy();
 		ReleaseItemPreviewDepth();
 		lstLODs.clear			();
