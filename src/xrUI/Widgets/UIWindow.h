@@ -121,7 +121,6 @@ public:
     void DrawFaded();
     class UI_API FadeDrawScope
     {
-        CUIWindow& window;
         float previousAlpha;
     public:
         explicit FadeDrawScope(CUIWindow& window);
