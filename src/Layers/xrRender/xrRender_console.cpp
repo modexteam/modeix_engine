@@ -114,11 +114,13 @@ float		ps_r1_pps_v					= 0.f	;
 #ifdef XRRENDER_R1_1
 int ps_r11_shadow_budget = 32;
 float ps_r11_shadow_distance = 0.f;
+#endif
+
 u32 ps_item_inspect_lighting = 1;
 static xr_token item_inspect_lighting_tokens[] = {
     {"item_light_off", 0}, {"item_light_performance", 1}, {"item_light_quality", 2}, {nullptr, 0}
 };
-#endif
+
 int			ps_r1_GlowsPerFrame			= 16	;					// r1-only
 float		ps_r1_fog_luminance			= 1.1f	;					// r1-only
 int			ps_r1_use_terrain_mask		= 0;
