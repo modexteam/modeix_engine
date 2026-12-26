@@ -940,4 +940,12 @@
 	<string id="item_light_off"><text>No lights</text></string>
 	<string id="item_light_performance"><text>Performance</text></string>
 	<string id="item_light_quality"><text>Quality</text></string>
+    <string id="st_ui_inv_hp"><text>Health</text></string>
+    <string id="st_ui_inv_power"><text>Stamina</text></string>
+    <string id="st_ui_inspect_expand"><text>Description</text></string>
+    <string id="st_ui_inspect_collapse"><text>Collapse</text></string>
+    <string id="st_ui_task_hide"><text>Hide</text></string>
+    <string id="st_ui_task_restore"><text>Restore hidden</text></string>
+    <string id="ui_mm_r_actor_preview_lighting"><text>Actor lighting</text></string>
+    <string id="st_ui_inv_drop"><text>Drag here to drop</text></string>
 </string_table>

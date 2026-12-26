@@ -26,6 +26,7 @@
 #include "clsid_game.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "Grenade.h"
+#include "../xrEngine/xr_level_controller.h"
 #include "Torch.h"
 #include "../xrScripts/script_callback_ex.h"
 
@@ -1446,6 +1447,23 @@ void CActor::UpdateCL()
 	UpdateElectronicsProblemsCnt(dt);
 	g_player_hud->UpdateWeaponOffset(dt);
 	ProcessKeys(item);
+    if (m_quickItemSlot != NO_ACTIVE_SLOT)
+    {
+        const bool knife = m_quickItemSlot == KNIFE_SLOT;
+        auto* quickItem = inventory().ItemFromSlot(m_quickItemSlot);
+        const bool correctItem = quickItem && (knife ? quickItem->cast_weapon_knife() != nullptr : quickItem->cast_grenade() != nullptr);
+        if (!g_Alive() || IsTalking() || !correctItem || (CurrentGameUI() && CurrentGameUI()->TopInputReceiver()) ||
+            ct - m_quickItemRequestedAt >= 2000u || HudAnimator()->IsActive() ||
+            inventory().GetNextActiveSlot() != m_quickItemSlot)
+            m_quickItemSlot = NO_ACTIVE_SLOT;
+        else if (active_item == quickItem && item && !item->IsPending() &&
+            item->GetState() == CHUDState::eIdle && item->GetNextState() == CHUDState::eIdle)
+        {
+            m_quickItemSlot = NO_ACTIVE_SLOT;
+            quickItem->Action(kWPN_FIRE, CMD_START);
+            if (knife) quickItem->Action(kWPN_FIRE, CMD_STOP);
+        }
+    }
 
 	if (_jitter_time_remains > dt)
 	{

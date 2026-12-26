@@ -66,7 +66,7 @@ public:
 };
 void CUIActorMenu::OnDragItemOnTrash(CUIDragItem* item, bool b_receive)
 {
-	if(b_receive && !CurrentIItem()->IsQuestItem())
+	if(b_receive && CurrentIItem() && !CurrentIItem()->IsQuestItem())
 		item->SetCustomDraw(new CUITrashIcon());
 	else
 		item->SetCustomDraw(nullptr);

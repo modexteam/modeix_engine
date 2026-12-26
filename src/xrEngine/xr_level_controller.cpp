@@ -123,6 +123,7 @@ ENGINE_API _action  actions[]		= {
 																
 	{ "wpn_7",			kWPN_7					,_both},
 	{ "parkour",            kPARKOUR, _both},
+	{ "wpn_inspect",       kWPN_INSPECT, _both },
 	{ nullptr, 				kLASTACTION				,_both}		
 };															
 

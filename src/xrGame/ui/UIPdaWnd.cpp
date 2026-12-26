@@ -1306,6 +1306,30 @@ bool CUIPdaWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 			return !IsPdaWalkAction(action);
 	}
 
+    if (dik == SDL_SCANCODE_TAB && (SDL_GetModState() & SDL_KMOD_CTRL))
+    {
+        if (keyboard_action == WINDOW_KEY_PRESSED)
+        {
+            const char* const tabs[] = {"eptTasks", "eptRanking", "eptContacts", "eptLogs", "eptProgression", "eptEncyclopedia"};
+            constexpr int count = sizeof(tabs) / sizeof(tabs[0]);
+            int current = 0;
+            for (int i = 0; i < count; ++i)
+                if (m_sActiveSection == tabs[i]) { current = i; break; }
+            const int step = (SDL_GetModState() & SDL_KMOD_SHIFT) ? count - 1 : 1;
+            for (int i = 1; i < count; ++i)
+            {
+                const char* next = tabs[(current + i * step) % count];
+                auto* button = UITabControl->GetButtonById(next);
+                if (button && button->IsShown() && button->IsEnabled())
+                {
+                    UITabControl->SetActiveTab(next);
+                    break;
+                }
+            }
+        }
+        return true;
+    }
+
 	if (m_researchView && m_pActiveDialog == m_researchView && m_researchView->OnKeyboardAction(dik, keyboard_action))
 		return true;
 	if (keyboard_action == WINDOW_KEY_PRESSED && m_progressionView &&

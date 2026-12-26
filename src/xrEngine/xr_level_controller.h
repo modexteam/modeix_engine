@@ -117,6 +117,7 @@ enum EGameActions
 
 	kWPN_7,
 	kPARKOUR,
+	kWPN_INSPECT,
 	kLASTACTION,
 	kNOTBINDED,
 	kFORCEDWORD		= u32(-1)

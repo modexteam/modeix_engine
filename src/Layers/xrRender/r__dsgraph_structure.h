@@ -90,7 +90,7 @@ public:
 	void* ItemPreviewTextureForEditor() const override;
 	bool SupportsItemPreview() const override { return true; }
 	bool RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom, float aspect,
-		IRenderVisual* attachment, const Fmatrix* attachmentTransform, bool transparentBackground) override;
+		IRenderVisual* attachment, const Fmatrix* attachmentTransform, ItemPreviewScene scene) override;
 	ref_rt itemPreviewColor;
 #ifdef USE_DX11
 	ref_rt itemPreviewDepth;
@@ -107,7 +107,7 @@ public:
 	}
 	STextureList itemPreviewEmptyTextures;
 	xr_map<std::pair<int, shared_str>, ref_shader> itemPreviewMaterials[3];
-	void RenderItemPreviewVisual(dxRender_Visual* visual);
+	void RenderItemPreviewVisual(dxRender_Visual* visual, u32 lighting);
 
 	void		r_dsgraph_destroy()
 	{

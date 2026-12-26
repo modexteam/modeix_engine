@@ -1,6 +1,8 @@
 #ifndef _RENDER_H_
 #define _RENDER_H_
 
+enum class ItemPreviewScene { Default, Actor, Inspect };
+
 #include "../xrCore/Collision/Frustum.h"
 #include "../xrCore/Collision/ISpatial.h"
 #include "vis_common.h"
@@ -306,7 +308,7 @@ public:
 	virtual void* ItemPreviewTextureForEditor() const { return nullptr; }
 	virtual bool SupportsItemPreview() const { return false; }
 	virtual bool RenderItemPreview(IRenderVisual*, const Fmatrix&, float, float,
-		IRenderVisual* = nullptr, const Fmatrix* = nullptr, bool = false) { return false; }
+		IRenderVisual* = nullptr, const Fmatrix* = nullptr, ItemPreviewScene = ItemPreviewScene::Default) { return false; }
 	
 	virtual void					Screenshot				(ScreenshotMode mode=SM_NORMAL, LPCSTR name = 0) {};
 	virtual	void					Screenshot				(ScreenshotMode mode, CMemoryWriter& memory_writer) {};

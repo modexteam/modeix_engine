@@ -41,7 +41,7 @@ public:
 
 	IC	bool	operator()		(CALifeLevelRegistry::_iterator &i, u64 cycle_count, bool) const
 	{
-		if ((*i).second->m_switch_counter	== cycle_count)
+		if ((*i).second->m_switch_counter == cycle_count || !m_switch_manager->crowd_can_scan())
 			return					(false);
 
 		(*i).second->m_switch_counter	= cycle_count;
@@ -94,7 +94,9 @@ void CALifeUpdateManager::update_switch()
 	init_ef_storage();
 
 	PROF_EVENT("ALife/switch");
+    begin_crowd_pass(Device.dwFrame);
 	graph().level().update(CSwitchPredicate(this), Device.dwPrecacheFrame > 0);
+    end_crowd_pass();
 }
 
 void CALifeUpdateManager::update_scheduled(bool init_ef)
@@ -157,7 +159,8 @@ void CALifeUpdateManager::shedule_Update(u32 dt)
 
 void CALifeUpdateManager::set_process_time	(int microseconds)
 {
-	graph().set_process_time		(float(microseconds) - float(microseconds)*update_monster_factor()/1000000.f);
+    const float fraction = clampr(update_monster_factor(), 0.f, 1.f);
+    graph().set_process_time((float(microseconds) * (1.f - fraction)) / 1000000.f);
 }
 
 void CALifeUpdateManager::objects_per_update(const u32 &objects_per_update)
@@ -323,6 +326,7 @@ void CALifeUpdateManager::load			(LPCSTR game_name, bool no_assert, bool new_onl
 void CALifeUpdateManager::reload		(LPCSTR section)
 {
 	CALifeSimulatorBase::reload			(section);
+    configure_crowd(section);
 	set_process_time					((int)m_max_process_time);
 	objects_per_update					(m_objects_per_update);
 }

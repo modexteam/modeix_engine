@@ -44,6 +44,7 @@ public:
 			void	ShowOnlySecondaryTasks(bool mode) { m_show_only_secondary_tasks = mode; }
 
 			void	UpdateList			();
+    void HideTaskForSession(LPCSTR id);
 
 	virtual CUIWindow* ui_cast_window() { return this; }
 
@@ -56,12 +57,15 @@ public:
 	UIHint*				hint_wnd;
 
 private: // m_
-	CUIFrameWindow*		m_background;
+	CUIWindow*		m_background;
 	CUIScrollView*		m_list;
 	
 	CUIStatic*			m_caption;
 //	CUIStatic*			m_counter;
 	CUI3tButton*		m_bt_close;
+    CUI3tButton* m_restoreHidden = nullptr;
+    xr_vector<shared_str> m_hiddenTaskIds;
+    bool m_refreshRequested = false;
 
 //	u32					m_activ_task_count;
 	float				m_orig_h;
@@ -106,6 +110,7 @@ private: // m_
 	CUICheckButton*	m_bt_view;
 	CUIStatic*		m_st_story;
 	CUI3tButton*	m_bt_focus;
+	CUI3tButton* m_hideTask = nullptr;
 
 	enum
 	{

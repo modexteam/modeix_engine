@@ -9,6 +9,7 @@
 #include "StdAfx.h"
 #include "alife_switch_manager.h"
 #include "xrServer_Objects_ALife.h"
+#include "xrServer_Objects_ALife_Monsters.h"
 #include "alife_graph_registry.h"
 #include "alife_object_registry.h"
 #include "alife_schedule_registry.h"
@@ -22,6 +23,67 @@
 #endif // DEBUG
 
 using namespace ALife;
+
+void CALifeSwitchManager::configure_crowd(LPCSTR section)
+{
+    m_crowdEnabled = READ_IF_EXISTS(pSettings, r_bool, section, "crowd_alife", false);
+    m_crowdRadius = clampr(READ_IF_EXISTS(pSettings, r_float, section, "crowd_online_radius", 65.f), 15.f, 300.f);
+    m_crowdNear = clampr(READ_IF_EXISTS(pSettings, r_float, section, "crowd_near_radius", 25.f), 5.f, m_crowdRadius);
+    m_crowdHysteresis = clampr(READ_IF_EXISTS(pSettings, r_float, section, "crowd_hysteresis", 20.f), 5.f, 100.f);
+    m_crowdPromote = clampr(READ_IF_EXISTS(pSettings, r_u32, section, "crowd_promote_per_frame", 8u), 1u, 128u);
+    m_crowdDemote = clampr(READ_IF_EXISTS(pSettings, r_u32, section, "crowd_demote_per_frame", 12u), 1u, 128u);
+    m_crowdReserve = m_crowdPromote / 2;
+    m_crowdTimeUs = clampr(READ_IF_EXISTS(pSettings, r_u32, section, "crowd_promotion_us", 1500u), 100u, 20000u);
+    m_crowdScanUs = clampr(READ_IF_EXISTS(pSettings, r_u32, section, "crowd_scan_us", 2500u), 500u, 20000u);
+    m_crowdBudget = {};
+    m_crowdPass = false;
+}
+
+void CALifeSwitchManager::begin_crowd_pass(u32 frame)
+{
+    if (!m_crowdEnabled) return;
+    if (!m_crowdBudget.initialized || m_crowdBudget.frame != frame)
+    {
+        m_crowdBudget.Begin(frame);
+        m_crowdStarted = CPU::QPC();
+        m_crowdVisited = 0;
+    }
+    m_crowdPass = true;
+}
+
+bool CALifeSwitchManager::crowd_can_scan()
+{
+    if (!m_crowdPass) return true;
+    if (m_crowdVisited && double(CPU::QPC() - m_crowdStarted) * 1000000. >=
+        double(CPU::qpc_freq) * m_crowdScanUs) return false;
+    ++m_crowdVisited;
+    return true;
+}
+
+bool CALifeSwitchManager::crowd_applies(const CSE_ALifeDynamicObject& object) const
+{
+    return m_crowdPass && object.ID_Parent == ALife::_OBJECT_ID(-1) &&
+        object.m_story_id == INVALID_STORY_ID && object.m_spawn_story_id == INVALID_SPAWN_STORY_ID;
+}
+
+float CALifeSwitchManager::crowd_distance(bool online) const
+{
+    return online ? ALifeCrowd::LimitedDistance(offline_distance(), m_crowdRadius + m_crowdHysteresis)
+                  : ALifeCrowd::LimitedDistance(online_distance(), m_crowdRadius);
+}
+
+bool CALifeSwitchManager::crowd_promote(unsigned count, float distance)
+{
+    const bool near = distance <= m_crowdNear;
+    const bool expired = !near && double(CPU::QPC() - m_crowdStarted) * 1000000. >=
+        double(CPU::qpc_freq) * m_crowdTimeUs;
+    return m_crowdBudget.Promote(count, m_crowdPromote, m_crowdReserve, near, expired);
+}
+
+bool CALifeSwitchManager::crowd_demote(unsigned count)
+{
+    return m_crowdBudget.Demote(count, m_crowdDemote);
+}
 
 struct remove_non_savable_predicate {
 	xrServer			*m_server;

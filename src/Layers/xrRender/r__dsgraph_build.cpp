@@ -6,6 +6,8 @@
 #include "../../xrEngine/IRenderable.h"
 
 #include "FLOD.h"
+#include "CrowdLodPolicy.h"
+#include "xrRender_console.h"
 #include "ParticleGroup.h"
 #include "FTreeVisual.h"
 
@@ -334,6 +336,11 @@ void CRender::add_leafs_Dynamic	(dxRender_Visual *pVisual)
 				val_pTransform->transform_tiny	(Tpos, pV->vis.sphere.P);
 				float		ssa		=	CalcSSA	(D,Tpos,pV->vis.sphere.R/2.f);	// assume dynamics never consume full sphere
 				if (ssa<r_ssaLOD_A)	_use_lod	= TRUE;
+                if (!RImplementation.val_bHUD && CrowdLod::UseProxy(
+                    CrowdLod::Tier(ps_r_crowd_lod, pV->crowdTriangles, D,
+                        pV->vis.sphere.R, Device.mProject._22),
+                    pV->crowdTriangles, pV->crowdProxyTriangles))
+                    _use_lod = TRUE;
 			}
 			if (_use_lod)				
 			{
@@ -514,7 +521,12 @@ BOOL CRender::add_Dynamic(dxRender_Visual *pVisual, u32 planes)
 				Fvector							Tpos_;	float		D;
 				val_pTransform->transform_tiny	(Tpos_, pV->vis.sphere.P);
 				float		ssa		=	CalcSSA	(D,Tpos_,pV->vis.sphere.R/2.f);	// assume dynamics never consume full sphere
-				if (ssa<r_ssaLOD_A)	_use_lod	= TRUE		;
+				if (ssa<r_ssaLOD_A)	_use_lod	= TRUE;
+                if (!RImplementation.val_bHUD && CrowdLod::UseProxy(
+                    CrowdLod::Tier(ps_r_crowd_lod, pV->crowdTriangles, D,
+                        pV->vis.sphere.R, Device.mProject._22),
+                    pV->crowdTriangles, pV->crowdProxyTriangles))
+                    _use_lod = TRUE;
 			}
 			if (_use_lod)
 			{

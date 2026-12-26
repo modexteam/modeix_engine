@@ -96,6 +96,8 @@ public:
 	
 public:
 	dxRender_Visual*			m_lod;
+    u64 crowdTriangles = 0;
+    u64 crowdProxyTriangles = 0;
 
 public:
 	Fmatrix						mOldWorldMartrix;

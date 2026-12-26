@@ -93,6 +93,7 @@ float		ps_r__WallmarkSHIFT_V		= 0.001f;
 
 float		ps_r__GLOD_ssa_start		= 256.f	;
 float		ps_r__GLOD_ssa_end			=  64.f	;
+int ps_r_crowd_lod = 0;
 float		ps_r__LOD					=  0.75f	;
 float		ps_r__ssaDISCARD			=  3.5f	;					//RO
 float		ps_r__ssaDONTSORT			=  32.f	;					//RO
@@ -117,6 +118,7 @@ float ps_r11_shadow_distance = 0.f;
 #endif
 
 u32 ps_item_inspect_lighting = 1;
+u32 ps_actor_preview_lighting = 2;
 static xr_token item_inspect_lighting_tokens[] = {
     {"item_light_off", 0}, {"item_light_performance", 1}, {"item_light_quality", 2}, {nullptr, 0}
 };
@@ -635,6 +637,7 @@ void		xrRender_initconsole	()
 {
 	CMD3(CCC_Preset,	"_preset",				&ps_Preset,	qpreset_token	);
 
+    CMD4(CCC_Integer, "r_crowd_lod", &ps_r_crowd_lod, 0, 2);
 	CMD4(CCC_Integer,	"rs_skeleton_update",	&psSkeletonUpdate,	2,		128	);
 	CMD4(CCC_Float,		"r__dtex_range",		&r__dtex_range,		5,		175	);
 
@@ -670,6 +673,7 @@ void		xrRender_initconsole	()
 	CMD4(CCC_Float,		"r1_pps_v",				&ps_r1_pps_v,				-1.f,	+1.f	);
 
     CMD3(CCC_Token, "r_item_inspect_lighting", &ps_item_inspect_lighting, item_inspect_lighting_tokens);
+    CMD3(CCC_Token, "r_actor_preview_lighting", &ps_actor_preview_lighting, item_inspect_lighting_tokens);
 
 	// R1-specific
 	#ifdef XRRENDER_R1_1

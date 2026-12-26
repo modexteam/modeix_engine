@@ -11,6 +11,8 @@
 #include "CHudInitializer.h"
 #include "SkeletonCustom.h"
 #include "SkeletonX.h"
+#include "FSkinned.h"
+#include "xrRender_console.h"
 #include "FHierrarhyVisual.h"
 #include "../../xrEngine/Engine.h"
 using namespace		R_dsgraph;
@@ -181,7 +183,10 @@ void R_dsgraph_structure::r_dsgraph_render_graph(u32 _priority, bool _clear)
 #ifdef USE_DX11
 									RCache.LOD.set_LOD(LOD);
 #endif
-									Ni.pVisual->Render(LOD);
+                                    if (ps_r_crowd_lod && Ni.pVisual->Type == MT_SKELETON_GEOMDEF_PM)
+                                        static_cast<CSkeletonX_PM*>(Ni.pVisual)->RenderWorld(LOD, Ni.Matrix);
+                                    else
+                                        Ni.pVisual->Render(LOD);
 								}if(_clear)items.clear();
 							}if(_clear) tex.clear();
 						}if(_clear) states.clear();
@@ -529,7 +534,7 @@ void	R_dsgraph_structure::r_dsgraph_render_R1_box	(IRender_Sector* _S, Fbox& BB,
 }
 
 
-void R_dsgraph_structure::RenderItemPreviewVisual(dxRender_Visual* visual)
+void R_dsgraph_structure::RenderItemPreviewVisual(dxRender_Visual* visual, u32 lighting)
 {
     switch (visual->getType())
     {
@@ -540,7 +545,7 @@ void R_dsgraph_structure::RenderItemPreviewVisual(dxRender_Visual* visual)
         [[fallthrough]];
     case MT_HIERRARHY:
         for (auto* child : static_cast<FHierrarhyVisual*>(visual)->children)
-            RenderItemPreviewVisual(child);
+            RenderItemPreviewVisual(child, lighting);
         return;
     default:
         break;
@@ -562,8 +567,6 @@ void R_dsgraph_structure::RenderItemPreviewVisual(dxRender_Visual* visual)
     if (!skin && visual->getType() != MT_NORMAL && visual->getType() != MT_PROGRESSIVE)
         return;
     const int skinning = skin ? skin->PreviewSkinningMode() : -1;
-    extern u32 ps_item_inspect_lighting;
-    const u32 lighting = ps_item_inspect_lighting <= 2 ? ps_item_inspect_lighting : 1;
     static constexpr const char* presets[] = {"item_inspect_unlit", "item_inspect", "item_inspect_studio"};
     auto& material = itemPreviewMaterials[lighting][{skinning, name}];
     if (!material._get())
@@ -593,8 +596,13 @@ void* R_dsgraph_structure::ItemPreviewTextureForEditor() const
 }
 
 bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom,
-    float aspect, IRenderVisual* attachment, const Fmatrix* attachmentTransform, bool transparentBackground)
+    float aspect, IRenderVisual* attachment, const Fmatrix* attachmentTransform, ItemPreviewScene scene)
 {
+    extern u32 ps_item_inspect_lighting, ps_actor_preview_lighting;
+    const auto preset = scene == ItemPreviewScene::Actor ? ps_actor_preview_lighting : ps_item_inspect_lighting;
+    const u32 lighting = preset <= 2 ? preset : 1;
+    const bool transparentBackground = scene == ItemPreviewScene::Inspect;
+    const bool black = scene == ItemPreviewScene::Actor;
     if (!model)
         return false;
     constexpr u32 width = 720, height = 360;
@@ -637,7 +645,7 @@ bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix&
     RCache.set_ZB(itemPreviewDepth->pZRT);
     const D3D_VIEWPORT viewport{0.f, 0.f, float(width), float(height), 0.f, 1.f};
     RContext->RSSetViewports(1, &viewport);
-    const float background[] = {0.035f, 0.038f, 0.028f, transparentBackground ? 0.f : 1.f};
+    const float background[] = {black ? 0.f : .035f, black ? 0.f : .038f, black ? 0.f : .028f, transparentBackground ? 0.f : 1.f};
     RContext->ClearRenderTargetView(itemPreviewColor->pRT, background);
     RContext->ClearDepthStencilView(itemPreviewDepth->pZRT, D3D_CLEAR_DEPTH, 1.f, 0);
 #else
@@ -647,7 +655,7 @@ bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix&
     RCache.set_ZB(itemPreviewDepth);
     const D3DVIEWPORT9 viewport{0, 0, width, height, 0.f, 1.f};
     CHK_DX(RDevice->SetViewport(&viewport));
-    CHK_DX(RDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, D3DCOLOR_ARGB(transparentBackground ? 0 : 255, 9, 10, 7), 1.f, 0));
+    CHK_DX(RDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, D3DCOLOR_ARGB(transparentBackground ? 0 : 255, black ? 0 : 9, black ? 0 : 10, black ? 0 : 7), 1.f, 0));
 #endif
     Fmatrix world = rotation, projection;
     const auto& sphere = model->getVisData().sphere;
@@ -661,13 +669,13 @@ bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix&
     RCache.set_xform_world(world);
     RCache.set_xform_view(Fidentity);
     RCache.set_xform_project(projection);
-    RenderItemPreviewVisual(static_cast<dxRender_Visual*>(model));
+    RenderItemPreviewVisual(static_cast<dxRender_Visual*>(model), lighting);
     if (attachment && attachmentTransform)
     {
         Fmatrix attachedWorld;
         attachedWorld.mul_43(world, *attachmentTransform);
         RCache.set_xform_world(attachedWorld);
-        RenderItemPreviewVisual(static_cast<dxRender_Visual*>(attachment));
+        RenderItemPreviewVisual(static_cast<dxRender_Visual*>(attachment), lighting);
     }
 
     RCache.set_ZB(nullptr);

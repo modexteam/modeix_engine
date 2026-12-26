@@ -322,6 +322,14 @@ void CHudItem::OnAnimationEnd(u32 state)
 	};
 }
 
+void CHudItem::InspectManually()
+{
+    if (HudAnimationExist("anm_bore"))
+        SwitchState(eBore);
+    else if (HudAnimationExist("anm_idle"))
+        PlayHUDMotion_noCB("anm_idle", EHudMixType::eMixAll);
+}
+
 void CHudItem::PlayAnimBore()
 {
 	PlayHUDMotion(SetCurrentStateAnimation("anm_bore"), EHudMixType::eMixAll, GetState());

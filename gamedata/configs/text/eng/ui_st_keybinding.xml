@@ -225,4 +225,7 @@
 	<string id="kb_quick_use_4">
 		<text>Quick Access Slot 4</text>
 	</string>
+    <string id="kb_weapon_inspect"><text>Inspect weapon</text></string>
+    <string id="kb_quick_knife"><text>Quick knife strike</text></string>
+    <string id="kb_quick_grenade"><text>Quick grenade throw</text></string>
 </string_table>

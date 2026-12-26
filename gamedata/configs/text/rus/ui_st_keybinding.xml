@@ -225,4 +225,7 @@
 	<string id="kb_quick_use_4">
 		<text>Ячейка быстрого доступа 4</text>
 	</string>
+    <string id="kb_weapon_inspect"><text>Осмотр оружия</text></string>
+    <string id="kb_quick_knife"><text>Быстрый удар ножом</text></string>
+    <string id="kb_quick_grenade"><text>Быстрый бросок гранаты</text></string>
 </string_table>

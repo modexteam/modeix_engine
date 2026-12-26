@@ -108,6 +108,11 @@ protected:
 
 	u8							m_slot_count;
 	CUIWindow* m_inventoryLayout = nullptr;
+    Fvector2 m_legacyActorCardPos{}, m_legacyActorMoneyPos{};
+    Fvector2 m_inventoryBagPos{}, m_legacyBagPos{}, m_legacyActorStatePos{};
+    float m_inventoryQuickShift = 0.f;
+    bool m_quickInventoryLayout = true;
+    void SetInventoryQuickLayout(bool inventory);
 	CUIStatic* m_slotPlates[LAST_SLOT + 1]{};
 	CUIStatic* m_slotLabels[LAST_SLOT + 1]{};
 	CUIStatic*					m_pInvSlotHighlight[LAST_SLOT + 1];
@@ -119,7 +124,7 @@ protected:
 	CUIStatic*					m_HelmetSlotHighlight= nullptr;
 	CUIStatic*					m_OutfitSlotHighlight= nullptr;
 	CUIStatic*					m_DetectorSlotHighlight = nullptr;
-	CUIStatic*					m_QuickSlotsHighlight[4];
+	CUIStatic*					m_QuickSlotsHighlight[4]{};
 	xr_vector<CUIStatic*>		m_ArtefactSlotsHighlight;
 
 	CUIInventoryUpgradeWnd*		m_pUpgradeWnd = nullptr;
@@ -198,6 +203,9 @@ protected:
 	CUIStatic* m_inspectViewport = nullptr;
 	CUIStatic* m_inspectTitle = nullptr;
 	CUIStatic* m_inspectClose = nullptr;
+    CUIStatic* m_inspectToggle = nullptr;
+    CUIStatic* m_inspectDrawer = nullptr;
+    bool m_inspectDescriptionOpen = false;
 	CUIScrollView* m_inspectDescription = nullptr;
 	CGameFont* m_inspectFont = nullptr;
 	u32 m_inspectTextColor = 0;

@@ -249,7 +249,7 @@ void CUIActorMenu::Show(bool status)
 		PlaySnd								(eSndClose);
 		SetMenuMode							(mmUndefined);
 	}
-	m_ActorStateInfo->Show					(status);
+	m_ActorStateInfo->Show(status);
 }
 
 void CUIActorMenu::Draw()
@@ -1100,6 +1100,10 @@ void CUIActorMenu::OpenItemInspect(PIItem item)
     if (!m_inspectPanel)
         InitItemInspect();
     m_inspectTitle->SetText(item->NameItem());
+    m_inspectDescriptionOpen = false;
+    m_inspectDescription->Show(false);
+    m_inspectDrawer->Show(false);
+    m_inspectToggle->SetTextST("st_ui_inspect_expand");
     m_inspectDescription->Clear();
     const auto longDescription = READ_IF_EXISTS(pSettings, r_string, item->m_section_id, "description_long", nullptr);
     const shared_str description = longDescription && *longDescription
@@ -1185,7 +1189,7 @@ void CUIActorMenu::PrepareActorPreview()
     rotation.setHPB(PI + m_actorPreviewYaw, 0.f, 0.f);
     const float aspect = PreviewAspect(*m_actorPreviewViewport);
     const bool rendered = ::Render->RenderItemPreview(visual, rotation, _min(0.91f, 1.25f * aspect), aspect,
-        weaponVisual, weaponVisual ? &weaponTransform : nullptr, true);
+        weaponVisual, weaponVisual ? &weaponTransform : nullptr, ItemPreviewScene::Actor);
     if (rendered && !m_actorPreviewTextureReady)
     {
         BindPreviewTexture(*m_actorPreviewViewport);
@@ -1237,7 +1241,7 @@ void CUIActorMenu::DrawItemInspect()
     Fmatrix rotation;
     rotation.setHPB(m_inspectYaw, m_inspectPitch, m_inspectRoll);
     const bool rendered = ::Render->RenderItemPreview(m_inspectModel, rotation, m_inspectZoom,
-        PreviewAspect(*m_inspectViewport));
+        PreviewAspect(*m_inspectViewport), nullptr, nullptr, ItemPreviewScene::Inspect);
     if (rendered && !m_inspectTextureReady)
     {
         // Render targets are not DDS files and must bypass the UI atlas/file lookup.
@@ -1260,15 +1264,24 @@ void CUIActorMenu::DrawItemInspect()
 bool CUIActorMenu::ItemInspectMouse(EUIMessages action)
 {
     const Fvector2 cursor = GetUICursor().GetCursorPosition();
-    Frect viewport, close, description;
+    Frect viewport, close, description, toggle, drawer;
     m_inspectViewport->GetAbsoluteRect(viewport);
     m_inspectClose->GetAbsoluteRect(close);
     m_inspectDescription->GetAbsoluteRect(description);
+    m_inspectToggle->GetAbsoluteRect(toggle);
+    m_inspectDrawer->GetAbsoluteRect(drawer);
     if (action == WINDOW_LBUTTON_DOWN && close.in(cursor.x, cursor.y))
         CloseItemInspect();
-    else if (action == WINDOW_LBUTTON_UP)
+    else if (action == WINDOW_LBUTTON_DOWN && toggle.in(cursor.x, cursor.y))
+    {
+        m_inspectDescriptionOpen = !m_inspectDescriptionOpen;
+        m_inspectDrawer->Show(m_inspectDescriptionOpen);
+        m_inspectDescription->Show(m_inspectDescriptionOpen);
+        m_inspectToggle->SetTextST(m_inspectDescriptionOpen ? "st_ui_inspect_collapse" : "st_ui_inspect_expand");
+    }
+    else if (action == WINDOW_LBUTTON_UP && m_inspectOrbit)
         m_inspectOrbit = false;
-    else if (action == WINDOW_RBUTTON_UP)
+    else if (action == WINDOW_RBUTTON_UP && m_inspectRolling)
         m_inspectRolling = false;
     else if (action == WINDOW_MOUSE_MOVE && (m_inspectOrbit || m_inspectRolling))
     {
@@ -1282,6 +1295,11 @@ bool CUIActorMenu::ItemInspectMouse(EUIMessages action)
         if (m_inspectRolling)
             m_inspectRoll = fmodf(m_inspectRoll + dx * 0.012f, PI_MUL_2);
     }
+    else if (m_inspectDescriptionOpen && drawer.in(cursor.x, cursor.y))
+    {
+        if (description.in(cursor.x, cursor.y))
+            m_inspectDescription->OnMouseAction(cursor.x - description.x1, cursor.y - description.y1, action);
+    }
     else if (viewport.in(cursor.x, cursor.y))
     {
         if (action == WINDOW_LBUTTON_DOWN)
@@ -1294,8 +1312,6 @@ bool CUIActorMenu::ItemInspectMouse(EUIMessages action)
             clamp(m_inspectZoom, 0.65f, 1.45f);
         }
     }
-    else if (description.in(cursor.x, cursor.y) && (action == WINDOW_MOUSE_WHEEL_UP || action == WINDOW_MOUSE_WHEEL_DOWN))
-        m_inspectDescription->OnMouseAction(cursor.x - description.x1, cursor.y - description.y1, action);
 
     m_inspectCursor = cursor;
     return true;

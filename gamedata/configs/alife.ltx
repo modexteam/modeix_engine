@@ -13,3 +13,13 @@
     delay_autosave_interval		= 00:00:30
 	objects_per_update			= 10
 	start_game_callback			= _G.start_game_callback					; on starting new game or loading saved one
+
+    ; Experimental ALife streaming, independent of r_crowd_lod.
+    crowd_alife = false
+    crowd_online_radius = 65
+    crowd_near_radius = 25
+    crowd_hysteresis = 20
+    crowd_promote_per_frame = 8
+    crowd_demote_per_frame = 12
+    crowd_promotion_us = 1500
+    crowd_scan_us = 2500

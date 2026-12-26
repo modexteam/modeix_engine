@@ -16,7 +16,11 @@ for suffix, pda_origin in (('', 0), ('_16', 102)):
         texture(inv.findtext(f'./new_inventory_layout/{node}/texture'))
     assert inv.find('new_inventory_layout/shell').attrib['width'] == '1024'
     texture(inv.findtext('actor_preview/texture'))
-    assert inv.find('actor_preview/orbit_hint/text').text == 'st_actor_preview_orbit'
+    assert not (assets / 'textures/ui/modeix_preview_studio.dds').exists()
+    assert inv.find('actor_preview/viewport') is not None
+    assert all(inv.find(f'new_inventory_layout/{node}') is not None for node in
+               ('power', 'stats_back', 'belt_back', 'drop_hint'))
+    assert all(slot.find('slot_label') is None for slot in inv.findall('inventory_slot_wnd/slot'))
     for slot in inv.findall('inventory_slot_wnd/slot'):
         if slot.find('slot_dragdrop') is not None:
             texture(slot.findtext('slot_plate/texture'))

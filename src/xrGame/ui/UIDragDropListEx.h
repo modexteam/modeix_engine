@@ -115,6 +115,7 @@ public:
 			void			SetConditionProgBarVisibility(bool b) {m_bConditionProgBarVisible = b;};
 public:
 			bool m_fitEquipmentIcon = false;
+			bool m_fixedEquipmentSlot = false;
 			// items management
 			virtual void	SetItem				(CUICellItem* itm); //auto
 			virtual bool	SetItem				(CUICellItem* itm, Fvector2 abs_pos);  // start at cursor pos

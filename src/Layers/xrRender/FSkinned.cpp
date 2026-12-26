@@ -3,6 +3,10 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "CrowdLodPolicy.h"
+#ifndef _EDITOR
+#include "xrRender_console.h"
+#endif
 
 
 #include "../../xrEngine/Fmesh.h"
@@ -349,6 +353,7 @@ void CSkeletonX_PM::Copy	(dxRender_Visual *V)
 {
 	inherited1::Copy		(V);
 	CSkeletonX_PM *X		= (CSkeletonX_PM*)(V);
+    for (unsigned i = 0; i < 3; ++i) crowdWindows[i] = X->crowdWindows[i];
 	_Copy					((CSkeletonX*)X);
 }
 void CSkeletonX_ST::Copy	(dxRender_Visual *P) 
@@ -358,6 +363,36 @@ void CSkeletonX_ST::Copy	(dxRender_Visual *P)
 	_Copy					((CSkeletonX*)X);
 }
 //////////////////////////////////////////////////////////////////////
+u32 CSkeletonX_PM::FullDetailTriangles() const
+{
+    return nSWI.count && nSWI.sw ? nSWI.sw[0].num_tris : 0;
+}
+
+void CSkeletonX_PM::RenderWorld(float lod, const Fmatrix& world)
+{
+#ifndef _EDITOR
+    if (ps_r_crowd_lod && Parent && lod >= 0.f)
+    {
+        Fvector center;
+        world.transform_tiny(center, Parent->vis.sphere.P);
+        const auto tier = CrowdLod::Tier(ps_r_crowd_lod, Parent->crowdTriangles,
+            Device.vCameraPosition.distance_to_sqr(center), Parent->vis.sphere.R, Device.mProject._22);
+        if (tier && nSWI.count > 1)
+        {
+            const u32 stock = iFloor((1.f - clampr(lod, 0.f, 1.f)) * float(nSWI.count - 1) + .5f);
+            const u32 candidate = crowdWindows[tier - 1];
+            if (nSWI.sw[candidate].num_tris < nSWI.sw[stock].num_tris)
+            {
+                const auto& window = nSWI.sw[candidate];
+                _Render(rm_geom, window.num_verts, window.offset, window.num_tris);
+                return;
+            }
+        }
+    }
+#endif
+    Render(lod);
+}
+
 void CSkeletonX_PM::Render	(float LOD) 
 {
 	//PROF_EVENT("CSkeletonX_PM::Render");
@@ -392,6 +427,8 @@ void CSkeletonX_PM::Load(const char* N, IReader *data, u32 dwFlags)
 	_Load							(N,data,vCount);
 	void*	_verts_					= data->pointer	();
 	inherited1::Load				(N,data,dwFlags|VLOAD_NOVERTICES);
+    for (unsigned tier = 1; tier <= 3; ++tier)
+        crowdWindows[tier - 1] = CrowdLod::SelectWindow(nSWI.sw, nSWI.count, tier);
 	Engine.External.SetSkinningMode();
 #ifdef USE_DX11
 	_DuplicateIndices(N, data);

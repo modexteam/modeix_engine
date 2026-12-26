@@ -169,6 +169,19 @@ bool CSE_ALifeOnlineOfflineGroup::synchronize_location	()
 	return						(true);
 }
 
+static bool CrowdManagedGroup(CALifeSimulator& alife, CSE_ALifeOnlineOfflineGroup& group,
+    const CSE_ALifeOnlineOfflineGroup::MEMBERS& members)
+{
+    if (!alife.crowd_applies(group)) return false;
+    for (const auto& entry : members)
+    {
+        const auto* npc = entry.second;
+        if (!npc || !npc->g_Alive() || !npc->can_switch_online() || !npc->can_switch_offline() ||
+            !alife.crowd_applies(*npc)) return false;
+    }
+    return true;
+}
+
 void CSE_ALifeOnlineOfflineGroup::try_switch_online		()
 {
 	if (m_members.empty())
@@ -181,18 +194,37 @@ void CSE_ALifeOnlineOfflineGroup::try_switch_online		()
 	    inherited1::try_switch_online	();
 		return;
 	}
+    const bool crowd = CrowdManagedGroup(alife(), *this, m_members);
+    const auto& actorPosition = alife().graph().actor()->o_Position;
+    const float limit = crowd ? alife().crowd_distance(false) : alife().online_distance();
+    float closest = flt_max;
 	MEMBERS::iterator			I = m_members.begin();
 	MEMBERS::iterator			E = m_members.end();
 	for ( ; I != E; ++I) {
 		VERIFY3					((*I).second->g_Alive(),"Incorrect situation : some of the OnlineOffline group members is dead",(*I).second->name_replace());
 		VERIFY3					((*I).second->can_switch_online(),"Incorrect situation : some of the OnlineOffline group members cannot be switched online due to their personal properties",(*I).second->name_replace());
 		VERIFY3					((*I).second->can_switch_offline(),"Incorrect situation : some of the OnlineOffline group members cannot be switched online due to their personal properties",(*I).second->name_replace());
-		if (alife().graph().actor()->o_Position.distance_to((*I).second->o_Position) > alife().online_distance()){
-			continue;
-		}
-		inherited1::try_switch_online	();
-		return;
+        const float distance = actorPosition.distance_to((*I).second->o_Position);
+        if (distance > limit) continue;
+        if (!crowd)
+        {
+            inherited1::try_switch_online();
+            return;
+        }
+        if (distance < closest) closest = distance;
 	}
+    if (crowd && closest <= limit)
+    {
+        // Retain the base class's check of the group's anchor position.
+        if (actorPosition.distance_to(o_Position) > alife().online_distance())
+        {
+            on_failed_switch_online();
+            return;
+        }
+        if (alife().crowd_promote(static_cast<unsigned>(m_members.size()), closest))
+            inherited1::try_switch_online();
+        return;
+    }
 	on_failed_switch_online();
 }
 
@@ -209,6 +241,8 @@ void CSE_ALifeOnlineOfflineGroup::try_switch_offline	()
 		return;
 	}
 	
+    const bool crowd = CrowdManagedGroup(alife(), *this, m_members);
+    const float limit = crowd ? alife().crowd_distance(true) : alife().offline_distance();
 	MEMBERS::iterator			I = m_members.begin();
 	MEMBERS::iterator			E = m_members.end();
 	for ( ; I != E; ++I) {
@@ -216,10 +250,11 @@ void CSE_ALifeOnlineOfflineGroup::try_switch_offline	()
 		VERIFY3					((*I).second->can_switch_offline(),"Incorrect situation : some of the OnlineOffline group members cannot be switched online due to their personal properties",(*I).second->name_replace());
 		VERIFY3					((*I).second->can_switch_online(),"Incorrect situation : some of the OnlineOffline group members cannot be switched online due to their personal properties",(*I).second->name_replace());
 	
-		if (alife().graph().actor()->o_Position.distance_to((*I).second->o_Position) <= alife().offline_distance())
+		if (alife().graph().actor()->o_Position.distance_to((*I).second->o_Position) <= limit)
 			return;
 	}
 
+    if (crowd && !alife().crowd_demote(static_cast<unsigned>(m_members.size()))) return;
 	alife().switch_offline		(this);
 }
 

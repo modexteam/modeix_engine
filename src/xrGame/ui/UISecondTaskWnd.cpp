@@ -49,12 +49,22 @@ void UITaskListWnd::init_from_xml( CUIXml& xml, LPCSTR path )
 	XML_NODE*  tmpl_root   = xml.NavigateToNode( path, 0 );
 	xml.SetLocalRoot( tmpl_root );
 	
-	m_background = UIHelper::CreateFrameWindow( xml, "background_frame", this );
+	if (xml.NavigateToNode("background_card", 0))
+        m_background = UIHelper::CreateStatic(xml, "background_card", this);
+    else
+        m_background = UIHelper::CreateFrameWindow(xml, "background_frame", this);
 	m_caption    = UIHelper::CreateStatic( xml, "t_caption", this );
 //	m_counter    = UIHelper::CreateStatic( xml, "t_counter", this );
 	m_bt_close   = UIHelper::Create3tButton( xml, "btn_close", this );
 
-	Register( m_bt_close );
+	if (xml.NavigateToNode("restore_hidden", 0))
+    {
+        m_restoreHidden = UIHelper::Create3tButton(xml, "restore_hidden", this);
+        m_restoreHidden->SetMessageTarget(this);
+        m_restoreHidden->TextItemControl()->SetTextST("st_ui_task_restore");
+        m_restoreHidden->Show(false);
+    }
+    Register( m_bt_close );
 	AddCallback( m_bt_close, BUTTON_DOWN, CUIWndCallback::void_function( this, &UITaskListWnd::OnBtnClose ) );
 
 	m_list = new CUIScrollView();
@@ -107,12 +117,20 @@ void UITaskListWnd::OnFocusLost()
 
 void UITaskListWnd::Update()
 {
+    if (m_refreshRequested)
+        UpdateList();
 	inherited::Update();
 //	UpdateCounter();
 }
 
 void UITaskListWnd::SendMessage( CUIWindow* pWnd, s16 msg, void* pData )
 {
+    if (m_restoreHidden && pWnd == m_restoreHidden && msg == BUTTON_CLICKED)
+    {
+        m_hiddenTaskIds.clear();
+        m_refreshRequested = true;
+        return;
+    }
 	GetMessageTarget()->SendMessage( pWnd, msg, pData );
 	inherited::SendMessage( pWnd, msg, pData );
 	CUIWndCallback::OnEvent( pWnd, msg, pData );
@@ -127,8 +145,22 @@ void UITaskListWnd::OnBtnClose( CUIWindow* w, void* d )
 	m_bt_close->SetButtonState(CUIButton::BUTTON_NORMAL);
 }
 
+void UITaskListWnd::HideTaskForSession(LPCSTR id)
+{
+    if (!id || !*id) return;
+    const shared_str key = id;
+    if (std::find(m_hiddenTaskIds.begin(), m_hiddenTaskIds.end(), key) == m_hiddenTaskIds.end())
+        m_hiddenTaskIds.push_back(key);
+    GetMessageTarget()->SendMessage(this, PDA_TASK_HIDE_HINT, nullptr);
+    // The caller is a row owned by this list. Never delete it inside its button event.
+    m_refreshRequested = true;
+}
+
 void UITaskListWnd::UpdateList()
 {
+    m_refreshRequested = false;
+    if (m_restoreHidden)
+        m_restoreHidden->Show(!m_hiddenTaskIds.empty());
 	int prev_scroll_pos	= m_list->GetCurrentScrollPos	();
 
 	m_list->Clear();
@@ -142,7 +174,9 @@ void UITaskListWnd::UpdateList()
 		CGameTask* task = (*itb).getGameTask();
 		if ( task && task->GetTaskState() == eTaskStateInProgress )
 		{
-			if (m_show_only_secondary_tasks && task->GetTaskType() == eTaskTypeStoryline)
+			if (std::find(m_hiddenTaskIds.begin(), m_hiddenTaskIds.end(), task->m_ID) != m_hiddenTaskIds.end())
+                continue;
+            if (m_show_only_secondary_tasks && task->GetTaskType() == eTaskTypeStoryline)
 				continue;
 
 			UITaskListWndItem* item = new UITaskListWndItem();
@@ -219,7 +253,14 @@ bool UITaskListWndItem::init_task( CGameTask* task, UITaskListWnd* parent )
 	m_st_story = UIHelper::CreateStatic( xml, "second_task_wnd:task_item:st_story", this );
 	m_bt_focus = UIHelper::Create3tButton( xml, "second_task_wnd:task_item:btn_focus", this );
 	
-	m_color_states[stt_activ ] = CUIXmlInit::GetColor( xml, "second_task_wnd:task_item:activ",  0, (u32)(-1) );
+	if (xml.NavigateToNode("second_task_wnd:task_item:btn_hide", 0) && task->GetTaskType() == eTaskTypeAdditional)
+    {
+        m_hideTask = UIHelper::Create3tButton(xml, "second_task_wnd:task_item:btn_hide", this);
+        m_hideTask->SetMessageTarget(this);
+        m_hideTask->TextItemControl()->SetTextST("st_ui_task_hide");
+    }
+
+    m_color_states[stt_activ ] = CUIXmlInit::GetColor( xml, "second_task_wnd:task_item:activ",  0, (u32)(-1) );
 	m_color_states[stt_unread] = CUIXmlInit::GetColor( xml, "second_task_wnd:task_item:unread", 0, (u32)(-1) );
 	m_color_states[stt_read  ] = CUIXmlInit::GetColor( xml, "second_task_wnd:task_item:read",   0, (u32)(-1) );
 	update_view();
@@ -302,6 +343,11 @@ void UITaskListWndItem::update_view()
 
 void UITaskListWndItem::SendMessage( CUIWindow* pWnd, s16 msg, void* pData )
 {
+    if (m_hideTask && pWnd == m_hideTask && msg == BUTTON_CLICKED)
+    {
+        static_cast<UITaskListWnd*>(GetMessageTarget())->HideTaskForSession(m_task->GetID_script());
+        return;
+    }
 	if ( pWnd == m_bt_focus )
 	{
 		if ( msg == BUTTON_DOWN )

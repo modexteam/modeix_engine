@@ -4,6 +4,7 @@
 
 #include 	"SkeletonCustom.h"
 #include	"SkeletonX.h"
+#include "FSkinned.h"
 #include "../../xrEngine/Fmesh.h"
 #ifndef _EDITOR
 #include	"../../xrEngine/Render.h"
@@ -149,6 +150,26 @@ CSkeletonX* CKinematics::LL_GetChild	(u32 idx)
 	return			B	;
 }
 
+// A zero total means absent or unknown geometry; never promote such a proxy.
+static u64 CrowdMeshTriangles(dxRender_Visual* visual)
+{
+    if (auto* group = dynamic_cast<FHierrarhyVisual*>(visual))
+    {
+        u64 total = 0;
+        for (auto* child : group->children)
+        {
+            const u64 count = CrowdMeshTriangles(child);
+            if (!count) return 0;
+            total += count;
+        }
+        return total;
+    }
+    if (const auto* skinned = dynamic_cast<CSkeletonX_PM*>(visual))
+        return skinned->FullDetailTriangles();
+    const auto* mesh = dynamic_cast<Fvisual*>(visual);
+    return mesh ? mesh->dwPrimitives : 0;
+}
+
 void	CKinematics::Load(const char* N, IReader *data, u32 dwFlags)
 {
 	//Msg				("skeleton: %s",N);
@@ -189,6 +210,9 @@ void	CKinematics::Load(const char* N, IReader *data, u32 dwFlags)
     }
 
  
+    crowdTriangles = CrowdMeshTriangles(this);
+    crowdProxyTriangles = CrowdMeshTriangles(m_lod);
+
 	// User data
 	IReader* UD 	= data->open_chunk(OGF_S_USERDATA);
     pUserData		= UD?new CInifile(UD,FS.get_path("$game_config$")->m_Path):0;
@@ -373,6 +397,8 @@ void CKinematics::Copy(dxRender_Visual *P)
 
 	CKinematics* pFrom = dynamic_cast<CKinematics*>(P);
 	VERIFY(pFrom);
+    crowdTriangles = pFrom->crowdTriangles;
+    crowdProxyTriangles = pFrom->crowdProxyTriangles;
 	pUserData  = pFrom->pUserData;
 	bones	   = pFrom->bones;
 	iRoot	   = pFrom->iRoot;

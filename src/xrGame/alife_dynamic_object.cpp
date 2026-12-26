@@ -8,6 +8,7 @@
 
 #include "StdAfx.h"
 #include "xrServer_Objects_ALife.h"
+#include "xrServer_Objects_ALife_Monsters.h"
 #include "alife_simulator.h"
 #include "alife_schedule_registry.h"
 #include "alife_graph_registry.h"
@@ -124,6 +125,12 @@ bool CSE_ALifeDynamicObject::synchronize_location	()
 	return						(true);
 }
 
+static bool CrowdIndependentNpc(CSE_ALifeDynamicObject& object)
+{
+    auto* monster = smart_cast<CSE_ALifeMonsterAbstract*>(&object);
+    return monster && monster->g_Alive() && monster->m_group_id == ALife::_OBJECT_ID(-1);
+}
+
 void CSE_ALifeDynamicObject::try_switch_online		()
 {
 	CSE_ALifeSchedulable						*schedulable = smart_cast<CSE_ALifeSchedulable*>(this);
@@ -148,11 +155,14 @@ void CSE_ALifeDynamicObject::try_switch_online		()
 		return;
 	}
 
-	if (alife().graph().actor()->o_Position.distance_to(o_Position) > alife().online_distance()) {
+    const bool crowd = alife().crowd_applies(*this) && CrowdIndependentNpc(*this);
+    const float distance = alife().graph().actor()->o_Position.distance_to(o_Position);
+	if (distance > (crowd ? alife().crowd_distance(false) : alife().online_distance())) {
 		on_failed_switch_online();
 		return;
 	}
 
+    if (crowd && !alife().crowd_promote(1, distance)) return;
 	alife().switch_online		(this);
 }
 
@@ -166,8 +176,10 @@ void CSE_ALifeDynamicObject::try_switch_offline		()
 		return;
 	}
 
-	if (alife().graph().actor()->o_Position.distance_to(o_Position) <= alife().offline_distance())
-		return;
+    const bool crowd = alife().crowd_applies(*this) && CrowdIndependentNpc(*this);
+    if (alife().graph().actor()->o_Position.distance_to(o_Position) <=
+        (crowd ? alife().crowd_distance(true) : alife().offline_distance())) return;
+    if (crowd && !alife().crowd_demote(1)) return;
 
 	alife().switch_offline		(this);
 }

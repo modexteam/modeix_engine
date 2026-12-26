@@ -65,6 +65,8 @@ private:
 public:
 							CSkeletonX_PM	()	{}
 	virtual					~CSkeletonX_PM	()	{}
+    void RenderWorld(float lod, const Fmatrix& world);
+    u32 FullDetailTriangles() const;
 	virtual void			Render			(float LOD);
 	virtual void			Load			(const char* N, IReader *data, u32 dwFlags);
 	virtual void			Copy			(dxRender_Visual *pFrom);
@@ -74,6 +76,7 @@ public:
 	virtual BOOL			PickBone		(IKinematics::pick_result &r, float dist, const Fvector& start, const Fvector& dir, u16 bone_id);
 	virtual void			FillVertices	(const Fmatrix& view, CSkeletonWallmark& wm, const Fvector& normal, float size, u16 bone_id);
 private:
+	u32 crowdWindows[3]{};
 	CSkeletonX_PM				(const CSkeletonX_PM& other);
 	void	operator=			( const CSkeletonX_PM& other);
 };

@@ -135,6 +135,7 @@ public:
 	virtual void				OnAnimationEnd		(u32 state);
 	virtual void				OnMotionMark		(u32 state, const motion_marks&);
 
+    void InspectManually();
 	virtual void				PlayAnimIdle		();
 	virtual void				PlayAnimBore		();
 	virtual void				PlayAnimDeviceSwitch();

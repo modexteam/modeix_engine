@@ -4,38 +4,16 @@
 	</main_wnd>
 
 	<background x="35" y="41" width="955" height="90">
-        <texture>ui_inGame2_pda_buttons_background</texture>
+        <texture>ui\modeix_ui_column</texture>
 	</background>
 
-	<line_devider x="42" y="90" width="941" height="3">
-		<auto_frameline x="0" y="0" width="260" height="3">
-	        <texture>ui_inGame2_pda_map_devider</texture>
-		</auto_frameline>
-		<auto_static x="260" y="0" width="421" height="3" stretch="1">
-	        <texture>ui_inGame2_pda_map_devider_line</texture>
-		</auto_static>
-		<auto_frameline x="681" y="0" width="260" height="3">
-	        <texture>ui_inGame2_pda_map_devider</texture>
-		</auto_frameline>
-	</line_devider>
+	<line_devider x="42" y="90" width="941" height="3" stretch="1"><texture r="132" g="74" b="80">ui\modeix_ui_meter</texture></line_devider>
 
-	<center_background x="35" y="124" width="955" height="30">
-		<auto_static x="0" y="1" width="26" height="29">
-			<texture>ui_inGame2_pda_missionlist_button_leftside</texture>
-		</auto_static>
-		<auto_frameline x="128" y="8" width="70" height="19">
-			<texture>ui_inGame2_pda_missionlist_button_rightside</texture>
-		</auto_frameline>
-		<auto_static x="914" y="0" width="41" height="27">
-			<texture>ui_inGame2_pda_smallbuttons_rightside</texture>
-		</auto_static>
-	</center_background>
+	<center_background x="35" y="124" width="955" height="30"/>
 
-	<btn_second_task x="52" y="132" width="120" height="19" hint="ui_show_second_task_wnd" frame_mode="1">
+	<btn_second_task x="52" y="132" width="120" height="19" hint="ui_show_second_task_wnd" frame_mode="0">
 		<window_name>btn_second_task</window_name>
-        <texture_e>ui_inGame2_pda_missionlist_button_e</texture_e>
-        <texture_t>ui_inGame2_pda_missionlist_button_ht</texture_t>
-        <texture_h>ui_inGame2_pda_missionlist_button_ht</texture_h>
+        <texture>ui\modeix_ui_tab</texture>
         <text align="c" vert_align="c" x="0" y="0" width="120" height="19" font="letterica16">missions_list</text>
         <text_color>
             <t r="255" g="255" b="255"/>
@@ -47,9 +25,7 @@
 
 	<map_wnd scroll_enable="1" map_move_step="11">
 		<main_wnd x="35" y="149" width="955" height="555">
-	        <auto_frameline x="0" y="0" width="955" height="555" vertical="1">
-	            <texture>ui_inGame2_pda_map_background</texture>
-	        </auto_frameline>
+	        <auto_static x="0" y="0" width="955" height="555" stretch="1"><texture>ui\modeix_ui_column</texture></auto_static>
 		</main_wnd>
 		<level_frame x="6" y="7" width="923" height="523"/>
 		<main_map_frame x="6" y="4" width="946" height="551" dx="0" dy="3" sx="19" sy="22">
@@ -58,7 +34,7 @@
 	        </auto_frameline>
 		</main_map_frame>
 		<map_hint_item x="0" y="0" width="300" height="200">
-			<texture>ui_icons_PDA_tooltips</texture>
+			<texture>ui\modeix_ui_column</texture>
 			<simple_text x="8" y="12" width="185" height="192" complex_mode="1">
 				<text  align="l" font="letterica18"/>
 			</simple_text>
@@ -177,12 +153,7 @@
 	</btn_nav_parent>
 
 	<second_task_wnd x="10" y="10" width="350" height="523">
-		<background_frame x="0" y="0" width="343" height="513">
-			<texture>ui_icons_PDA_dialog</texture>
-	        <auto_frameline x="15" y="33" width="316" height="3">
-	            <texture>ui_inGame2_pda_map_devider</texture>
-	        </auto_frameline>
-		</background_frame>
+		<background_card x="0" y="0" width="343" height="513" stretch="1"><texture>ui\modeix_ui_column</texture></background_card>
 		<t_caption x="15" y="15" width="80" height="14">
 			<text align="l" font="letterica16" r="128" g="128" b="128" a="160">ui_pda_secondary_task</text>
 		</t_caption>
@@ -191,19 +162,25 @@
 		</t_counter>
 		<btn_close x="314" y="10" width="15" height="15">
 			<window_name>task_btn_close</window_name>
-			<texture>ui_task_bt_close</texture>
+			<texture>ui\modeix_ui_close</texture>
 		</btn_close>
-		<task_list x="15" y="44" width="315" height="450" item_height="35" scroll_profile="default" always_show_scroll="1" />
+		<restore_hidden x="145" y="8" width="162" height="22" stretch="1">
+            <texture>ui\modeix_ui_tab</texture><text font="letterica16" align="c" vert_align="c"/>
+        </restore_hidden>
+        <task_list x="15" y="44" width="315" height="450" item_height="35" scroll_profile="default" always_show_scroll="1" />
 		<task_item  x="0" y="0" width="298" height="35">
 			<activ  r="255" g="255" b="255"/>
 			<unread r="220" g="220" b="220"/>
 			<read   r="100" g="100" b="100"/>
 			<st_story x="0" y="1" width="19" height="19" stretch="1"/>
 
-			<name x="27" y="0" width="246" height="30">
+			<name x="27" y="0" width="174" height="30">
 				<text align="l" font="letterica18" complex_mode="1"/>
 			</name>
-			<btn_focus x="277" y="1" width="19" height="19" hint="ui_task_btn_focus_center2">
+			<btn_hide x="205" y="1" width="64" height="21" stretch="1">
+                <texture>ui\modeix_ui_tab</texture><text font="letterica16" align="c" vert_align="c"/>
+            </btn_hide>
+            <btn_focus x="277" y="1" width="19" height="19" hint="ui_task_btn_focus_center2">
 				<window_name>task_item_btn_focus</window_name>
 				<texture>ui_inGame2_pda_center_on_mission_button</texture>
 			</btn_focus>

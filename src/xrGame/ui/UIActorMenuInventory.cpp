@@ -1,5 +1,8 @@
 #include "stdafx.h"
 #include "UIActorMenu.h"
+#include "UICharacterInfo.h"
+#include "UIActorStateInfo.h"
+#include "../../xrUI/Widgets/UITextWnd.h"
 #include "../../xrEngine/string_table.h"
 #include "../Inventory.h"
 #include "../InventoryOwner.h"
@@ -46,12 +49,36 @@ using namespace luabind; //Alundaio
 
 void move_item_from_to(u16 from_id, u16 to_id, u16 what_id);
 
+void CUIActorMenu::SetInventoryQuickLayout(bool inventory)
+{
+    if (m_quickInventoryLayout == inventory) return;
+    m_quickInventoryLayout = inventory;
+    const float dx = inventory ? m_inventoryQuickShift : -m_inventoryQuickShift;
+    if (dx == 0.f) return;
+    const auto move = [dx](CUIWindow* window)
+    {
+        if (!window) return;
+        auto pos = window->GetWndPos();
+        pos.x += dx;
+        window->SetWndPos(pos);
+    };
+    move(m_pQuickSlot);
+    for (auto* text : {m_QuickSlot1, m_QuickSlot2, m_QuickSlot3, m_QuickSlot4}) move(text);
+    for (auto* highlight : m_QuickSlotsHighlight) move(highlight);
+}
+
 void CUIActorMenu::InitInventoryMode()
 {
+    m_pInventoryBagList->SetWndPos(m_inventoryBagPos);
+    SetInventoryQuickLayout(true);
     if (m_inventoryLayout)
     {
         m_inventoryLayout->Show(true);
         m_inventoryLayout->Enable(false);
+        m_ActorCharacterInfo->SetWndPos(Fvector2().set(28.f, 22.f));
+        m_ActorMoney->SetWndPos(Fvector2().set(30.f, 73.f));
+        m_ActorStateInfo->SetWndPos(Fvector2().set(350.f, 535.f));
+        m_ActorStateInfo->Show(IsShown());
     }
 	m_pInventoryBagList->Show(true);
 	m_pInventoryBeltList->Show(true);
@@ -83,7 +110,16 @@ void CUIActorMenu::InitInventoryMode()
 void CUIActorMenu::DeInitInventoryMode()
 {
     m_actorPreviewDragging = false;
-    if (m_inventoryLayout) m_inventoryLayout->Show(false);
+    m_pInventoryBagList->SetWndPos(m_legacyBagPos);
+    SetInventoryQuickLayout(false);
+    if (m_inventoryLayout)
+    {
+        m_inventoryLayout->Show(false);
+        m_ActorCharacterInfo->SetWndPos(m_legacyActorCardPos);
+        m_ActorMoney->SetWndPos(m_legacyActorMoneyPos);
+        m_ActorStateInfo->SetWndPos(m_legacyActorStatePos);
+        m_ActorStateInfo->Show(IsShown());
+    }
     for (u8 i = 1; i <= m_slot_count; ++i)
     {
         if (m_slotPlates[i]) m_slotPlates[i]->Show(false);

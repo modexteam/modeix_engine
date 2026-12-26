@@ -88,9 +88,20 @@ void CUIActorMenu::Construct()
         CUIXmlInit::InitWindow(uiXml, "new_inventory_layout", 0, m_inventoryLayout);
         for (LPCSTR node : {"new_inventory_layout:shell", "new_inventory_layout:bag_back", "new_inventory_layout:equipment_back", "new_inventory_layout:heading",
             "new_inventory_layout:operator_heading", "new_inventory_layout:pack_heading",
-            "new_inventory_layout:belt_heading", "new_inventory_layout:quick_heading"})
+            "new_inventory_layout:belt_back", "new_inventory_layout:stats_back",
+            "new_inventory_layout:power_caption",
+            "new_inventory_layout:belt_cell_0", "new_inventory_layout:belt_cell_1", "new_inventory_layout:belt_cell_2",
+            "new_inventory_layout:belt_cell_3", "new_inventory_layout:belt_cell_4",
+            "new_inventory_layout:belt_heading", "new_inventory_layout:quick_heading", "new_inventory_layout:drop_hint"})
             if (uiXml.NavigateToNode(node, 0))
-                UIHelper::CreateStatic(uiXml, node, m_inventoryLayout);
+            {
+                auto* widget = UIHelper::CreateStatic(uiXml, node, m_inventoryLayout);
+                if (const char* text = widget->GetText(); text && *text)
+                    widget->SetTextST(text);
+            }
+        for (LPCSTR node : {"new_inventory_layout:power"})
+            if (uiXml.NavigateToNode(node, 0))
+                UIHelper::CreateProgressBar(uiXml, node, m_inventoryLayout);
         m_inventoryLayout->Show(false);
     }
 
@@ -119,6 +130,7 @@ void CUIActorMenu::Construct()
 	m_ActorCharacterInfo->SetAutoDelete	(true);
 	AttachChild							(m_ActorCharacterInfo);
 	m_ActorCharacterInfo->InitCharacterInfo(&uiXml, "actor_ch_info");
+	m_legacyActorCardPos = m_ActorCharacterInfo->GetWndPos();
 
 	m_PartnerCharacterInfo				= new CUICharacterInfo();
 	m_PartnerCharacterInfo->SetAutoDelete(true);
@@ -203,6 +215,8 @@ void CUIActorMenu::Construct()
 		AttachChild(m_pInvList[i]);
 		CUIXmlInitGame::InitDragDropListEx(uiXml, "slot_dragdrop", 0, m_pInvList[i]);
         m_pInvList[i]->m_fitEquipmentIcon = uiXml.ReadAttribInt("slot_dragdrop", 0, "fit_icon", 0) != 0;
+        m_pInvList[i]->m_fixedEquipmentSlot = true;
+        m_pInvList[i]->ReinitScroll();
 		m_pInvList[i]->SetAutoDelete(true);
 
 		BindDragDropListEvents(m_pInvList[i]);
@@ -228,6 +242,10 @@ void CUIActorMenu::Construct()
 	uiXml.SetLocalRoot(stored_root);
 
 	m_pInventoryBagList			= UIHelperGame::CreateDragDropListEx(uiXml, "dragdrop_bag", this);
+    m_inventoryBagPos = m_pInventoryBagList->GetWndPos();
+    m_legacyBagPos.set(uiXml.ReadAttribFlt("dragdrop_bag", 0, "other_x", m_inventoryBagPos.x),
+        uiXml.ReadAttribFlt("dragdrop_bag", 0, "other_y", m_inventoryBagPos.y));
+    m_pInventoryBagList->SetWndPos(m_legacyBagPos);
 	m_pInventoryBeltList		= UIHelperGame::CreateDragDropListEx(uiXml, "dragdrop_belt", this);
 
 	m_pTradeActorBagList		= UIHelperGame::CreateDragDropListEx(uiXml, "dragdrop_actor_trade_bag", this);
@@ -340,6 +358,7 @@ void CUIActorMenu::Construct()
 	}
 
 	m_ActorMoney	= UIHelper::CreateTextWnd(uiXml, "actor_money_static", this);
+	m_legacyActorMoneyPos = m_ActorMoney->GetWndPos();
 	m_PartnerMoney	= UIHelper::CreateTextWnd(uiXml, "partner_money_static", this);
 
 	if (uiXml.NavigateToNode("quick_slot1_text"))
@@ -383,6 +402,7 @@ void CUIActorMenu::Construct()
 */
 	m_ActorStateInfo					= new ui_actor_state_wnd();
 	m_ActorStateInfo->init_from_xml		(uiXml, "actor_state_info");
+	m_legacyActorStatePos = m_ActorStateInfo->GetWndPos();
 	m_ActorStateInfo->SetAutoDelete		(true);
 	AttachChild							(m_ActorStateInfo); 
 
@@ -439,6 +459,8 @@ void CUIActorMenu::Construct()
 	BindDragDropListEvents(m_pTradePartnerBagList);
 	BindDragDropListEvents(m_pTradePartnerList);
 	BindDragDropListEvents(m_pDeadBodyBagList);
+	m_inventoryQuickShift = uiXml.ReadAttribFlt("dragdrop_quick_slots", 0, "inventory_dx", 0.f);
+	SetInventoryQuickLayout(false);
 	if (m_pQuickSlot)
 	BindDragDropListEvents(m_pQuickSlot);
 
@@ -631,12 +653,16 @@ void CUIActorMenu::InitItemInspect()
         init.InitStatic(xml, path, 0, item);
         return item;
     };
-    m_inspectTitle = makeStatic("title");
-    m_inspectTitle->SetEllipsis(1, 0);
     m_inspectViewport = makeStatic("viewport");
     m_inspectViewport->TextureOff();
+    makeStatic("top_bar");
+    m_inspectTitle = makeStatic("title");
+    m_inspectTitle->SetEllipsis(1, 0);
     m_inspectClose = makeStatic("close");
-    makeStatic("controls");
+    m_inspectClose->SetTextST("ui_inv_inspect_close");
+    makeStatic("controls")->SetTextST("ui_inv_inspect_controls");
+    m_inspectDrawer = makeStatic("drawer");
+    m_inspectToggle = makeStatic("description_toggle");
     m_inspectDescription = new CUIScrollView();
     m_inspectDescription->SetAutoDelete(true);
     m_inspectPanel->AttachChild(m_inspectDescription);

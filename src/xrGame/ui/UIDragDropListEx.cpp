@@ -358,6 +358,14 @@ void CUIDragDropListEx::Update()
 
 void CUIDragDropListEx::ReinitScroll()
 {
+    if (m_fixedEquipmentSlot)
+    {
+        m_vScrollBar->SetRange(0, 0);
+        m_vScrollBar->SetScrollPos(0);
+        m_vScrollBar->Show(false);
+        m_container->SetWndPos(Fvector2().set(0, 0));
+        return;
+    }
 		float h1 = m_container->GetWndSize().y;
 		float h2 = GetWndSize().y;
 		VERIFY						(_valid(h1));
@@ -386,7 +394,7 @@ bool CUIDragDropListEx::OnMouseAction(float x, float y, EUIMessages mouse_action
 {
 	bool b = inherited::OnMouseAction		(x,y,mouse_action);
 
-	if(m_vScrollBar->IsShown())
+	if(!m_fixedEquipmentSlot && m_vScrollBar->IsShown())
 	{
 		switch(mouse_action){
 		case WINDOW_MOUSE_WHEEL_DOWN:

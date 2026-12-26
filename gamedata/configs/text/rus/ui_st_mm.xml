@@ -940,4 +940,12 @@
 	<string id="item_light_off"><text>Без источников</text></string>
 	<string id="item_light_performance"><text>Производительность</text></string>
 	<string id="item_light_quality"><text>Качество</text></string>
+    <string id="st_ui_inv_hp"><text>Здоровье</text></string>
+    <string id="st_ui_inv_power"><text>Выносливость</text></string>
+    <string id="st_ui_inspect_expand"><text>Описание</text></string>
+    <string id="st_ui_inspect_collapse"><text>Свернуть</text></string>
+    <string id="st_ui_task_hide"><text>Убрать</text></string>
+    <string id="st_ui_task_restore"><text>Вернуть скрытые</text></string>
+    <string id="ui_mm_r_actor_preview_lighting"><text>Свет персонажа</text></string>
+    <string id="st_ui_inv_drop"><text>Перетащить сюда, чтобы выбросить</text></string>
 </string_table>

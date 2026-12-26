@@ -286,6 +286,8 @@ private:
 	void LookoutFunctionReplace(float& cur_roll, float tgt_roll, float dt);
 
 	CHudAnimatorManager* m_hud_animator = nullptr;
+    u16 m_quickItemSlot = NO_ACTIVE_SLOT;
+    u32 m_quickItemRequestedAt = 0;
 	u32 _jitter_time_remains = 0;
 	u32 _last_update_time = 0;
 	float m_last_camera_height = 0.0f;

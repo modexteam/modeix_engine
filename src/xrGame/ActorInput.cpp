@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "Actor.h"
+#include "Grenade.h"
 #include "ParkourSettings.h"
 #include "Torch.h"
 #include "trade.h"
@@ -150,23 +151,63 @@ void CActor::IR_OnKeyboardPress(int cmd)
 			}
 		}
 	}break;
+    case kWPN_INSPECT:
+    {
+        auto* item = inventory().ActiveItem();
+        auto* weapon = item ? item->cast_weapon() : nullptr;
+        if (weapon && weapon->GetHUDmode() && !weapon->IsZoomed() && !weapon->IsPending() &&
+            !HudAnimator()->IsActive() && weapon->GetState() == CHUDState::eIdle &&
+            weapon->GetNextState() == CHUDState::eIdle)
+            weapon->InspectManually();
+        return;
+    }
+    case kQUICK_GRENADE:
+    {
+        if (!IsGameTypeSingle() || !g_Alive() || HudAnimator()->IsActive()) return;
+        auto* item = inventory().ItemFromSlot(GRENADE_SLOT);
+        if (!item)
+        {
+            item = inventory().SameSlot(GRENADE_SLOT, nullptr, true);
+            if (!item || !item->cast_grenade() || !inventory().Slot(GRENADE_SLOT, item, true)) return;
+        }
+        if (!item->cast_grenade()) return;
+        if (auto* active = inventory().ActiveItem())
+            if (auto* hud = active->cast_hud_item(); hud && hud->IsPending()) return;
+        inventory().Activate(GRENADE_SLOT);
+        if (inventory().GetNextActiveSlot() == GRENADE_SLOT)
+        {
+            m_quickItemSlot = GRENADE_SLOT;
+            m_quickItemRequestedAt = Device.dwTimeGlobal;
+        }
+        return;
+    }
 	case kQUICK_KICK:
 	{
 		PIItem knife_item = inventory().ItemFromSlot(KNIFE_SLOT);
-		if (m_sQuickKickAnimator.size() > 0 && knife_item != nullptr)
+		if (g_Alive() && knife_item && knife_item->cast_weapon_knife())
 		{
 			if (!HudAnimator()->IsActive())
 			{
-				if (knife_item != inventory().ActiveItem())
+				if (knife_item != inventory().ActiveItem() && m_sQuickKickAnimator.size() > 0)
 				{
 					StartAnimator(m_sQuickKickAnimator);
 					HudAnimator()->SetLeftCallback({ this, &CActor::MakeKick });
 				}
-				else
+				else if (knife_item == inventory().ActiveItem())
 				{
 					knife_item->Action(kWPN_FIRE, CMD_START);
 					knife_item->Action(kWPN_FIRE, CMD_STOP);
-				}
+                }
+                else if (IsGameTypeSingle())
+                {
+                    // Stock overlays may not ship the optional off-hand animator.
+                    inventory().Activate(KNIFE_SLOT);
+                    if (inventory().GetNextActiveSlot() == KNIFE_SLOT)
+                    {
+                        m_quickItemSlot = KNIFE_SLOT;
+                        m_quickItemRequestedAt = Device.dwTimeGlobal;
+                    }
+                }
 			}
 		}
 	}break;

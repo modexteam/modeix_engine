@@ -32,6 +32,9 @@
 		<command id="kb_fire"						  exe="wpn_fire"/>
 		<command id="kb_zoom"						  exe="wpn_zoom"/>
 		<command id="kb_reload"						exe="wpn_reload"/>
+        <command id="kb_weapon_inspect" exe="wpn_inspect"/>
+        <command id="kb_quick_knife" exe="quick_kick"/>
+        <command id="kb_quick_grenade" exe="quick_grenade"/>
 		<command id="kb_func"						  exe="wpn_func"/>
 		<command id="kb_firemode_next"		exe="wpn_firemode_next"/>
 		<command id="kb_firemode_prev"		exe="wpn_firemode_prev"/>		
