@@ -1,6 +1,5 @@
 #pragma once
 
-#include <algorithm>
 #include <cstdint>
 
 // Adapted from the reversible linear fade in OGSR-Engine 3.612_SoC,
@@ -15,7 +14,8 @@ public:
     float Alpha(std::uint64_t now) const
     {
         if (duration <= 0.f) return target;
-        const float t = std::min(1.f, float(now - start) / duration);
+        const float elapsed = float(now - start);
+        const float t = elapsed >= duration ? 1.f : elapsed / duration;
         return from + (target - from) * t;
     }
 

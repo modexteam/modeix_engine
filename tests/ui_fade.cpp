@@ -1,6 +1,11 @@
-#include "../src/xrUI/Widgets/UIFade.h"
 #include <cassert>
 #include <cmath>
+#include <cstdint>
+
+// Match a translation unit that has already included Windows headers.
+#define min(a, b) (((a) < (b)) ? (a) : (b))
+#include "../src/xrUI/Widgets/UIFade.h"
+#undef min
 
 static bool near(float a, float b) { return std::fabs(a - b) < 0.0001f; }
 
