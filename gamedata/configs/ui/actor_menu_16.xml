@@ -24,23 +24,38 @@
 	</left_background>
 
 	<new_inventory_layout x="0" y="0" width="1024" height="768">
+        <shell x="0" y="0" width="1024" height="768" stretch="1">
+            <texture>ui\modeix_ui_shell</texture>
+        </shell>
+        <bag_back x="648" y="107" width="273" height="605" stretch="1">
+            <texture>ui\modeix_ui_column</texture>
+        </bag_back>
         <equipment_back x="361" y="14" width="282" height="698" stretch="1">
-            <texture>ui\modeix_inspect_panel</texture>
+            <texture>ui\modeix_ui_column</texture>
         </equipment_back>
+        <operator_heading x="117" y="63" width="224" height="18">
+            <text font="letterica18" r="236" g="236" b="239">st_ui_inventory_operator</text>
+        </operator_heading>
+        <pack_heading x="662" y="100" width="228" height="18">
+            <text font="letterica18" r="236" g="236" b="239">st_ui_inventory_pack</text>
+        </pack_heading>
         <heading x="373" y="23" width="258" height="20">
-            <text font="letterica18" r="230" g="215" b="168">st_equipment_heading</text>
+            <text font="letterica18" r="236" g="236" b="239">st_equipment_heading</text>
         </heading>
         <belt_heading x="373" y="529" width="258" height="18">
-            <text font="letterica16" r="214" g="206" b="180">st_equipment_belt</text>
+            <text font="letterica16" r="190" g="192" b="197">st_equipment_belt</text>
         </belt_heading>
         <quick_heading x="373" y="611" width="258" height="18">
-            <text font="letterica16" r="214" g="206" b="180">st_equipment_quick</text>
+            <text font="letterica16" r="190" g="192" b="197">st_equipment_quick</text>
         </quick_heading>
     </new_inventory_layout>
 
     <actor_preview x="117" y="85" width="227" height="598" stretch="1">
-		<texture>ui\modeix_inspect_panel</texture>
-		<viewport x="10" y="16" width="207" height="568" stretch="1"/>
+		<texture>ui\modeix_preview_studio</texture>
+		<viewport x="10" y="16" width="207" height="552" stretch="1"/>
+        <orbit_hint x="8" y="570" width="211" height="20">
+            <text font="letterica16" align="c" vert_align="c" r="194" g="195" b="201">st_actor_preview_orbit</text>
+        </orbit_hint>
 	</actor_preview>
 
     <!-- Player Information -->
@@ -120,32 +135,32 @@
 	<inventory_slot_wnd>
 		<slot> <!-- knife -->
             <slot_plate x="370" y="451" width="128" height="68" stretch="1">
-                <texture a="225">ui\modeix_inspect_panel</texture>
+                <texture>ui\modeix_ui_slot</texture>
             </slot_plate>
             <slot_label x="370" y="453" width="128" height="15">
-                <text align="c" vert_align="c" font="arial_14" r="227" g="220" b="192">st_equipment_1</text>
+                <text align="c" vert_align="c" font="arial_14" r="226" g="226" b="229">st_equipment_1</text>
             </slot_label>
             <slot_dragdrop x="372" y="469" width="124" height="47"
                 cell_width="28" cell_height="34" rows_num="7" cols_num="12"
                 custom_placement="0" a="0" virtual_cells="1" fit_icon="1"
                 vc_vert_align="c" vc_horiz_align="c"/>
             <slot_highlight x="370" y="451" width="128" height="68" stretch="1">
-                <texture a="115">ui_inGame2_weapon_highlighter</texture>
+                <texture>ui\modeix_ui_slot_focus</texture>
             </slot_highlight>
 		</slot>
 		<slot> <!-- pistol -->
             <slot_plate x="370" y="46" width="264" height="69" stretch="1">
-                <texture a="225">ui\modeix_inspect_panel</texture>
+                <texture>ui\modeix_ui_slot</texture>
             </slot_plate>
             <slot_label x="370" y="48" width="264" height="15">
-                <text align="c" vert_align="c" font="arial_14" r="227" g="220" b="192">st_equipment_2</text>
+                <text align="c" vert_align="c" font="arial_14" r="226" g="226" b="229">st_equipment_2</text>
             </slot_label>
             <slot_dragdrop x="372" y="64" width="260" height="48"
                 cell_width="28" cell_height="34" rows_num="7" cols_num="12"
                 custom_placement="0" a="0" virtual_cells="1" fit_icon="1"
                 vc_vert_align="c" vc_horiz_align="c"/>
             <slot_highlight x="370" y="46" width="264" height="69" stretch="1">
-                <texture a="115">ui_inGame2_weapon_highlighter</texture>
+                <texture>ui\modeix_ui_slot_focus</texture>
             </slot_highlight>
             <slot_progress x="382" y="108" width="240" height="3" horz="1" min="0" max="1" pos="0">
                 <progress stretch="1"><texture>ui_inGame2_inventory_status_bar</texture></progress>
@@ -156,17 +171,17 @@
 		</slot>
 		<slot> <!-- primary -->
             <slot_plate x="370" y="131" width="264" height="69" stretch="1">
-                <texture a="225">ui\modeix_inspect_panel</texture>
+                <texture>ui\modeix_ui_slot</texture>
             </slot_plate>
             <slot_label x="370" y="133" width="264" height="15">
-                <text align="c" vert_align="c" font="arial_14" r="227" g="220" b="192">st_equipment_3</text>
+                <text align="c" vert_align="c" font="arial_14" r="226" g="226" b="229">st_equipment_3</text>
             </slot_label>
             <slot_dragdrop x="372" y="149" width="260" height="48"
                 cell_width="28" cell_height="34" rows_num="7" cols_num="12"
                 custom_placement="0" a="0" virtual_cells="1" fit_icon="1"
                 vc_vert_align="c" vc_horiz_align="c"/>
             <slot_highlight x="370" y="131" width="264" height="69" stretch="1">
-                <texture a="115">ui_inGame2_weapon_highlighter</texture>
+                <texture>ui\modeix_ui_slot_focus</texture>
             </slot_highlight>
             <slot_progress x="382" y="193" width="240" height="3" horz="1" min="0" max="1" pos="0">
                 <progress stretch="1"><texture>ui_inGame2_inventory_status_bar</texture></progress>
@@ -178,33 +193,33 @@
 		<slot></slot>
 		<slot> <!-- binoculars -->
             <slot_plate x="506" y="451" width="128" height="68" stretch="1">
-                <texture a="225">ui\modeix_inspect_panel</texture>
+                <texture>ui\modeix_ui_slot</texture>
             </slot_plate>
             <slot_label x="506" y="453" width="128" height="15">
-                <text align="c" vert_align="c" font="arial_14" r="227" g="220" b="192">st_equipment_5</text>
+                <text align="c" vert_align="c" font="arial_14" r="226" g="226" b="229">st_equipment_5</text>
             </slot_label>
             <slot_dragdrop x="508" y="469" width="124" height="47"
                 cell_width="28" cell_height="34" rows_num="7" cols_num="12"
                 custom_placement="0" a="0" virtual_cells="1" fit_icon="1"
                 vc_vert_align="c" vc_horiz_align="c"/>
             <slot_highlight x="506" y="451" width="128" height="68" stretch="1">
-                <texture a="115">ui_inGame2_weapon_highlighter</texture>
+                <texture>ui\modeix_ui_slot_focus</texture>
             </slot_highlight>
 		</slot>
 		<slot></slot>
 		<slot> <!-- outfit -->
             <slot_plate x="370" y="305" width="112" height="133" stretch="1">
-                <texture a="225">ui\modeix_inspect_panel</texture>
+                <texture>ui\modeix_ui_slot</texture>
             </slot_plate>
             <slot_label x="370" y="307" width="112" height="15">
-                <text align="c" vert_align="c" font="arial_14" r="227" g="220" b="192">st_equipment_outfit</text>
+                <text align="c" vert_align="c" font="arial_14" r="226" g="226" b="229">st_equipment_outfit</text>
             </slot_label>
             <slot_dragdrop x="372" y="323" width="108" height="112"
                 cell_width="28" cell_height="34" rows_num="7" cols_num="12"
                 custom_placement="0" a="0" virtual_cells="1" fit_icon="1"
                 vc_vert_align="c" vc_horiz_align="c"/>
             <slot_highlight x="370" y="305" width="112" height="133" stretch="1">
-                <texture a="115">ui_inGame2_weapon_highlighter</texture>
+                <texture>ui\modeix_ui_slot_focus</texture>
             </slot_highlight>
             <slot_progress x="382" y="431" width="88" height="3" horz="1" min="0" max="1" pos="0">
                 <progress stretch="1"><texture>ui_inGame2_inventory_status_bar</texture></progress>
@@ -216,34 +231,34 @@
 		<slot></slot>
 		<slot> <!-- detector -->
             <slot_plate x="489" y="377" width="145" height="61" stretch="1">
-                <texture a="225">ui\modeix_inspect_panel</texture>
+                <texture>ui\modeix_ui_slot</texture>
             </slot_plate>
             <slot_label x="489" y="379" width="145" height="15">
-                <text align="c" vert_align="c" font="arial_14" r="227" g="220" b="192">st_equipment_detector</text>
+                <text align="c" vert_align="c" font="arial_14" r="226" g="226" b="229">st_equipment_detector</text>
             </slot_label>
             <slot_dragdrop x="491" y="395" width="141" height="40"
                 cell_width="28" cell_height="34" rows_num="7" cols_num="12"
                 custom_placement="0" a="0" virtual_cells="1" fit_icon="1"
                 vc_vert_align="c" vc_horiz_align="c"/>
             <slot_highlight x="489" y="377" width="145" height="61" stretch="1">
-                <texture a="115">ui_inGame2_weapon_highlighter</texture>
+                <texture>ui\modeix_ui_slot_focus</texture>
             </slot_highlight>
 		</slot>
 		<slot></slot>
 		<slot></slot>
 		<slot> <!-- helmet -->
             <slot_plate x="489" y="305" width="145" height="66" stretch="1">
-                <texture a="225">ui\modeix_inspect_panel</texture>
+                <texture>ui\modeix_ui_slot</texture>
             </slot_plate>
             <slot_label x="489" y="307" width="145" height="15">
-                <text align="c" vert_align="c" font="arial_14" r="227" g="220" b="192">st_equipment_helmet</text>
+                <text align="c" vert_align="c" font="arial_14" r="226" g="226" b="229">st_equipment_helmet</text>
             </slot_label>
             <slot_dragdrop x="491" y="323" width="141" height="45"
                 cell_width="28" cell_height="34" rows_num="7" cols_num="12"
                 custom_placement="0" a="0" virtual_cells="1" fit_icon="1"
                 vc_vert_align="c" vc_horiz_align="c"/>
             <slot_highlight x="489" y="305" width="145" height="66" stretch="1">
-                <texture a="115">ui_inGame2_weapon_highlighter</texture>
+                <texture>ui\modeix_ui_slot_focus</texture>
             </slot_highlight>
             <slot_progress x="501" y="364" width="121" height="3" horz="1" min="0" max="1" pos="0">
                 <progress stretch="1"><texture>ui_inGame2_inventory_status_bar</texture></progress>
@@ -255,17 +270,17 @@
 		<slot></slot>
 		<slot id="24"> <!-- secondary -->
             <slot_plate x="370" y="216" width="264" height="69" stretch="1">
-                <texture a="225">ui\modeix_inspect_panel</texture>
+                <texture>ui\modeix_ui_slot</texture>
             </slot_plate>
             <slot_label x="370" y="218" width="264" height="15">
-                <text align="c" vert_align="c" font="arial_14" r="227" g="220" b="192">st_equipment_7</text>
+                <text align="c" vert_align="c" font="arial_14" r="226" g="226" b="229">st_equipment_7</text>
             </slot_label>
             <slot_dragdrop x="372" y="234" width="260" height="48"
                 cell_width="28" cell_height="34" rows_num="7" cols_num="12"
                 custom_placement="0" a="0" virtual_cells="1" fit_icon="1"
                 vc_vert_align="c" vc_horiz_align="c"/>
             <slot_highlight x="370" y="216" width="264" height="69" stretch="1">
-                <texture a="115">ui_inGame2_weapon_highlighter</texture>
+                <texture>ui\modeix_ui_slot_focus</texture>
             </slot_highlight>
             <slot_progress x="382" y="278" width="240" height="3" horz="1" min="0" max="1" pos="0">
                 <progress stretch="1"><texture>ui_inGame2_inventory_status_bar</texture></progress>
@@ -341,11 +356,11 @@
 	</right_delimiter>
 
 	<belt_list_over x="372" y="553" width="43" height="51" dx="53" stretch="1">
-		<texture >ui_inGame2_artefact_blocker</texture>
+		<texture>ui_inGame2_artefact_blocker</texture>
 	</belt_list_over>
 
 	<helmet_over x="489" y="305" width="145" height="66" stretch="1">
-		<texture >ui_inGame2_helmet_blocker</texture>
+		<texture>ui_inGame2_helmet_blocker</texture>
 	</helmet_over>
 
   <dragdrop_trash x="0" y="0" width="344" height="768"

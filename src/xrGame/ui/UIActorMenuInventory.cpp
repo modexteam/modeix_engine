@@ -82,6 +82,7 @@ void CUIActorMenu::InitInventoryMode()
 
 void CUIActorMenu::DeInitInventoryMode()
 {
+    m_actorPreviewDragging = false;
     if (m_inventoryLayout) m_inventoryLayout->Show(false);
     for (u8 i = 1; i <= m_slot_count; ++i)
     {

@@ -235,6 +235,9 @@ void CUIActorMenu::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
 
 void CUIActorMenu::Show(bool status)
 {
+    m_actorPreviewDragging = false;
+    m_actorPreviewYaw = m_actorPreviewGoalYaw = 0.f;
+    m_actorPreviewLastFrame = 0;
 	inherited::Show							(status);
 	if(status)
 	{
@@ -596,18 +599,18 @@ void CUIActorMenu::highlight_item_slot(CUICellItem* cell_item)
 		return;
 	if ((slot_id == PISTOL_SLOT || slot_id == PRIMARY_WEAPON_SLOT) && item->cast_weapon() &&
 		m_pInvSlotHighlight[SECONDARY_WEAPON_SLOT])
-		m_pInvSlotHighlight[SECONDARY_WEAPON_SLOT]->Show(true);
+		m_pInvSlotHighlight[SECONDARY_WEAPON_SLOT]->SetVisible(true);
 	const static bool pistolsOnly = EngineExternal()[EEngineExternalGame::EnableInventoryPistolSlot];
 	if ((slot_id == INV_SLOT_2 || slot_id == INV_SLOT_3) && !pistolsOnly)
 	{
 		if (m_pInvSlotHighlight[INV_SLOT_2])
 		{
-			m_pInvSlotHighlight[INV_SLOT_2]->Show(true);
+			m_pInvSlotHighlight[INV_SLOT_2]->SetVisible(true);
 		}
 
 		if (m_pInvSlotHighlight[INV_SLOT_3])
 		{
-			m_pInvSlotHighlight[INV_SLOT_3]->Show(true);
+			m_pInvSlotHighlight[INV_SLOT_3]->SetVisible(true);
 		}
 
 		return;
@@ -615,7 +618,7 @@ void CUIActorMenu::highlight_item_slot(CUICellItem* cell_item)
 
 	if (m_pInvSlotHighlight[slot_id])
 	{
-		m_pInvSlotHighlight[slot_id]->Show(true);
+		m_pInvSlotHighlight[slot_id]->SetVisible(true);
 		return;
 	}
 
@@ -1172,10 +1175,17 @@ void CUIActorMenu::PrepareActorPreview()
                 weaponVisual = weapon->Visual();
 
     Fmatrix rotation;
-    rotation.setHPB(deg2rad(155.f), deg2rad(-4.f), 0.f);
+    const u64 now = SDL_GetTicks();
+    const float elapsed = m_actorPreviewLastFrame ? float(now - m_actorPreviewLastFrame) * .001f : 0.f;
+    m_actorPreviewLastFrame = now;
+    if (g_ui_newgen_animation)
+        m_actorPreviewYaw += (m_actorPreviewGoalYaw - m_actorPreviewYaw) * (1.f - expf(-22.f * elapsed));
+    else
+        m_actorPreviewYaw = m_actorPreviewGoalYaw;
+    rotation.setHPB(PI + m_actorPreviewYaw, 0.f, 0.f);
     const float aspect = PreviewAspect(*m_actorPreviewViewport);
     const bool rendered = ::Render->RenderItemPreview(visual, rotation, _min(0.91f, 1.25f * aspect), aspect,
-        weaponVisual, weaponVisual ? &weaponTransform : nullptr);
+        weaponVisual, weaponVisual ? &weaponTransform : nullptr, true);
     if (rendered && !m_actorPreviewTextureReady)
     {
         BindPreviewTexture(*m_actorPreviewViewport);
@@ -1184,6 +1194,40 @@ void CUIActorMenu::PrepareActorPreview()
     // The panel is drawn by the normal child pass, below the properties box.
     m_actorPreviewPanel->Show(rendered);
     m_actorPreviewPanel->Enable(false);
+}
+
+bool CUIActorMenu::ActorPreviewMouse(EUIMessages action)
+{
+    if (m_currMenuMode != mmInventory || !m_actorPreviewPanel || !m_actorPreviewPanel->IsShown() ||
+        CUIDragDropListEx::m_drag_item || m_UIPropertiesBox->IsShown())
+    {
+        m_actorPreviewDragging = false;
+        return false;
+    }
+    const auto cursor = GetUICursor().GetCursorPosition();
+    if (m_actorPreviewDragging && action == WINDOW_LBUTTON_UP)
+    {
+        m_actorPreviewDragging = false;
+        return true;
+    }
+    if (m_actorPreviewDragging && action == WINDOW_MOUSE_MOVE)
+    {
+        m_actorPreviewGoalYaw += (cursor.x - m_actorPreviewDragX) * .012f;
+        m_actorPreviewDragX = cursor.x;
+        return true;
+    }
+    if (action == WINDOW_LBUTTON_DOWN)
+    {
+        Frect bounds;
+        m_actorPreviewViewport->GetAbsoluteRect(bounds);
+        if (bounds.in(cursor.x, cursor.y))
+        {
+            m_actorPreviewDragging = true;
+            m_actorPreviewDragX = cursor.x;
+            return true;
+        }
+    }
+    return false;
 }
 
 void CUIActorMenu::DrawItemInspect()

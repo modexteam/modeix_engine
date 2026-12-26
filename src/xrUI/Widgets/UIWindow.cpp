@@ -168,11 +168,13 @@ CUIWindow::OpeningAnimationScope::OpeningAnimationScope(CUIWindow& wnd)
     if (!g_ui_newgen_animation || !window.m_openingSince)
         return;
     const auto elapsed = SDL_GetTicks() - window.m_openingSince;
-    if (elapsed >= 220)
+    constexpr u64 duration = 240;
+    if (elapsed >= duration)
         return;
-    const float remaining = 1.f - float(elapsed) / 220.f;
+    const float t = float(elapsed) / float(duration);
+    const float eased = t * t * (3.f - 2.f * t);
     Fvector2 offset = position;
-    offset.y += 36.f * remaining * remaining * remaining;
+    offset.y += 24.f * (1.f - eased);
     window.SetWndPos(offset);
     moved = true;
 }

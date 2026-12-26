@@ -1,33 +1,22 @@
 <w>
 	<main x="0" y="0" width="1024" height="768"/>
-	<background_static x="102" y="0" width="819" height="768" stretch="1">
-		<texture>ui_inGame2_pda_texture</texture>
-        <auto_frameline x="34" y="57" width="340" height="27">
-            <texture>ui_inGame2_pda_buttons_leftside</texture>
-        </auto_frameline>
-	    <auto_frameline x="709" y="57" width="76" height="27">
-	        <texture>ui_inGame2_pda_buttons_rightside</texture>
-	    </auto_frameline>
-	    <auto_static x="818" y="0" width="104" height="768" stretch="1">
-		    <texture>ui_inGame2_widescreen_sidepanels_right</texture>
-	    </auto_static>
-	    <auto_static x="-102" y="0" width="104" height="768" stretch="1">
-		    <texture>ui_inGame2_widescreen_sidepanels_left</texture>
-	    </auto_static>
-	</background_static>
+	<studio_shell x="0" y="0" width="1024" height="768" stretch="1">
+        <texture>ui\modeix_ui_pda</texture>
+    </studio_shell>
+    <background_static x="102" y="0" width="819" height="768"/>
 
 	<noice_static x="122" y="33" width="778" height="683" stretch="1">
-		<texture a="70">ui_pda2_noice</texture>
+		<texture a="12">ui_pda2_noice</texture>
 	</noice_static>
 
 	<caption_static x="136" y="57" width="753" height="27">
-		<text font="letterica16" align="l" x="5" y="5" r="170" g="170" b="170"/>
+		<text font="letterica16" align="l" x="5" y="5" r="239" g="216" b="218"/>
 	</caption_static>
 
 	<close_button x="881" y="26" width="26" height="34" hint="pda_btn_close" stretch="1">
-        <texture_t>ui_inGame2_pda_offline_t</texture_t>
-        <texture_e>ui_inGame2_pda_offline_e</texture_e>
-        <texture_h>ui_inGame2_pda_offline_h</texture_h>
+        <texture_t>ui\modeix_ui_close_t</texture_t>
+        <texture_e>ui\modeix_ui_close_e</texture_e>
+        <texture_h>ui\modeix_ui_close_h</texture_h>
 	</close_button>
 
 	<clock_wnd x="858" y="71" width="24" height="27" alignment="c">
@@ -44,50 +33,50 @@
 	</hint_wnd>
 
 	<tab x="223" y="57" width="621" height="27">
-		<button x="0" y="0" width="101" height="27" id="eptTasks" hint="pda_btn_quests_hint" frame_mode="0">
+		<button x="0" y="0" width="101" height="27" id="eptTasks" hint="pda_btn_quests_hint" frame_mode="0" stretch="1">
 			<text align="c" vert_align="c" x="0" y="0" height="27" font="letterica16">st_pr_map</text>
-            <texture>ui_inGame2_pda_button</texture>
+            <texture>ui\modeix_ui_tab</texture>
 			<text_color>
 				<t r="255" g="255" b="255"/>
 				<d r="255" g="255" b="255"/>
 				<e r="200" g="200" b="200"/>
-				<h r="170" g="170" b="170"/>
+				<h r="239" g="216" b="218"/>
 			</text_color>
 		</button>
-		<button x="104" y="0" width="101" height="27" id="eptRanking" hint="pda_btn_ranking_hint" frame_mode="0">
-			<text align="c" vert_align="c" x="0" y="0" font="letterica16">st_pr_statistics</text>
-            <texture>ui_inGame2_pda_button</texture>
+		<button x="104" y="0" width="101" height="27" id="eptRanking" hint="pda_btn_ranking_hint" frame_mode="0" stretch="1">
+			<text align="c" vert_align="c" height="27" x="0" y="0" font="letterica16">st_pr_statistics</text>
+            <texture>ui\modeix_ui_tab</texture>
 			<text_color>
 				<t r="255" g="255" b="255"/>
 				<d r="255" g="255" b="255"/>
 				<e r="200" g="200" b="200"/>
-				<h r="170" g="170" b="170"/>
+				<h r="239" g="216" b="218"/>
 			</text_color>
 		</button>
-		<button x="208" y="0" width="101" height="27" id="eptContacts" frame_mode="0">
-		<text align="c" vert_align="c" font="letterica16">pda_btn_contacts</text>
-		<texture>ui_inGame2_pda_button</texture>
-		<text_color><t r="255" g="255" b="255"/><e r="200" g="200" b="200"/><h r="170" g="170" b="170"/></text_color>
+		<button x="208" y="0" width="101" height="27" id="eptContacts" frame_mode="0" stretch="1">
+		<text align="c" vert_align="c" height="27" font="letterica16">pda_btn_contacts</text>
+		<texture>ui\modeix_ui_tab</texture>
+		<text_color><t r="255" g="255" b="255"/><e r="200" g="200" b="200"/><h r="239" g="216" b="218"/></text_color>
 	</button>
-		<button x="312" y="0" width="101" height="27" id="eptLogs" hint="pda_btn_logs_hint" frame_mode="0">
-			<text align="c" vert_align="c" x="0" y="0" font="letterica16">st_pr_history</text>
-            <texture>ui_inGame2_pda_button</texture>
+		<button x="312" y="0" width="101" height="27" id="eptLogs" hint="pda_btn_logs_hint" frame_mode="0" stretch="1">
+			<text align="c" vert_align="c" height="27" x="0" y="0" font="letterica16">st_pr_history</text>
+            <texture>ui\modeix_ui_tab</texture>
 			<text_color>
 				<t r="255" g="255" b="255"/>
 				<d r="255" g="255" b="255"/>
 				<e r="200" g="200" b="200"/>
-				<h r="170" g="170" b="170"/>
+				<h r="239" g="216" b="218"/>
 			</text_color>
 		</button>
-		<button x="416" y="0" width="101" height="27" id="eptProgression" frame_mode="0">
-		<text align="c" vert_align="c" font="letterica16">st_pr_ranks</text>
-		<texture>ui_inGame2_pda_button</texture>
-		<text_color><t r="255" g="255" b="255"/><e r="200" g="200" b="200"/><h r="170" g="170" b="170"/></text_color>
+		<button x="416" y="0" width="101" height="27" id="eptProgression" frame_mode="0" stretch="1">
+		<text align="c" vert_align="c" height="27" font="letterica16">st_pr_ranks</text>
+		<texture>ui\modeix_ui_tab</texture>
+		<text_color><t r="255" g="255" b="255"/><e r="200" g="200" b="200"/><h r="239" g="216" b="218"/></text_color>
 	</button>
-		<button x="520" y="0" width="101" height="27" id="eptEncyclopedia" frame_mode="0">
-		<text align="c" vert_align="c" font="letterica16">st_pr_encyclopedia</text>
-		<texture>ui_inGame2_pda_button</texture>
-		<text_color><t r="255" g="255" b="255"/><e r="200" g="200" b="200"/><h r="170" g="170" b="170"/></text_color>
+		<button x="520" y="0" width="101" height="27" id="eptEncyclopedia" frame_mode="0" stretch="1">
+		<text align="c" vert_align="c" height="27" font="letterica16">st_pr_encyclopedia</text>
+		<texture>ui\modeix_ui_tab</texture>
+		<text_color><t r="255" g="255" b="255"/><e r="200" g="200" b="200"/><h r="239" g="216" b="218"/></text_color>
 	</button>
 	</tab>
 </w>

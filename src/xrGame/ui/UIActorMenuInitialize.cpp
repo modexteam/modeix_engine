@@ -86,9 +86,11 @@ void CUIActorMenu::Construct()
         m_inventoryLayout->SetAutoDelete(true);
         AttachChild(m_inventoryLayout);
         CUIXmlInit::InitWindow(uiXml, "new_inventory_layout", 0, m_inventoryLayout);
-        for (LPCSTR node : {"new_inventory_layout:equipment_back", "new_inventory_layout:heading",
+        for (LPCSTR node : {"new_inventory_layout:shell", "new_inventory_layout:bag_back", "new_inventory_layout:equipment_back", "new_inventory_layout:heading",
+            "new_inventory_layout:operator_heading", "new_inventory_layout:pack_heading",
             "new_inventory_layout:belt_heading", "new_inventory_layout:quick_heading"})
-            UIHelper::CreateStatic(uiXml, node, m_inventoryLayout);
+            if (uiXml.NavigateToNode(node, 0))
+                UIHelper::CreateStatic(uiXml, node, m_inventoryLayout);
         m_inventoryLayout->Show(false);
     }
 
@@ -103,6 +105,8 @@ void CUIActorMenu::Construct()
 		m_actorPreviewPanel->AttachChild(m_actorPreviewViewport);
 		xml_init.InitStatic(uiXml, "actor_preview:viewport", 0, m_actorPreviewViewport);
 		m_actorPreviewViewport->TextureOff();
+		if (uiXml.NavigateToNode("actor_preview:orbit_hint", 0))
+			UIHelper::CreateStatic(uiXml, "actor_preview:orbit_hint", m_actorPreviewPanel);
 		m_actorPreviewPanel->Show(false);
 	}
 
@@ -210,6 +214,7 @@ void CUIActorMenu::Construct()
 			CUIXmlInit::InitStatic(uiXml, "slot_highlight", 0, m_pInvSlotHighlight[i]);
 			m_pInvSlotHighlight[i]->SetAutoDelete(true);
 			m_pInvSlotHighlight[i]->Show(false);
+			m_pInvSlotHighlight[i]->Enable(false);
 		}
 
 		if (uiXml.GetNodesNum(slot_node, "slot_progress") == 0)

@@ -413,6 +413,8 @@ bool CUIActorMenu::OnMouseAction( float x, float y, EUIMessages mouse_action )
 {
 	if (m_inspectModel)
 		return ItemInspectMouse(mouse_action);
+	if (ActorPreviewMouse(mouse_action))
+		return true;
 	inherited::OnMouseAction( x, y, mouse_action );
 	return true; // no click`s
 }

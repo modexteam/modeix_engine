@@ -1,0 +1,38 @@
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+assets = Path(__file__).resolve().parents[1] / 'gamedata'
+ui = assets / 'configs/ui'
+
+
+def texture(name):
+    asset = assets / 'textures' / (name.replace('\\', '/') + '.dds')
+    assert asset.read_bytes()[:4] == b'DDS ', asset
+
+
+for suffix, pda_origin in (('', 0), ('_16', 102)):
+    inv = ET.parse(ui / f'actor_menu{suffix}.xml')
+    for node in ('shell', 'equipment_back', 'bag_back'):
+        texture(inv.findtext(f'./new_inventory_layout/{node}/texture'))
+    assert inv.find('new_inventory_layout/shell').attrib['width'] == '1024'
+    texture(inv.findtext('actor_preview/texture'))
+    assert inv.find('actor_preview/orbit_hint/text').text == 'st_actor_preview_orbit'
+    for slot in inv.findall('inventory_slot_wnd/slot'):
+        if slot.find('slot_dragdrop') is not None:
+            texture(slot.findtext('slot_plate/texture'))
+            texture(slot.findtext('slot_highlight/texture'))
+
+    pda = ET.parse(ui / f'pda{suffix}.xml')
+    texture(pda.findtext('studio_shell/texture'))
+    assert int(pda.find('background_static').attrib['x']) == pda_origin
+    tabs = pda.findall('tab/button')
+    assert len(tabs) == 6
+    assert len({int(t.attrib['width']) for t in tabs}) == 1
+    gaps = [int(b.attrib['x']) - (int(a.attrib['x']) + int(a.attrib['width'])) for a, b in zip(tabs, tabs[1:])]
+    assert gaps and len(set(gaps)) == 1 and gaps[0] > 0
+    for tab in tabs:
+        for state in ('e', 'd', 'h', 't'):
+            texture(f'{tab.findtext("texture")}_{state}')
+    for state in ('e', 'h', 't'):
+        texture(pda.findtext(f'close_button/texture_{state}'))
+print('Fullscreen inventory and PDA layouts, textures and tab spacing verified')

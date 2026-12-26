@@ -593,7 +593,7 @@ void* R_dsgraph_structure::ItemPreviewTextureForEditor() const
 }
 
 bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom,
-    float aspect, IRenderVisual* attachment, const Fmatrix* attachmentTransform)
+    float aspect, IRenderVisual* attachment, const Fmatrix* attachmentTransform, bool transparentBackground)
 {
     if (!model)
         return false;
@@ -637,7 +637,7 @@ bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix&
     RCache.set_ZB(itemPreviewDepth->pZRT);
     const D3D_VIEWPORT viewport{0.f, 0.f, float(width), float(height), 0.f, 1.f};
     RContext->RSSetViewports(1, &viewport);
-    const float background[] = {0.035f, 0.038f, 0.028f, 1.f};
+    const float background[] = {0.035f, 0.038f, 0.028f, transparentBackground ? 0.f : 1.f};
     RContext->ClearRenderTargetView(itemPreviewColor->pRT, background);
     RContext->ClearDepthStencilView(itemPreviewDepth->pZRT, D3D_CLEAR_DEPTH, 1.f, 0);
 #else
@@ -647,7 +647,7 @@ bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix&
     RCache.set_ZB(itemPreviewDepth);
     const D3DVIEWPORT9 viewport{0, 0, width, height, 0.f, 1.f};
     CHK_DX(RDevice->SetViewport(&viewport));
-    CHK_DX(RDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, D3DCOLOR_XRGB(9, 10, 7), 1.f, 0));
+    CHK_DX(RDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, D3DCOLOR_ARGB(transparentBackground ? 0 : 255, 9, 10, 7), 1.f, 0));
 #endif
     Fmatrix world = rotation, projection;
     const auto& sphere = model->getVisData().sphere;

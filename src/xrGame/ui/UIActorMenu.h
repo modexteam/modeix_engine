@@ -186,6 +186,12 @@ protected:
 	CUIStatic* m_actorPreviewPanel = nullptr;
 	CUIStatic* m_actorPreviewViewport = nullptr;
 	bool m_actorPreviewTextureReady = false;
+	bool m_actorPreviewDragging = false;
+	float m_actorPreviewDragX = 0.f;
+	float m_actorPreviewYaw = 0.f;
+	float m_actorPreviewGoalYaw = 0.f;
+	u64 m_actorPreviewLastFrame = 0;
+	bool ActorPreviewMouse(EUIMessages action);
 	bool ItemInspectMouse(EUIMessages action);
 	IRenderVisual* m_inspectModel = nullptr;
 	CUIStatic* m_inspectPanel = nullptr;

@@ -282,8 +282,11 @@ void CUIPdaWnd::Init()
 
 	CUIXmlInit::InitWindow	(uiXml, "main", 0, this);
 
+	const bool studioShell = uiXml.NavigateToNode("studio_shell", 0) != nullptr;
+	if (studioShell)
+		UIHelper::CreateStatic(uiXml, "studio_shell", this)->Enable(false);
 	UIMainPdaFrame			= UIHelper::CreateStatic	( uiXml, "background_static", this );
-	if (FS.exist("$game_textures$", "pda\\pda_screen.dds"))
+	if (!studioShell && FS.exist("$game_textures$", "pda\\pda_screen.dds"))
 	{
 		// This static is drawn only in the screen RT, never on the 2D menu.
 		m_pdaScreenBackground = new CUIStatic();
@@ -795,7 +798,7 @@ void CUIPdaWnd::DrawOnHud()
     {
         m_pdaScreenReported = true;
         Msg("* 3D PDA: drawing models/pda screen (%s)",
-            m_pdaScreenBackground ? "pda/pda_screen.dds" : "screen DDS missing; using the standard PDA background");
+            m_pdaScreenBackground ? "pda/pda_screen.dds" : "using the configured PDA UI background");
     }
     if (m_pdaScreenBackground)
     {
