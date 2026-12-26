@@ -97,8 +97,10 @@ class CCC_R5Preview final : public IConsole_Command
     R5::Preview preview;
 public:
     explicit CCC_R5Preview(LPCSTR name) : IConsole_Command(name) { bEmptyArgsHandled = true; }
-    void Execute(LPCSTR) override
+    void Execute(LPCSTR args) override
     {
+        if (xr_strcmp(args, "dxr") == 0) { preview.BuildDxrSmokeScene(); return; }
+        if (*args) { Msg("* Usage: r5_preview [dxr]"); return; }
         if (preview.Active()) { preview.Stop(); return; }
         if (!preview.Start())
         {

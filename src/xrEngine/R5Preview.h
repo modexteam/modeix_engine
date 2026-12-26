@@ -1,7 +1,7 @@
 #pragma once
 
 #ifdef _WIN32
-#include "R5Capabilities.h"
+#include "R5Acceleration.h"
 #include <array>
 
 namespace R5
@@ -14,6 +14,8 @@ class Preview final : public pureFrame, public pureAppEnd
 {
     static constexpr UINT Buffers = 2;
     SystemLibrary d3d12{L"d3d12.dll"}, dxgi{L"dxgi.dll"};
+    AccelerationSmokeScene dxrScene;
+    UINT64 dxrPending = 0;
     HWND window = nullptr;
     HANDLE event = nullptr;
     bool subscribed = false;
@@ -133,6 +135,50 @@ class Preview final : public pureFrame, public pureAppEnd
 public:
     bool Active() const { return subscribed; }
 
+    void BuildDxrSmokeScene()
+    {
+        if (!Active() || dxrPending)
+        {
+            Msg("! R5 DXR: start r5_preview first; a build must not already be pending");
+            return;
+        }
+        D3D12_FEATURE_DATA_D3D12_OPTIONS5 options{};
+        ComPtr<ID3D12Device5> dxrDevice;
+        ComPtr<ID3D12GraphicsCommandList4> dxrList;
+        if (FAILED(device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS5, &options, sizeof(options))) ||
+            options.RaytracingTier < D3D12_RAYTRACING_TIER_1_0 || FAILED(device.As(&dxrDevice)) || FAILED(list.As(&dxrList)))
+        {
+            Msg("! R5 DXR: preview adapter does not support DXR 1.0");
+            return;
+        }
+        if (!WaitIdle() || FAILED(allocators[0]->Reset()) || FAILED(list->Reset(allocators[0].Get(), nullptr)))
+        {
+            Msg("! R5 DXR: command setup failed");
+            Stop();
+            return;
+        }
+        const bool recorded = dxrScene.Record(dxrDevice.Get(), dxrList.Get());
+        if (FAILED(list->Close()) || !recorded)
+        {
+            Msg("! R5 DXR: could not record acceleration structures");
+            Stop();
+            return;
+        }
+        ID3D12CommandList* commands[] = {list.Get()};
+        queue->ExecuteCommandLists(1, commands);
+        const UINT64 value = ++serial;
+        if (FAILED(queue->Signal(fence.Get(), value)))
+        {
+            Msg("! R5 DXR: submission fence failed");
+            Stop();
+            return;
+        }
+        inFlight[0] = value;
+        dxrPending = value;
+        Msg("* R5 DXR: submitted triangle BLAS and single-instance TLAS");
+    }
+
+
     bool Start()
     {
         if (subscribed) return true;
@@ -181,6 +227,8 @@ public:
         for (auto& target : targets) target.Reset();
         for (auto& allocator : allocators) allocator.Reset();
         list.Reset();
+        dxrScene = {};
+        dxrPending = 0;
         rtv.Reset();
         swap.Reset();
         queue.Reset();
@@ -195,6 +243,11 @@ public:
     void OnFrame() override
     {
         if (!IsWindowVisible(window)) { Stop(); return; }
+        if (dxrPending && fence->GetCompletedValue() >= dxrPending && SUCCEEDED(device->GetDeviceRemovedReason()))
+        {
+            Msg("* R5 DXR: BLAS/TLAS build fence completed (no rays dispatched)");
+            dxrPending = 0;
+        }
         if (IsIconic(window)) return;
         RECT rect{};
         if (GetClientRect(window, &rect) && rect.right && rect.bottom && !Draw(UINT(rect.right), UINT(rect.bottom)))
