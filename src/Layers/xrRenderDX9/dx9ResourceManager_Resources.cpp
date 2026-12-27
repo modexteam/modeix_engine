@@ -346,7 +346,8 @@ void	CResourceManager::DBG_VerifyGeoms	()
 SGeometry*	CResourceManager::CreateGeom	(D3DVERTEXELEMENT9* decl, IDirect3DVertexBuffer9* vb, IDirect3DIndexBuffer9* ib)
 {
 	xrCriticalSectionGuard guard(creationGuard);
-	R_ASSERT			(decl && vb);
+	R_ASSERT2(decl, "DX9 geometry: vertex declaration is missing");
+	R_ASSERT2(vb, "DX9 geometry: vertex buffer is missing");
 
 	SDeclaration* dcl	= _CreateDecl			(decl);
 	u32 vb_stride = (u32)ComputeVertexSize(decl, 0);
