@@ -363,8 +363,9 @@
   <dragdrop_trash x="350" y="723" width="324" height="36"
         cell_width="324" cell_height="36" rows_num="1" cols_num="1" a="0"/>
 
-  <dragdrop_bag other_x="702" other_y="119" x="18" y="184" width="310" height="514"
-    	cell_width="41" cell_height="41" rows_num="14" cols_num="7"
+  <dragdrop_bag other_x="702" other_y="119" x="18" y="184" width="316" height="514"
+        cell_width="72" cell_height="82" rows_num="6" cols_num="4" cell_sp_x="3" cell_sp_y="4" concept_grid="1"
+        other_cell_width="41" other_cell_height="41" other_cols_num="7" other_rows_num="14"
 		unlimited="1" group_similar="1" always_show_scroll="1" condition_progress_bar="1"/>
 
 	<dragdrop_belt x="371" y="113" width="281" height="41"

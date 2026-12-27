@@ -54,7 +54,7 @@ jobs:
       - name: Test LOD policies and Windows macro compatibility
         shell: bash
         run: |
-          for test in alife_crowd_budget crowd_lod_policy ui_fade; do
+          for test in alife_crowd_budget crowd_lod_policy ui_fade inventory_grid_layout; do
             c++ -std=c++17 -Wall -Wextra -Werror "tests/$test.cpp" -o "$RUNNER_TEMP/$test"
             "$RUNNER_TEMP/$test"
           done

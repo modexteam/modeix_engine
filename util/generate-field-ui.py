@@ -164,3 +164,11 @@ for name, paths in SLOT_PATHS.items():
     for points in paths:
         draw.line([(4*x, 4*y) for x, y in points], fill=(85, 85, 92, 255), width=6, joint='curve')
     save(f'inventory_icon_{name}', image)
+
+# Four horizontal states consumed by CUICellContainer::GetTexUVLT.
+grid = Image.new('RGBA', (256, 64))
+draw = ImageDraw.Draw(grid)
+for i, border in enumerate(((34, 34, 38, 255), (229, 38, 47, 255),
+                            (125, 49, 54, 255), (141, 141, 147, 255))):
+    draw.rectangle((64*i, 0, 64*i+63, 63), fill=(11, 11, 13, 255), outline=border)
+save('inventory_grid', grid)

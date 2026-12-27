@@ -131,7 +131,7 @@ actor_menu.xml	/w/right_delimiter/trade_weight_max	257	74	50	16	307	90
 actor_menu.xml	/w/belt_list_over	366	109	46	49	412	158
 actor_menu.xml	/w/helmet_over	832	305	164	66	996	371
 actor_menu.xml	/w/dragdrop_trash	350	723	324	36	674	759
-actor_menu.xml	/w/dragdrop_bag	18	184	310	514	328	698
+actor_menu.xml	/w/dragdrop_bag	18	184	316	514	334	698
 actor_menu.xml	/w/dragdrop_belt	371	113	281	41	652	154
 actor_menu.xml	/w/dragdrop_actor_trade	703	114	306	164	1009	278
 actor_menu.xml	/w/dragdrop_actor_trade_bag	703	340	306	369	1009	709
@@ -312,7 +312,7 @@ actor_menu_16.xml	/w/right_delimiter/trade_weight_max	206	74	40	16	246	90
 actor_menu_16.xml	/w/belt_list_over	385	109	40	49	425	158
 actor_menu_16.xml	/w/helmet_over	811	305	145	66	956	371
 actor_menu_16.xml	/w/dragdrop_trash	350	723	324	36	674	759
-actor_menu_16.xml	/w/dragdrop_bag	18	184	310	514	328	698
+actor_menu_16.xml	/w/dragdrop_bag	18	184	316	514	334	698
 actor_menu_16.xml	/w/dragdrop_belt	389	113	245	41	634	154
 actor_menu_16.xml	/w/dragdrop_actor_trade	662	114	247	164	909	278
 actor_menu_16.xml	/w/dragdrop_actor_trade_bag	662	340	247	369	909	709

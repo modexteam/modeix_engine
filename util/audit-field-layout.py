@@ -100,6 +100,10 @@ def validate_inventory(xml):
     panel = {key: at(layout, key) for key in ('bag_back', 'equipment_back', 'belt_back', 'stats_back')}
     separated({**panel, 'actor_preview': at(xml, 'actor_preview')})
     inside(panel['bag_back'], at(xml, 'dragdrop_bag'), 'backpack')
+    bag = xml.find('dragdrop_bag')
+    assert bag.get('concept_grid') == '1' and bag.get('cols_num') == '4'
+    assert bag.get('other_cols_num') == '7' and bag.get('unlimited') == '1'
+    assert 4 * int(bag.get('cell_width')) + 3 * int(bag.get('cell_sp_x')) < box(bag).width
     inside(panel['bag_back'], at(xml, 'actor_ch_info'), 'character card')
     inside(panel['stats_back'], at(xml, 'actor_state_info'), 'character status')
     row(xml.find('actor_ch_info'),

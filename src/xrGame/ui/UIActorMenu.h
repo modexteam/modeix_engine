@@ -113,6 +113,9 @@ protected:
     bool m_autoPositionExit = true;
     Fvector2 m_inventoryExitPos{}, m_defaultExitPos{}, m_inventoryWeightMaxPos{}, m_defaultWeightMaxPos{};
     bool m_hasInventoryFooter = false;
+    struct BagGrid { Ivector2 cell{}, spacing{}, capacity{}; };
+    BagGrid m_conceptBagGrid{}, m_legacyBagGrid{};
+    bool m_hasConceptBagGrid = false;
     Fvector2 m_inventoryBagPos{}, m_legacyBagPos{}, m_legacyActorStatePos{};
     float m_inventoryQuickShift = 0.f;
     bool m_quickInventoryLayout = true;

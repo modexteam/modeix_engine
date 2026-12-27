@@ -267,6 +267,18 @@ void CUIActorMenu::Construct()
 	uiXml.SetLocalRoot(stored_root);
 
 	m_pInventoryBagList			= UIHelperGame::CreateDragDropListEx(uiXml, "dragdrop_bag", this);
+    m_hasConceptBagGrid = uiXml.ReadAttribInt("dragdrop_bag", 0, "concept_grid", 0) != 0;
+    if (m_hasConceptBagGrid)
+    {
+        m_conceptBagGrid = {m_pInventoryBagList->CellSize(), m_pInventoryBagList->CellsSpacing(),
+            m_pInventoryBagList->CellsCapacity()};
+        m_legacyBagGrid.cell.set(uiXml.ReadAttribInt("dragdrop_bag", 0, "other_cell_width", m_conceptBagGrid.cell.x),
+            uiXml.ReadAttribInt("dragdrop_bag", 0, "other_cell_height", m_conceptBagGrid.cell.y));
+        m_legacyBagGrid.spacing.set(uiXml.ReadAttribInt("dragdrop_bag", 0, "other_cell_sp_x", 0),
+            uiXml.ReadAttribInt("dragdrop_bag", 0, "other_cell_sp_y", 0));
+        m_legacyBagGrid.capacity.set(uiXml.ReadAttribInt("dragdrop_bag", 0, "other_cols_num", m_conceptBagGrid.capacity.x),
+            uiXml.ReadAttribInt("dragdrop_bag", 0, "other_rows_num", m_conceptBagGrid.capacity.y));
+    }
     m_inventoryBagPos = m_pInventoryBagList->GetWndPos();
     m_legacyBagPos.set(uiXml.ReadAttribFlt("dragdrop_bag", 0, "other_x", m_inventoryBagPos.x),
         uiXml.ReadAttribFlt("dragdrop_bag", 0, "other_y", m_inventoryBagPos.y));

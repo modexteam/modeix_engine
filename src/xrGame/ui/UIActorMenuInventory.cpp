@@ -538,6 +538,15 @@ void CUIActorMenu::InitCellForSlot( u16 slot_idx )
 void CUIActorMenu::InitInventoryContents(CUIDragDropListEx* pBagList)
 {
 	ClearAllLists				();
+    if (m_hasConceptBagGrid)
+    {
+        const bool inventoryGrid = m_currMenuMode == mmInventory;
+        const auto& grid = inventoryGrid ? m_conceptBagGrid : m_legacyBagGrid;
+        m_pInventoryBagList->UseConceptGrid(inventoryGrid);
+        m_pInventoryBagList->SetCellSize(grid.cell);
+        m_pInventoryBagList->SetCellsSpacing(grid.spacing);
+        m_pInventoryBagList->SetStartCellsCapacity(grid.capacity);
+    }
 	m_pMouseCapturer			= nullptr;
 	m_UIPropertiesBox->Hide		();
 	SetCurrentItem				(nullptr);

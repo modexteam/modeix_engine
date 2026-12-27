@@ -114,6 +114,9 @@ public:
 			bool			GetConditionProgBarVisibility() {return m_bConditionProgBarVisible;};
 			void			SetConditionProgBarVisibility(bool b) {m_bConditionProgBarVisible = b;};
 public:
+            void UseConceptGrid(bool enable);
+            bool UsesConceptGrid() const { return m_conceptGrid; }
+            bool m_conceptGrid = false;
 			bool m_fitEquipmentIcon = false;
             bool m_useEquipmentIconWidth = false;
             float m_equipmentIconWidth = 0.f;
@@ -169,6 +172,7 @@ protected:
 
 	UI_CELLS_VEC				m_cells;
 
+    Ivector2 PlacementSize(Ivector2 size) const;
 	void						GetTexUVLT			(Fvector2& uv, u32 col, u32 row, u8 select_mode);
 	void						ReinitSize			();
 	u32							GetCellsInRange		(const Irect& rect, UI_CELLS_VEC& res);

@@ -348,7 +348,9 @@ void CUICellItem::UpdateConditionProgressBar()
 			Ivector2 cell_size = m_pParentList->CellSize();
 			Ivector2 cell_space = m_pParentList->CellsSpacing();
 			float x = 1.f;
-			float y = itm_grid_size.y * (cell_size.y + cell_space.y) - m_pConditionState->GetHeight() - 2.f;
+            const float itemHeight = m_pParentList->UsesConceptGrid() ? GetHeight() :
+                float(itm_grid_size.y * (cell_size.y + cell_space.y));
+            const float y = _max(0.f, itemHeight - m_pConditionState->GetHeight() - 2.f);
 
 			m_pConditionState->SetWndPos(Fvector2().set(x,y));
 			m_pConditionState->SetProgressPos( iCeil( cond * 13.0f ) / 13.0f );

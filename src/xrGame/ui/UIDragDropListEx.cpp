@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "UIDragDropListEx.h"
+#include "InventoryGridLayout.h"
 #include "../../xrUI/Widgets/UIScrollBar.h"
 #include "object_broker.h"
 #include "UICellItem.h"
@@ -58,6 +59,16 @@ CUIDragDropListEx::~CUIDragDropListEx()
 	DestroyDragItem		();
 
 	delete_data					(m_container);
+}
+
+void CUIDragDropListEx::UseConceptGrid(bool enable)
+{
+    if (m_conceptGrid == enable) return;
+    m_conceptGrid = enable;
+    const bool disabled = !enable && EngineExternal()[EEngineExternalUI::DisableInventoryGrid];
+    m_container->m_isInventoryGridDisabled = disabled;
+    m_container->hShader->create("hud\\fog_of_war", enable ? "ui\\modeix_inventory_grid" :
+        disabled ? "ui\\ui_grid_alt" : "ui\\ui_grid");
 }
 
 void CUIDragDropListEx::SetAutoGrow(bool b)						
@@ -621,11 +632,17 @@ CUICellItem* CUICellContainer::FindSimilar(CUICellItem* itm)
 	return nullptr;
 }
 
+Ivector2 CUICellContainer::PlacementSize(Ivector2 size) const
+{
+    // Clamp only the UI footprint. Stacking and other lists keep the source size.
+    const auto footprint = InventoryGridLayout::Footprint({size.x, size.y}, m_cellsCapacity.x,
+        m_pParentDragDropList->GetVerticalPlacement(), m_pParentDragDropList->UsesConceptGrid());
+    return Ivector2().set(footprint.x, footprint.y);
+}
+
 void CUICellContainer::PlaceItemAtPos(CUICellItem* itm, Ivector2& cell_pos)
 {
-	Ivector2 cs				= itm->GetGridSize();
-	if(m_pParentDragDropList->GetVerticalPlacement())
-		std::swap(cs.x,cs.y);
+    const Ivector2 cs = PlacementSize(itm->GetGridSize());
 
 	for(int x=0; x<cs.x; ++x)
 	{
@@ -646,7 +663,19 @@ void CUICellContainer::PlaceItemAtPos(CUICellItem* itm, Ivector2& cell_pos)
 		itm->SetWndSize            ( Fvector2().set( (m_cellSize.x*cs.x),        (m_cellSize.y*cs.y)         )    );    
 	}
 
-	if (!m_pParentDragDropList->GetVirtualCells()) {
+    if (m_pParentDragDropList->UsesConceptGrid() && !m_pParentDragDropList->GetVerticalPlacement())
+    {
+        const auto& original = itm->GetGridSize();
+        const float width = float(cs.x * m_cellSize.x + (cs.x - 1) * m_cellSpacing.x);
+        const float height = float(cs.y * m_cellSize.y + (cs.y - 1) * m_cellSpacing.y);
+        const float aspect = float(original.x) / float(_max(1, original.y)) * UI().get_current_kx();
+        const auto icon = InventoryGridLayout::Fit(width - 8.f, height - 8.f, aspect);
+        itm->SetWndSize(Fvector2().set(icon.width, icon.height));
+        itm->SetWndPos(Fvector2().set(
+            float((m_cellSize.x + m_cellSpacing.x) * cell_pos.x) + (width - icon.width) * .5f,
+            float((m_cellSize.y + m_cellSpacing.y) * cell_pos.y) + (height - icon.height) * .5f));
+    }
+	else if (!m_pParentDragDropList->GetVirtualCells()) {
 		// FX: (Отступ + размер) * позиция грида... Логично
 		Fvector2 ValidItemPos = { float((m_cellSpacing.x + m_cellSize.x) * cell_pos.x), float(((m_cellSpacing.y + m_cellSize.y) * cell_pos.y)) };
 		itm->SetWndPos(ValidItemPos);
@@ -710,10 +739,7 @@ CUICellItem* CUICellContainer::RemoveItem(CUICellItem* itm, bool force_root)
 	}
 
 	Ivector2 pos			= GetItemPos(itm);
-	Ivector2 cs				= itm->GetGridSize();
-
-	if(m_pParentDragDropList->GetVerticalPlacement())
-		std::swap(cs.x,cs.y);
+    const Ivector2 cs = PlacementSize(itm->GetGridSize());
 
 	for(int x=0; x<cs.x;++x)
 		for(int y=0; y<cs.y;++y)
@@ -730,21 +756,19 @@ CUICellItem* CUICellContainer::RemoveItem(CUICellItem* itm, bool force_root)
 Ivector2 CUICellContainer::FindFreeCell	(const Ivector2& _size)
 {
 	Ivector2 tmp;
-	Ivector2 size = _size;
+    const Ivector2 size = PlacementSize(_size);
 
-	if(m_pParentDragDropList->GetVerticalPlacement())
-		std::swap(size.x, size.y);
-
-	for(tmp.y=0; tmp.y<=m_cellsCapacity.y-size.y; ++tmp.y )
-		for(tmp.x=0; tmp.x<=m_cellsCapacity.x-size.x; ++tmp.x )
-			if(IsRoomFree(tmp,_size))
-				return  tmp;
-
-	if(m_pParentDragDropList->IsAutoGrow())
-	{
-		Grow	();
-		return							FindFreeCell	(size);
-	}else{
+    for (;;)
+    {
+        for (tmp.y = 0; tmp.y <= m_cellsCapacity.y - size.y; ++tmp.y)
+            for (tmp.x = 0; tmp.x <= m_cellsCapacity.x - size.x; ++tmp.x)
+                if (IsRoomFree(tmp, _size)) return tmp;
+        if (!m_pParentDragDropList->IsAutoGrow()) break;
+        R_ASSERT2(size.x > 0 && size.y > 0 && size.x <= m_cellsCapacity.x,
+            "item footprint cannot fit in this inventory list");
+        Grow();
+    }
+    {
 		m_pParentDragDropList->Compact		();
 		for(tmp.y=0; tmp.y<=m_cellsCapacity.y-size.y; ++tmp.y )
 			for(tmp.x=0; tmp.x<=m_cellsCapacity.x-size.x; ++tmp.x )
@@ -759,10 +783,7 @@ Ivector2 CUICellContainer::FindFreeCell	(const Ivector2& _size)
 bool CUICellContainer::HasFreeSpace		(const Ivector2& _size)
 {
 	Ivector2 tmp;
-	Ivector2 size = _size;
-
-	if(m_pParentDragDropList->GetVerticalPlacement())
-		std::swap(size.x, size.y);
+    const Ivector2 size = PlacementSize(_size);
 
 	for(tmp.y=0; tmp.y<=m_cellsCapacity.y-size.y; ++tmp.y )
 		for(tmp.x=0; tmp.x<=m_cellsCapacity.x-size.x; ++tmp.x )
@@ -776,9 +797,7 @@ bool CUICellContainer::IsRoomFree(const Ivector2& pos, const Ivector2& _size)
 {
 	Ivector2 tmp;
 
-	Ivector2 size = _size;
-	if(m_pParentDragDropList->GetVerticalPlacement())
-		std::swap(size.x, size.y);
+    const Ivector2 size = PlacementSize(_size);
 
 	for(tmp.x =pos.x; tmp.x<pos.x+size.x; ++tmp.x)
 		for(tmp.y =pos.y; tmp.y<pos.y+size.y; ++tmp.y)
@@ -1015,8 +1034,12 @@ Ivector2 CUICellContainer::PickCell(const Fvector2& abs_pos)
 	GetAbsolutePos	(ap);
 	ap.sub			(abs_pos);
 	ap.mul			(-1);
-	res.x			= iFloor(ap.x/(m_cellSize.x+m_cellSpacing.x*(m_cellsCapacity.x-1)/m_cellsCapacity.x));
-	res.y			= iFloor(ap.y/(m_cellSize.y+m_cellSpacing.y*(m_cellsCapacity.y-1)/m_cellsCapacity.y));
+    if (m_cellsCapacity.x <= 0 || m_cellsCapacity.y <= 0 || m_cellSize.x <= 0 || m_cellSize.y <= 0)
+        return Ivector2().set(-1, -1);
+    const int pitchX = m_cellSize.x + m_cellSpacing.x;
+    const int pitchY = m_cellSize.y + m_cellSpacing.y;
+    res.x = iFloor(ap.x / float(pitchX));
+    res.y = iFloor(ap.y / float(pitchY));
 	if(!ValidCell(res))		
 		res.set(-1, -1);
 	return res;
