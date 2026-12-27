@@ -139,7 +139,7 @@ void CUICellItem::GetAbsoluteFocusRect(Frect& rect)
             _min(clip.x2, x + m_cardFocusRect.x2), _min(clip.y2, y + m_cardFocusRect.y2));
     }
     else
-        rect = clip;
+        m_pParentList->GetEquipmentFocusPlate(rect);
 }
 
 void CUICellItem::PrepareModelIcon(LPCSTR model, LPCSTR section)
@@ -208,7 +208,8 @@ void CUICellItem::Update()
 	if ( CursorOverWindow() )
 	{
 		Frect clientArea;
-		m_pParentList->GetClientArea(clientArea);
+        if (m_pParentList->UsesEquipmentFocus()) m_pParentList->GetEquipmentFocusPlate(clientArea);
+        else m_pParentList->GetClientArea(clientArea);
 		Fvector2 cp			= GetUICursor().GetCursorPosition();
 		if(clientArea.in(cp))
 			GetMessageTarget()->SendMessage(this, DRAG_DROP_ITEM_FOCUSED_UPDATE, nullptr);

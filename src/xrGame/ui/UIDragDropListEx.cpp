@@ -312,6 +312,26 @@ void CUIDragDropListEx::OnItemLButtonClick(CUIWindow* w, void* pData)
 	}
 }
 
+void CUIDragDropListEx::SetEquipmentFocusPlate(const Frect& plate)
+{
+    const auto pos = GetWndPos();
+    m_equipmentFocusPlate.set(plate.x1 - pos.x, plate.y1 - pos.y, plate.x2 - pos.x, plate.y2 - pos.y);
+    m_hasEquipmentFocusPlate = true;
+}
+
+void CUIDragDropListEx::GetEquipmentFocusPlate(Frect& plate)
+{
+    if (!m_hasEquipmentFocusPlate)
+    {
+        GetClientArea(plate);
+        return;
+    }
+    Fvector2 origin;
+    GetAbsolutePos(origin);
+    plate.set(origin.x + m_equipmentFocusPlate.x1, origin.y + m_equipmentFocusPlate.y1,
+        origin.x + m_equipmentFocusPlate.x2, origin.y + m_equipmentFocusPlate.y2);
+}
+
 void CUIDragDropListEx::GetClientArea(Frect& r)
 {
 	GetAbsoluteRect				(r);

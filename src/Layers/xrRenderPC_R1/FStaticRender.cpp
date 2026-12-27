@@ -30,7 +30,7 @@ CRender													RImplementation;
 ShaderElement*			CRender::rimp_select_sh_dynamic	(dxRender_Visual	*pVisual, float cdist_sq)
 {
 	switch (phase)		{
-	case PHASE_NORMAL:	return pVisual->shader->E[SE_R1_NORMAL_LQ]._get();
+	case PHASE_NORMAL:	return ((L_Projector && L_Projector->shadowing() && pVisual->shader->E[SE_R1_NORMAL_HQ]._get()) ? pVisual->shader->E[SE_R1_NORMAL_HQ]:pVisual->shader->E[SE_R1_NORMAL_LQ])._get();
 	case PHASE_POINT:	return pVisual->shader->E[SE_R1_LPOINT]._get();
 	case PHASE_SPOT:	return pVisual->shader->E[SE_R1_LSPOT]._get();
 	default:			NODEFAULT;
@@ -57,6 +57,8 @@ ShaderElement*			CRender::rimp_select_sh_static	(dxRender_Visual	*pVisual, float
 void					CRender::create					()
 {
 	L_DB				= 0;
+	L_Shadows			= 0;
+	L_Projector			= 0;
 
 	Device.seqFrame.Add	(this,REG_PRIORITY_HIGH+0x12345678);
 
@@ -143,6 +145,7 @@ void CRender::reset_end()
 
 	Target						=	new CRenderTarget	();
 
+	if (L_Projector)			L_Projector->invalidate		();
 
 	// Set this flag true to skip the first render frame,
 	// that some data is not ready in the first frame (for example device camera position)
@@ -306,6 +309,19 @@ void					CRender::set_Object				(IRenderable*		O )
 		VERIFY(dynamic_cast<CObject*>(O)||dynamic_cast<CPS_Instance*>(O));
 		if (O->renderable.pROS) { VERIFY(dynamic_cast<CROS_impl*>(O->renderable.pROS)); }
 	}
+	if (PHASE_NORMAL==phase)	{
+		if (L_Shadows)
+			L_Shadows->set_object	(O);
+
+		if (L_Projector)
+			L_Projector->set_object	(O);
+	} else {
+		if (L_Shadows)
+			L_Shadows->set_object(0);
+
+		if (L_Projector)
+			L_Projector->set_object	(0);
+	}
 }
 void					CRender::apply_object			(IRenderable*		O )
 {
@@ -317,7 +333,9 @@ void					CRender::apply_object			(IRenderable*		O )
 		float o_hemi		= 0.5f*LT.get_hemi						();
 		float o_sun			= 0.5f*LT.get_sun						();
 		RCache.set_c		(c_ldynamic_props,o_sun,o_sun,o_sun,o_hemi);
-
+		// shadowing
+		if (L_Projector && LT.shadow_recv_frame == Device.dwFrame && O->renderable_ShadowReceive())
+			RImplementation.L_Projector->setup	(LT.shadow_recv_slot);
 	}
 }
 
@@ -539,6 +557,9 @@ void CRender::Calculate				()
 			}
 		}
 
+		// Calculate miscelaneous stuff
+		if (L_Shadows) L_Shadows->calculate								();
+		if (L_Projector) L_Projector->calculate								();
 	}
 	else
 	{
@@ -547,6 +568,9 @@ void CRender::Calculate				()
 		g_pGameLevel->pHUD->Render_First					();	
 		g_pGameLevel->pHUD->Render_Last						();	
 
+		// Calculate miscelaneous stuff
+		if (L_Shadows) L_Shadows->calculate								();
+		if (L_Projector) L_Projector->calculate								();
 		*/
 	}
 
@@ -608,6 +632,7 @@ void	CRender::Render		()
 	o.vis_intersect								= FALSE			;
 	phase										= PHASE_NORMAL	;
 	r_pmask										(true,true);	// enable priority "0" and "1"
+	if(L_Shadows)L_Shadows->render				();				// ... and shadows
 	r_dsgraph_render_lods						(false,true);	// lods - FB
 	CParticlesAsync::Wait();
 	r_dsgraph_render_graph						(1);			// normal level, secondary priority
@@ -632,6 +657,7 @@ void	CRender::Render		()
 #endif
 	// Postprocess, if necessary
 	Target->End									();
+	if (L_Projector) L_Projector->finalize		();
 
 	// HUD
 	Device.Statistic->RenderDUMP.End	();

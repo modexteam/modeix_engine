@@ -279,6 +279,7 @@ void CUIActorMenu::Construct()
         m_pInvList[i]->m_fitEquipmentIcon = uiXml.ReadAttribInt("slot_dragdrop", 0, "fit_icon", 0) != 0;
         m_pInvList[i]->m_equipmentIconWidth = uiXml.ReadAttribFlt("slot_dragdrop", 0, "inventory_icon_width", 0.f);
         m_pInvList[i]->m_fixedEquipmentSlot = true;
+        if (m_slotPlates[i]) m_pInvList[i]->SetEquipmentFocusPlate(m_slotPlates[i]->GetWndRect());
         m_pInvList[i]->ReinitScroll();
 		m_pInvList[i]->SetAutoDelete(true);
 

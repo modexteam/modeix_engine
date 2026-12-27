@@ -52,7 +52,7 @@ CLightProjector::~CLightProjector()
 
 void CLightProjector::set_object	(IRenderable* O)
 {
-	if ((0==O) || (receivers.size()>=P_o_count))	current		= 0;
+	if (!O || !O->renderable.visual || !O->renderable_ROS() || receivers.size() >= P_o_count) current = nullptr;
 	else
 	{
 		if (!O->renderable_ShadowReceive() || RImplementation.val_bInvisible || ((CROS_impl*)O->renderable_ROS())->shadow_recv_frame==Device.dwFrame)	

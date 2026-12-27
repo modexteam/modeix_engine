@@ -98,12 +98,9 @@ void R_dsgraph_structure::r_dsgraph_insert_dynamic	(dxRender_Visual *pVisual, Fv
 		}
 	}
 
-	// Projected-shadow registration belongs to R1.1, not stock R1.
 #if RENDER==R_R1
 	_MatrixItem		item = { SSA,RI.val_pObject,pVisual,*RI.val_pTransform };
-#ifdef XRRENDER_R1_1
-	RI.L_Shadows->add_element	(item);
-#endif
+    if (RI.L_Shadows) RI.L_Shadows->add_element(item);
 #endif
 	if (RI.val_bInvisible)		return;
 
