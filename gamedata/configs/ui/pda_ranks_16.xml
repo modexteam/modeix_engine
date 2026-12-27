@@ -50,7 +50,7 @@
         <reputation_static x="89" y="257" width="185" height="18"><text font="letterica16"/></reputation_static>
         <hours_caption x="0" y="276" width="82" height="18"><text font="letterica16" color="ui_3">st_hours_in_zone</text></hours_caption>
         <hours_static x="89" y="276" width="185" height="18"><text font="letterica16"/></hours_static>
-        <biography_list x="0" y="300" width="278" height="205" left_ident="2" right_ident="5" always_show_scroll="0" scroll_profile="default"/>
+        <biography_list x="0" y="300" width="276" height="205" left_ident="2" right_ident="5" always_show_scroll="0" scroll_profile="default"/>
     </character_info>
 
 	<profile_back x="555" y="542" width="142" height="31" stretch="1">

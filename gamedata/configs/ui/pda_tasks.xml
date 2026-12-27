@@ -11,10 +11,10 @@
 
 	<center_background stretch="1" x="35" y="124" width="955" height="25"><texture>ui\modeix_field_task</texture></center_background>
 
-	<btn_second_task x="52" y="132" width="120" height="19" hint="ui_show_second_task_wnd" frame_mode="0">
+	<btn_second_task x="41" y="127" width="138" height="19" hint="ui_show_second_task_wnd" frame_mode="0" stretch="1">
 		<window_name>btn_second_task</window_name>
         <texture>ui\modeix_ui_tab</texture>
-        <text align="c" vert_align="c" x="0" y="0" width="120" height="19" font="letterica16">missions_list</text>
+        <text align="c" vert_align="c" x="0" y="0" width="138" height="19" font="letterica16">missions_list</text>
         <text_color>
             <t r="255" g="255" b="255"/>
             <d r="255" g="255" b="255"/>
@@ -52,7 +52,7 @@
 		</map_hint_item>
 	</map_wnd>
 
-	<filter_treasures x="233" y="132" width="179" height="20">
+	<filter_treasures x="187" y="127" width="193" height="19">
 		<window_name>filter_treasures</window_name>
         <texture>ui\modeix_field_check</texture>
 		<text x="-128" y="0" align="c" vert_align="c" font="letterica16">filter_treasures_text</text>
@@ -63,7 +63,7 @@
             <h r="255" g="255" b="255"/>
         </text_color>
 	</filter_treasures>
-	<filter_primary_objects x="412" y="132" width="179" height="20">
+	<filter_primary_objects x="388" y="127" width="193" height="19">
 		<window_name>filter_primary_objects</window_name>
         <texture>ui\modeix_field_check</texture>
 		<text x="-128" y="0" align="c" vert_align="c" font="letterica16">filter_primary_objects_text</text>
@@ -74,7 +74,7 @@
             <h r="255" g="255" b="255"/>
         </text_color>
 	</filter_primary_objects>
-	<filter_secondary_tasks x="591" y="132" width="179" height="20">
+	<filter_secondary_tasks x="589" y="127" width="193" height="19">
 		<window_name>filter_secondary_tasks</window_name>
         <texture>ui\modeix_field_check</texture>
 		<text x="-128" y="0" align="c" vert_align="c" font="letterica16">filter_secondary_tasks_text</text>
@@ -85,7 +85,7 @@
             <h r="255" g="255" b="255"/>
         </text_color>
 	</filter_secondary_tasks>
-	<filter_quest_npcs x="770" y="132" width="179" height="20">
+	<filter_quest_npcs x="790" y="127" width="194" height="19">
 		<window_name>filter_quest_npcs</window_name>
         <texture>ui\modeix_field_check</texture>
 		<text x="-128" y="0" align="c" vert_align="c" font="letterica16">filter_quest_npcs_text</text>
@@ -162,10 +162,10 @@
 			<window_name>task_btn_close</window_name>
 			<texture>ui\modeix_ui_close</texture>
 		</btn_close>
-		<restore_hidden x="145" y="8" width="162" height="22" stretch="1">
+		<restore_hidden x="145" y="33" width="162" height="22" stretch="1">
             <texture>ui\modeix_ui_tab</texture><text font="letterica16" align="c" vert_align="c"/>
         </restore_hidden>
-        <task_list x="15" y="44" width="315" height="450" item_height="35" scroll_profile="default" always_show_scroll="1" />
+        <task_list x="15" y="64" width="315" height="430" item_height="35" scroll_profile="default" always_show_scroll="1" />
 		<task_item  x="0" y="0" width="298" height="35">
 			<activ  r="255" g="255" b="255"/>
 			<unread r="220" g="220" b="220"/>
@@ -185,21 +185,21 @@
 		</task_item>
 	</second_task_wnd>
 
-	<map_legend_wnd x="700" y="10" width="230" height="390">
-		<background_frame x="0" y="0" width="230" height="390">
+	<map_legend_wnd x="625" y="10" width="305" height="390">
+		<background_frame x="0" y="0" width="305" height="390">
 			<texture>ui_icons_PDA_dialog</texture>
-			<auto_frameline x="14" y="33" width="202" height="4">
+			<auto_frameline x="14" y="33" width="283" height="4">
 				<texture>ui_pda2_line_d</texture>
 			</auto_frameline>
 		</background_frame>
 		<t_caption x="15" y="15" width="80" height="14">
 			<text align="l" font="letterica16" r="128" g="128" b="128" a="160">pda_legend_caption</text>
 		</t_caption>
-		<btn_close x="200" y="10" width="15" height="15">
+		<btn_close x="275" y="10" width="15" height="15">
 			<window_name>task_btn_close</window_name>
 			<texture>ui_task_bt_close</texture>
 		</btn_close>
-		<legend_list x="15" y="43" width="275" height="350" item_height="25" scroll_profile="default" always_show_scroll="0">
+		<legend_list x="15" y="43" width="275" height="333" item_height="26" scroll_profile="default" always_show_scroll="0">
 			<item x="0" y="0" width="275" height="26">
 				<image x="10" y="0" width="19" height="19" stretch="1">
 					<texture>ui_inGame2_PDA_icon_Primary_mission</texture>
