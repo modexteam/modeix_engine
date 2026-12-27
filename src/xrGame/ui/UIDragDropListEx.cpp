@@ -317,8 +317,13 @@ void CUIDragDropListEx::ClearAll(bool bDestroy, xr_vector<u16> IgnoredItemsIds)
 	DestroyDragItem			();
 	m_container->ClearAll	(bDestroy, IgnoredItemsIds); // FFx0001
 	m_selected_item			= nullptr;
-	m_container->SetWndPos	(Fvector2().set(0,0));
-	ResetCellsCapacity		();
+    // Take-all may leave script-protected cells at their current coordinates.
+    // Resizing to the original capacity would invalidate those occupied cells.
+    if (!ItemsCount())
+    {
+        m_container->SetWndPos(Fvector2().set(0, 0));
+        ResetCellsCapacity();
+    }
 }
 
 void CUIDragDropListEx::Compact()
