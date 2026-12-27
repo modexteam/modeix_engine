@@ -135,3 +135,13 @@ for suffix, x, y in layout:
 save('field_frame_atlas', atlas)
 desc = OUT.parents[1] / 'configs/ui/textures_descr/modeix_field_frame.xml'
 desc.write_text('\n'.join(lines + ['    </file>', '</w>', '']), encoding='utf-8')
+
+# Inventory-only palette: keep the PDA and legacy shared assets unchanged.
+for name, color in [('black', (0, 0, 0, 255)), ('rule', (34, 34, 38, 255)),
+                    ('accent', (229, 38, 47, 255))]:
+    save(f'inventory_{name}', Image.new('RGBA', (4, 4), color))
+for name, border, fill in [('card', (34, 34, 38, 255), (11, 11, 13, 255)),
+                           ('focus', (229, 38, 47, 255), (0, 0, 0, 0))]:
+    image = Image.new('RGBA', (128, 64), fill)
+    ImageDraw.Draw(image).rectangle((0, 0, 127, 63), outline=border)
+    save(f'inventory_{name}', image)

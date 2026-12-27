@@ -111,6 +111,8 @@ protected:
     Fvector2 m_legacyActorCardPos{}, m_legacyActorMoneyPos{};
     Fvector2 m_inventoryActorCardPos{}, m_inventoryActorMoneyPos{}, m_inventoryActorStatePos{};
     bool m_autoPositionExit = true;
+    Fvector2 m_inventoryExitPos{}, m_defaultExitPos{}, m_inventoryWeightMaxPos{}, m_defaultWeightMaxPos{};
+    bool m_hasInventoryFooter = false;
     Fvector2 m_inventoryBagPos{}, m_legacyBagPos{}, m_legacyActorStatePos{};
     float m_inventoryQuickShift = 0.f;
     bool m_quickInventoryLayout = true;

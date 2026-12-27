@@ -21,4 +21,6 @@
     <string id="st_actor_preview_orbit"><text>ЛКМ: повернуть</text></string>
     <string id="st_ui_inventory_operator"><text>Сталкер</text></string>
     <string id="st_ui_inventory_pack"><text>Рюкзак</text></string>
+    <string id="st_modeix_inventory_title"><text>Инвентарь</text></string>
+    <string id="st_modeix_inventory_gear"><text>Снаряжение</text></string>
 </string_table>

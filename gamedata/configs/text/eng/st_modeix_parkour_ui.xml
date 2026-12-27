@@ -21,4 +21,6 @@
     <string id="st_actor_preview_orbit"><text>Drag to rotate</text></string>
     <string id="st_ui_inventory_operator"><text>Operator</text></string>
     <string id="st_ui_inventory_pack"><text>Backpack</text></string>
+    <string id="st_modeix_inventory_title"><text>Inventory</text></string>
+    <string id="st_modeix_inventory_gear"><text>Gear</text></string>
 </string_table>

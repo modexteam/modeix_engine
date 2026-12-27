@@ -90,6 +90,13 @@ void CUIActorMenu::Construct()
             "new_inventory_layout:operator_heading", "new_inventory_layout:pack_heading",
             "new_inventory_layout:belt_back", "new_inventory_layout:stats_back",
             "new_inventory_layout:power_caption",
+            "new_inventory_layout:health_caption", "new_inventory_layout:gear_heading",
+            "new_inventory_layout:top_rule", "new_inventory_layout:bottom_rule", "new_inventory_layout:drop_frame",
+            "new_inventory_layout:pack_mark", "new_inventory_layout:pack_rule",
+            "new_inventory_layout:belt_mark", "new_inventory_layout:belt_rule",
+            "new_inventory_layout:equipment_mark", "new_inventory_layout:equipment_rule",
+            "new_inventory_layout:gear_mark", "new_inventory_layout:gear_rule",
+            "new_inventory_layout:quick_mark", "new_inventory_layout:quick_rule",
             "new_inventory_layout:belt_cell_0", "new_inventory_layout:belt_cell_1", "new_inventory_layout:belt_cell_2",
             "new_inventory_layout:belt_cell_3", "new_inventory_layout:belt_cell_4",
             "new_inventory_layout:belt_heading", "new_inventory_layout:quick_heading", "new_inventory_layout:drop_hint"})
@@ -396,6 +403,16 @@ void CUIActorMenu::Construct()
 	}
 	
 	m_exit_button		= UIHelper::Create3tButton(uiXml, "exit_button", this);
+    m_hasInventoryFooter = uiXml.NavigateToNode("inventory_footer", 0) != nullptr;
+    m_defaultExitPos = m_exit_button->GetWndPos();
+    m_defaultWeightMaxPos = m_ActorWeightMax->GetWndPos();
+    if (m_hasInventoryFooter)
+    {
+        m_inventoryExitPos.set(uiXml.ReadAttribFlt("inventory_footer", 0, "exit_x", m_defaultExitPos.x),
+            uiXml.ReadAttribFlt("inventory_footer", 0, "exit_y", m_defaultExitPos.y));
+        m_inventoryWeightMaxPos.set(uiXml.ReadAttribFlt("inventory_footer", 0, "weight_max_x", m_defaultWeightMaxPos.x),
+            uiXml.ReadAttribFlt("inventory_footer", 0, "weight_y", m_defaultWeightMaxPos.y));
+    }
     m_autoPositionExit = uiXml.ReadAttribInt("exit_button", 0, "auto_position", 1) != 0;
 
 	if (uiXml.NavigateToNode("clock_value", 0))
@@ -600,7 +617,9 @@ void CUIActorMenu::InitCallbacks()
 
 void CUIActorMenu::UpdateButtonsLayout()
 {
-	if (m_autoPositionExit && m_trade_button)
+    if (m_hasInventoryFooter)
+        m_exit_button->SetWndPos(GetMenuMode() == mmInventory ? m_inventoryExitPos : m_defaultExitPos);
+    if (m_autoPositionExit && m_trade_button && !(m_hasInventoryFooter && GetMenuMode() == mmInventory))
 	{
 		Fvector2 btn_exit_pos;
 		if (m_trade_button->IsShown() || m_takeall_button->IsShown())

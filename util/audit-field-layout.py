@@ -106,6 +106,20 @@ def validate_inventory(xml):
         ['community_caption', 'community_static', 'rank_caption', 'rank_static',
          'reputation_caption', 'reputation_static'], at(xml, 'actor_ch_info').local())
     inside(at(xml, 'actor_preview').local(), at(xml, 'actor_preview/viewport'), 'character viewport')
+    footer = xml.find('inventory_footer')
+    exit_button = at(xml, 'exit_button')
+    exit_position = Rect(Decimal(footer.get('exit_x')), Decimal(footer.get('exit_y')),
+                         exit_button.width, exit_button.height)
+    drop_zone = at(xml, 'dragdrop_trash')
+    assert drop_zone == at(layout, 'drop_frame') == at(layout, 'drop_hint')
+    footer_bounds = Rect(Decimal(0), Decimal(709), Decimal(1024), Decimal(59))
+    inside(footer_bounds, exit_position, 'inventory exit')
+    inside(footer_bounds, drop_zone, 'inventory drop zone')
+    separated({'exit': exit_position, 'drop zone': drop_zone})
+    cards = {str(index): box(plate) for index, plate in enumerate(
+        xml.findall('inventory_slot_wnd/slot/slot_plate'))}
+    assert len(cards) >= 8, 'inventory equipment slots must remain available'
+    separated(cards)
     cells = xml.find('dragdrop_belt')
     drop = box(cells)
     inside(panel['belt_back'], drop, 'belt hit area')
