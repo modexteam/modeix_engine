@@ -118,6 +118,7 @@ float ps_r11_shadow_distance = 0.f;
 #endif
 
 u32 ps_item_inspect_lighting = 1;
+int ps_item_inspect_resolution = 1024;
 u32 ps_actor_preview_lighting = 2;
 static xr_token item_inspect_lighting_tokens[] = {
     {"item_light_off", 0}, {"item_light_performance", 1}, {"item_light_quality", 2}, {nullptr, 0}
@@ -672,6 +673,7 @@ void		xrRender_initconsole	()
 	CMD4(CCC_Float,		"r1_pps_u",				&ps_r1_pps_u,				-1.f,	+1.f	);
 	CMD4(CCC_Float,		"r1_pps_v",				&ps_r1_pps_v,				-1.f,	+1.f	);
 
+    CMD4(CCC_Integer, "r_item_inspect_resolution", &ps_item_inspect_resolution, 128, 1024);
     CMD3(CCC_Token, "r_item_inspect_lighting", &ps_item_inspect_lighting, item_inspect_lighting_tokens);
     CMD3(CCC_Token, "r_actor_preview_lighting", &ps_actor_preview_lighting, item_inspect_lighting_tokens);
 

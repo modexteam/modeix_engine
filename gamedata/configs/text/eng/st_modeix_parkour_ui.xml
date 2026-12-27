@@ -47,4 +47,12 @@
     <string id="st_modeix_protection_strike"><text>Impact</text></string>
     <string id="st_modeix_protection_explosion"><text>Explosion</text></string>
     <string id="st_modeix_coupon_symbol"><text>Ê</text></string>
+    <string id="st_modeix_inspect_resolution"><text>Inspect 128–1024</text></string>
+    <string id="st_modeix_game_advanced"><text>Advanced</text></string>
+    <string id="st_modeix_game_basic"><text>Back to Game</text></string>
+    <string id="st_modeix_game_icons"><text>3D item icons</text></string>
+    <string id="st_modeix_game_pda"><text>3D PDA</text></string>
+    <string id="st_modeix_game_scopes"><text>3D scopes</text></string>
+    <string id="st_modeix_game_parkour"><text>Parkour</text></string>
+    <string id="st_modeix_game_animation"><text>Menu animation</text></string>
 </string_table>

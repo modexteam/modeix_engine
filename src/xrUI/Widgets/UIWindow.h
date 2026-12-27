@@ -82,6 +82,7 @@ public:
 	virtual bool 			OnMouseDown			(int mouse_btn);
 	virtual void 			OnMouseUp			(int mouse_btn);
 
+	virtual void GetAbsoluteFocusRect(Frect& rect) { GetAbsoluteRect(rect); }
 	virtual void 			OnFocusReceive		();
 	virtual void 			OnFocusLost			();
 	

@@ -37,6 +37,8 @@ protected:
 	CUIStatic*			m_text;
     CUIStatic* m_conceptCaption = nullptr;
     CUIStatic* m_conceptWarning = nullptr;
+    Frect m_cardFocusRect{};
+    bool m_cardFocus = false;
     CUIStatic* m_modelIcon = nullptr;
     shared_str m_modelIconTexture;
     u32 m_modelIconFrame = u32(-1);
@@ -59,6 +61,7 @@ public:
 	virtual		bool		OnMouseAction					(float x, float y, EUIMessages mouse_action);
 	virtual		void		Draw					();
 	virtual void					Update					();
+    void GetAbsoluteFocusRect(Frect& rect) override;
     void PrepareModelIcon(LPCSTR model, LPCSTR section);
     void DrawTexture() override;
     void LayoutInventoryCard(bool active, float relativeX = 0.f, float relativeY = 0.f,

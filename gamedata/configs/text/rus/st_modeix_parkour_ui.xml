@@ -47,4 +47,12 @@
     <string id="st_modeix_protection_strike"><text>Удар</text></string>
     <string id="st_modeix_protection_explosion"><text>Взрыв</text></string>
     <string id="st_modeix_coupon_symbol"><text>К</text></string>
+    <string id="st_modeix_inspect_resolution"><text>Осмотр 128–1024</text></string>
+    <string id="st_modeix_game_advanced"><text>Расширенные</text></string>
+    <string id="st_modeix_game_basic"><text>Назад в «Игра»</text></string>
+    <string id="st_modeix_game_icons"><text>3D-иконки</text></string>
+    <string id="st_modeix_game_pda"><text>3D-КПК</text></string>
+    <string id="st_modeix_game_scopes"><text>3D-прицелы</text></string>
+    <string id="st_modeix_game_parkour"><text>Паркур</text></string>
+    <string id="st_modeix_game_animation"><text>Анимация меню</text></string>
 </string_table>

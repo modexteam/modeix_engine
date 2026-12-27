@@ -26,13 +26,15 @@ void CPSLibrary::OnCreate()
 #ifdef _EDITOR
     if(pCreateEAction)
     {
-        Load2();
+        if (FS.path_exist("$game_particles$")) Load2();
     }else
 #endif
     {
     	string_path		fn;
-        FS.update_path	(fn,_game_data_,"particles.xr");
-        Load			(fn);
+        if (!FS.path_exist("$game_particles$") || !FS.exist(fn, "$game_particles$", "particles.xr"))
+            FS.update_path(fn, _game_data_, "particles.xr");
+        Load(fn);
+        if (FS.path_exist("$game_particles$")) Load2();
     }
 }
  
@@ -155,8 +157,19 @@ bool CPSLibrary::Load2()
         {
             PS::CPEDef*	def		= new PS::CPEDef();
             def->m_Name			= _path;
-            if (def->Load2(ini)) 
-            	m_PEDs.push_back(def);
+            if (def->Load2(ini))
+            {
+                const auto existing = std::find_if(m_PEDs.begin(), m_PEDs.end(), [def](const PS::CPEDef* other)
+                    { return !xr_strcmp(other->Name(), def->Name()); });
+                if (existing != m_PEDs.end())
+                {
+                    (*existing)->DestroyShader();
+                    xr_delete(*existing);
+                    *existing = def;
+                }
+                else m_PEDs.push_back(def);
+                def->CreateShader();
+            }
             else
             	xr_delete		(def);
         }else
@@ -164,8 +177,17 @@ bool CPSLibrary::Load2()
         {
             PS::CPGDef*	def		= new PS::CPGDef();
             def->m_Name			= _path;
-            if (def->Load2(ini)) 
-            	m_PGDs.push_back(def);
+            if (def->Load2(ini))
+            {
+                const auto existing = std::find_if(m_PGDs.begin(), m_PGDs.end(), [def](const PS::CPGDef* other)
+                    { return !xr_strcmp(other->m_Name, def->m_Name); });
+                if (existing != m_PGDs.end())
+                {
+                    xr_delete(*existing);
+                    *existing = def;
+                }
+                else m_PGDs.push_back(def);
+            }
             else
             	xr_delete		(def);
         }else
@@ -177,8 +199,9 @@ bool CPSLibrary::Load2()
 	std::sort			(m_PEDs.begin(),m_PEDs.end(),ped_sort_pred);
 	std::sort			(m_PGDs.begin(),m_PGDs.end(),pgd_sort_pred);
 
-	for (PS::PEDIt e_it = m_PEDs.begin(); e_it!=m_PEDs.end(); e_it++)
-    	(*e_it)->CreateShader();
+    m_all_ps.clear();
+    for (const auto* effect : m_PEDs) m_all_ps.push_back(effect->m_Name);
+    for (const auto* group : m_PGDs) m_all_ps.push_back(group->m_Name);
 
 #ifdef _EDITOR
     if(pb) UI->ProgressEnd		(pb);
@@ -203,7 +226,11 @@ bool CPSLibrary::Load(const char* nm)
     R_ASSERT2(FoundedChunk, "Not found chunk PS_CHUNK_VERSION");
 
     u16 ver					= F->r_u16();
-    if (ver!=PS_VERSION) return false;
+    if (ver != PS_VERSION)
+    {
+        FS.r_close(F);
+        return false;
+    }
     // second generation
     IReader* OBJ;
     OBJ			 			= F->open_chunk(PS_CHUNK_SECONDGEN);

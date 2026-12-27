@@ -125,6 +125,23 @@ void CUICellItem::init()
 	}
 }
 
+void CUICellItem::GetAbsoluteFocusRect(Frect& rect)
+{
+    GetAbsoluteRect(rect);
+    if (!m_pParentList || (!m_cardFocus && !m_pParentList->UsesEquipmentFocus()))
+        return;
+    Frect clip;
+    m_pParentList->GetClientArea(clip);
+    if (m_cardFocus)
+    {
+        const float x = rect.x1, y = rect.y1;
+        rect.set(_max(clip.x1, x + m_cardFocusRect.x1), _max(clip.y1, y + m_cardFocusRect.y1),
+            _min(clip.x2, x + m_cardFocusRect.x2), _min(clip.y2, y + m_cardFocusRect.y2));
+    }
+    else
+        rect = clip;
+}
+
 void CUICellItem::PrepareModelIcon(LPCSTR model, LPCSTR section)
 {
     const float width = UI().ClientToScreenScaledX(GetWidth());
@@ -365,6 +382,8 @@ void CUICellItem::SetOwnerList(CUIDragDropListEx* p)
 
 void CUICellItem::LayoutInventoryCard(bool active, float x, float y, float width, float height)
 {
+    m_cardFocus = active;
+    m_cardFocusRect.set(relativeX, relativeY, relativeX + width, relativeY + height);
     if (m_text)
     {
         m_text->SetWndPos(active ? Fvector2().set(x + 3.f, y + 2.f) : m_defaultCountPosition);

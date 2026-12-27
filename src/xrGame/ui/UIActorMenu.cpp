@@ -1379,11 +1379,14 @@ void CUIActorMenu::DrawItemInspect()
     if (rendered && !m_inspectTextureReady)
     {
         // Render targets are not DDS files and must bypass the UI atlas/file lookup.
-        BindPreviewTexture(*m_inspectViewport);
+        m_inspectViewport->CreateShader("$user$item_inspect_hq", "hud\\default");
+        m_inspectViewport->SetStretchTexture(true);
         m_inspectTextureReady = true;
     }
     if (rendered && m_inspectTextureReady)
     {
+        const float size = float(::Render->ItemInspectResolution());
+        m_inspectViewport->SetTextureRect(Frect().set(0.f, 0.f, size, size));
         m_inspectViewport->TextureOn();
         m_inspectViewport->SetText("");
     }

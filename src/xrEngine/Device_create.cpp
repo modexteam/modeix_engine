@@ -95,7 +95,8 @@ void CRenderDevice::Create	()
 	);
 
 	string_path			fname; 
-	FS.update_path		(fname,"$game_data$","shaders.xr");
+	if (!FS.exist(fname, "$game_shaders$", "shaders.xr"))
+		FS.update_path(fname, "$game_data$", "shaders.xr");
 
 	//////////////////////////////////////////////////////////////////////////
 	_Create				(fname);

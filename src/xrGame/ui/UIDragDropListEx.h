@@ -122,6 +122,7 @@ public:
             bool m_useEquipmentIconWidth = false;
             float m_equipmentIconWidth = 0.f;
 			bool m_fixedEquipmentSlot = false;
+            bool UsesEquipmentFocus() const { return m_fixedEquipmentSlot; }
 			// items management
 			virtual void	SetItem				(CUICellItem* itm); //auto
 			virtual bool	SetItem				(CUICellItem* itm, Fvector2 abs_pos);  // start at cursor pos

@@ -599,11 +599,17 @@ void* R_dsgraph_structure::ItemPreviewTextureForEditor() const
 #endif
 }
 
+u32 R_dsgraph_structure::ItemInspectResolution() const
+{
+    extern int ps_item_inspect_resolution;
+    return u32(ps_item_inspect_resolution);
+}
+
 bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom,
     float aspect, IRenderVisual* attachment, const Fmatrix* attachmentTransform, ItemPreviewScene scene)
 {
     return RenderItemPreviewTarget(model, rotation, zoom, aspect, attachment, attachmentTransform,
-        scene, itemPreviewColor, false);
+        scene, scene == ItemPreviewScene::Inspect ? itemInspectColor : itemPreviewColor, false);
 }
 
 LPCSTR R_dsgraph_structure::PrepareInventoryIcon(LPCSTR model, LPCSTR section, int aspectBucket)
@@ -712,18 +718,33 @@ bool R_dsgraph_structure::RenderItemPreviewTarget(IRenderVisual* model, const Fm
     const bool black = scene == ItemPreviewScene::Actor;
     if (!model)
         return false;
-    const u32 width = icon ? InventoryIconPolicy::TileSize : 720, height = icon ? InventoryIconPolicy::TileSize : 360;
-    auto& depth = icon ? inventoryIconDepth : itemPreviewDepth;
+    const bool inspect = scene == ItemPreviewScene::Inspect && !icon;
+    const u32 width = icon ? InventoryIconPolicy::TileSize : inspect ? ItemInspectResolution() : 720;
+    const u32 height = icon ? InventoryIconPolicy::TileSize : inspect ? width : 360;
+    auto& depth = icon ? inventoryIconDepth : inspect ? itemInspectDepth : itemPreviewDepth;
+    const auto* colorName = inspect ? "$user$item_inspect_hq" : "$user$item_inspect";
+#ifdef USE_DX11
+    const auto* depthName = icon ? "$user$inventory_icon_depth" : inspect ? "$user$item_inspect_hq_depth" : "$user$item_inspect_depth";
+#endif
+    if (inspect && color._get() && color->dwWidth != width)
+    {
+        color.destroy();
+#ifdef USE_DX11
+        depth.destroy();
+#else
+        _RELEASE(depth);
+#endif
+    }
 #ifdef USE_DX11
     if (!color._get())
-        color.create("$user$item_inspect", width, height, DxgiFormat::DXGI_FORMAT_R8G8B8A8_UNORM);
+        color.create(colorName, width, height, DxgiFormat::DXGI_FORMAT_R8G8B8A8_UNORM);
     if (!depth._get())
-        depth.create(icon ? "$user$inventory_icon_depth" : "$user$item_inspect_depth", width, height, DxgiFormat::DXGI_FORMAT_R24G8_TYPELESS);
+        depth.create(depthName, width, height, DxgiFormat::DXGI_FORMAT_R24G8_TYPELESS);
     if (!depth._get() || !depth->pZRT)
         return false;
 #else
     if (!color._get())
-        color.create("$user$item_inspect", width, height, D3DFMT_A8R8G8B8);
+        color.create(colorName, width, height, D3DFMT_A8R8G8B8);
     if (!depth && FAILED(RDevice->CreateDepthStencilSurface(width, height, D3DFMT_D24S8,
         D3DMULTISAMPLE_NONE, 0, TRUE, &depth, nullptr)))
         return false;

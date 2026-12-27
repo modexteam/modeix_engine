@@ -20,6 +20,37 @@ function opt_gameplay:InitControls(x, y, xml, handler)
         crl:SetAutoDelete(false)
     end
 
+    local advanced = xml:InitScrollView("main_dialog:scroll_v", self)
+    advanced:Show(false)
+    advanced:Enable(false)
+    local function selectAdvanced(show)
+        self.scroll_v:Show(not show)
+        self.scroll_v:Enable(not show)
+        advanced:Show(show)
+        advanced:Enable(show)
+    end
+    local function addNavigation(scroll, id, show)
+        local row = xml:InitStatic("video_adv:templ_item", nil)
+        local button = xml:Init3tButton("tab_gameplay:" .. id, row)
+        handler:Register(button, id)
+        handler:AddCallback(id, ui_events.BUTTON_CLICKED, function() selectAdvanced(show) end, nil)
+        scroll:AddWindow(row, true)
+        row:SetAutoDelete(false)
+    end
+    addNavigation(self.scroll_v, "gameplay_advanced", true)
+    addNavigation(advanced, "gameplay_basic", false)
+    for _, name in ipairs({"icons", "pda", "parkour", "animation", "scopes"}) do
+        local row = xml:InitStatic("video_adv:templ_item", nil)
+        xml:InitStatic("tab_gameplay:cap_adv_" .. name, row)
+        if name == "scopes" then
+            xml:InitCheck("tab_gameplay:opt_adv_" .. name, row)
+        else
+            xml:InitComboBox("tab_gameplay:opt_adv_" .. name, row)
+        end
+        advanced:AddWindow(row, true)
+        row:SetAutoDelete(false)
+    end
+
     _st = xml:InitStatic("video_adv:templ_item", nil)
     xml:InitStatic("tab_gameplay:cap_difficulty", _st)
     xml:InitComboBox("tab_gameplay:list_difficulty", _st)

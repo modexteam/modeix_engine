@@ -250,7 +250,7 @@ void CUIWindow::Update()
 
 		Fvector2			temp = GetUICursor().GetCursorPosition();
 		Frect				r;
-		GetAbsoluteRect(r);
+		GetAbsoluteFocusRect(r);
 		cursor_on_window = !!r.in(temp);
 
 #ifdef DEBUG

@@ -208,42 +208,28 @@ void	CDetailManager::cache_Update(Fvector& view)
 		PROF_EVENT("cache_Decompress");
 		if (!ps_r2_ls_flags.test(R2FLAG_FAST_DETAILS_UPDATE))
 		{
-			BOOL	bFullUnpack = FALSE;
-			int limit = dm_max_decompress;
-			if (cache_task.size() == dm_cache_size) { limit = dm_cache_size; bFullUnpack = TRUE; }
-
-			for (int iteration = 0; cache_task.size() && (iteration < limit); iteration++) {
-				u32		best_id = 0;
-				float	best_dist = flt_max;
-
-				if (bFullUnpack)
-					best_id = cache_task.size() - 1;
-				else
-				{
-					for (u32 entry = 0; entry < cache_task.size(); entry++)
-					{
-						// Gain access to data
-						Slot* S = cache_task[entry];
-						VERIFY(stPending == S->type);
-
-						// Estimate
-						Fvector		C;
-						S->vis.box.getcenter(C);
-						float		D = view.distance_to_sqr(C);
-
-						// Select
-						if (D < best_dist)
-						{
-							best_dist = D;
-							best_id = entry;
-						}
-					}
-				}
-
-				// Decompress and remove task
-				cache_Decompress(cache_task[best_id]);
-				cache_task.erase(cache_task.begin() + best_id);
-			}
+            const auto count = cache_task.size();
+            const auto budget = count == dm_cache_size ? count : _min(count, size_t(dm_max_decompress));
+            if (budget < count)
+            {
+                // Select this frame's nearest batch once, instead of rescanning the queue for each slot.
+                const auto distance = [&view](const Slot* slot)
+                {
+                    Fvector center;
+                    slot->vis.box.getcenter(center);
+                    return view.distance_to_sqr(center);
+                };
+                std::partial_sort(cache_task.begin(), cache_task.begin() + budget, cache_task.end(),
+                    [&](const Slot* a, const Slot* b)
+                    {
+                        const float da = distance(a), db = distance(b);
+                        if (da != db) return da < db;
+                        return a->sz == b->sz ? a->sx < b->sx : a->sz < b->sz;
+                    });
+            }
+            for (size_t i = 0; i < budget; ++i)
+                cache_Decompress(cache_task[i]);
+            cache_task.erase(cache_task.begin(), cache_task.begin() + budget);
 		}
 	}
 

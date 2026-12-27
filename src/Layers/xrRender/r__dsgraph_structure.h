@@ -93,6 +93,7 @@ public:
 	bool SupportsItemPreview() const override { return true; }
 	bool RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom, float aspect,
 		IRenderVisual* attachment, const Fmatrix* attachmentTransform, ItemPreviewScene scene) override;
+    u32 ItemInspectResolution() const override;
     LPCSTR PrepareInventoryIcon(LPCSTR model, LPCSTR section, int aspectBucket) override;
     bool RenderItemPreviewTarget(IRenderVisual*, const Fmatrix&, float, float,
         IRenderVisual*, const Fmatrix*, ItemPreviewScene, ref_rt&, bool icon);
@@ -111,10 +112,13 @@ public:
     u32 inventoryIconJobs = 0;
 #ifdef USE_DX11
     ref_rt inventoryIconDepth;
+    ref_rt itemInspectDepth;
 #else
     ID3DDepthStencilView* inventoryIconDepth = nullptr;
+    ID3DDepthStencilView* itemInspectDepth = nullptr;
 #endif
 	ref_rt itemPreviewColor;
+    ref_rt itemInspectColor;
 #ifdef USE_DX11
 	ref_rt itemPreviewDepth;
 #else
@@ -129,8 +133,10 @@ public:
         }
 #ifdef USE_DX11
         inventoryIconDepth.destroy();
+        itemInspectDepth.destroy();
 #else
         _RELEASE(inventoryIconDepth);
+        _RELEASE(itemInspectDepth);
 #endif
 #ifdef USE_DX11
 		itemPreviewDepth.destroy();
@@ -152,6 +158,7 @@ public:
             tile.model = nullptr;
         }
 		itemPreviewColor.destroy();
+        itemInspectColor.destroy();
 		ReleaseItemPreviewDepth();
 		lstLODs.clear			();
 		lstLODgroups.clear		();
