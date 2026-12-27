@@ -16,6 +16,99 @@
 VideoDemoOptions g_videoDemo;
 
 static bool ogfViewerOpen = false;
+static bool iconEditorOpen = false;
+
+static void DrawIconEditor()
+{
+    if (!iconEditorOpen) return;
+    static char section[128] = "";
+    static xr_string active, atlas, mesh;
+    static float angles[3] = {0.f, 0.f, 0.f};
+    static int grid[4] = {0, 0, 1, 1};
+    static float scale = 1.f, zoom = 1.f;
+    ImGui::SetNextWindowSize(ImVec2(520.f, 460.f), ImGuiCond_FirstUseEver);
+    if (ImGui::Begin("Icon Editor", &iconEditorOpen))
+    {
+        ImGui::InputText("Item section", section, sizeof(section));
+        ImGui::SameLine();
+        if (ImGui::Button("Load section"))
+        {
+            active.clear();
+            if (pSettings && pSettings->section_exist(section))
+            {
+                active = section;
+                atlas = READ_IF_EXISTS(pSettings, r_string, section, "icons_texture", "ui\\ui_icon_equipment");
+                mesh = READ_IF_EXISTS(pSettings, r_string, section, "ui3d_icon_visual",
+                    READ_IF_EXISTS(pSettings, r_string, section, "visual", ""));
+                const Fvector rotation = READ_IF_EXISTS(pSettings, r_fvector3, section, "ui3d_icon_rotation", Fvector().set(0.f, 0.f, 0.f));
+                angles[0] = rotation.x; angles[1] = rotation.y; angles[2] = rotation.z;
+                static const LPCSTR keys[] = {"inv_grid_x", "inv_grid_y", "inv_grid_width", "inv_grid_height"};
+                for (int i = 0; i < 4; ++i) grid[i] = READ_IF_EXISTS(pSettings, r_s32, section, keys[i], i >= 2 ? 1 : 0);
+                scale = READ_IF_EXISTS(pSettings, r_float, section, "inv_scale", 1.f);
+                zoom = 1.f;
+            }
+        }
+        if (active.empty()) ImGui::TextUnformatted("Enter an existing LTX item section.");
+        else if (ImGui::BeginTabBar("Icon mode"))
+        {
+            if (ImGui::BeginTabItem("2D"))
+            {
+                ImGui::Text("Atlas: %s", atlas.c_str());
+                ImGui::InputInt4("Grid X, Y, width, height", grid);
+                ImGui::SliderFloat("Atlas scale", &scale, .1f, 4.f);
+                u32 w = 0, h = 0;
+                auto* handle = ::Render->IconAtlasForEditor(atlas.c_str(), w, h);
+                const float pitch = 50.f * scale;
+                const float x = grid[0] * pitch, y = grid[1] * pitch, iw = grid[2] * pitch, ih = grid[3] * pitch;
+                if (handle && x >= 0.f && y >= 0.f && iw > 0.f && ih > 0.f && x + iw <= w && y + ih <= h)
+                {
+                    const float fit = _min(280.f / iw, 225.f / ih);
+                    ImGui::Image((ImTextureID)(uintptr_t)handle, ImVec2(iw * fit, ih * fit),
+                        ImVec2(x / w, y / h), ImVec2((x + iw) / w, (y + ih) / h));
+                }
+                else ImGui::TextUnformatted("Atlas missing or crop outside texture.");
+                if (ImGui::Button("Copy 2D LTX values"))
+                {
+                    string256 values;
+                    xr_sprintf(values, "inv_grid_x = %d\ninv_grid_y = %d\ninv_grid_width = %d\ninv_grid_height = %d\ninv_scale = %.3f",
+                        grid[0], grid[1], grid[2], grid[3], scale);
+                    ImGui::SetClipboardText(values);
+                }
+                ImGui::EndTabItem();
+            }
+            if (ImGui::BeginTabItem("3D"))
+            {
+                ImGui::Text("Model: %s", mesh.c_str());
+                ImGui::SliderFloat3("Yaw, pitch, roll", angles, -180.f, 180.f);
+                ImGui::SliderFloat("Preview zoom", &zoom, .25f, 1.6f);
+                if (ImGui::Button("Copy 3D LTX values"))
+                {
+                    string256 values;
+                    xr_sprintf(values, "ui3d_icon_rotation = %.2f, %.2f, %.2f", angles[0], angles[1], angles[2]);
+                    ImGui::SetClipboardText(values);
+                }
+                string_path file;
+                if (g_pGamePersistent && !mesh.empty() && ::Render->SupportsItemPreview() &&
+                    (FS.exist(file, "$game_meshes$", mesh.c_str()) || FS.exist(file, "$game_meshes$", mesh.c_str(), ".ogf")))
+                {
+                    if (auto* model = ::Render->model_Create(mesh.c_str()))
+                    {
+                        Fmatrix rotation;
+                        rotation.setHPB(deg2rad(angles[0]), deg2rad(angles[1]), deg2rad(angles[2]));
+                        if (::Render->RenderItemPreview(model, rotation, zoom, .5f))
+                            if (const auto* texture = ::Render->ItemPreviewTextureForEditor())
+                                ImGui::Image((ImTextureID)(uintptr_t)texture, ImVec2(420.f, 210.f));
+                        ::Render->model_Delete(model);
+                    }
+                }
+                else ImGui::TextUnformatted("Preview unavailable for this model or renderer.");
+                ImGui::EndTabItem();
+            }
+            ImGui::EndTabBar();
+        }
+    }
+    ImGui::End();
+}
 
 static void DrawOgfViewer()
 {
@@ -332,7 +425,8 @@ bool CRenderDevice::InitRenderDevice(APILevel API)
 			if (ImGui::BeginMenu("Game"))
 			{
 				#if defined(DEBUG) && !defined(_EDITOR)
-                ImGui::MenuItem("OGF Viewer", nullptr, &ogfViewerOpen);
+                if (ImGui::MenuItem("OGF Viewer", nullptr, &ogfViewerOpen) && ogfViewerOpen) iconEditorOpen = false;
+                if (ImGui::MenuItem("Icon Editor", nullptr, &iconEditorOpen) && iconEditorOpen) ogfViewerOpen = false;
                 if (ImGui::MenuItem("Demo Editor", nullptr, false, g_videoDemo.supported && g_pGameLevel && !g_videoDemo.recording))
                     g_videoDemo.recording = true;
                 if (ImGui::BeginMenu("Video recording settings"))
@@ -403,6 +497,7 @@ bool CRenderDevice::InitRenderDevice(APILevel API)
 
 #if defined(DEBUG) && !defined(_EDITOR)
         DrawOgfViewer();
+        DrawIconEditor();
 #endif
 		const ImGuiViewport* Viewport = ImGui::GetMainViewport();
 		ImGui::SetNextWindowPos(Viewport->WorkPos);

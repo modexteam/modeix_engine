@@ -90,6 +90,10 @@ public:
 	};
 
 	void* ItemPreviewTextureForEditor() const override;
+#if defined(DEBUG) && !defined(_EDITOR)
+    void* IconAtlasForEditor(LPCSTR, u32&, u32&) override;
+    ref_texture iconEditorAtlas;
+#endif
 	bool SupportsItemPreview() const override { return true; }
 	bool RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom, float aspect,
 		IRenderVisual* attachment, const Fmatrix* attachmentTransform, ItemPreviewScene scene) override;
@@ -159,6 +163,9 @@ public:
         }
 		itemPreviewColor.destroy();
         itemInspectColor.destroy();
+#if defined(DEBUG) && !defined(_EDITOR)
+        iconEditorAtlas.destroy();
+#endif
 		ReleaseItemPreviewDepth();
 		lstLODs.clear			();
 		lstLODgroups.clear		();

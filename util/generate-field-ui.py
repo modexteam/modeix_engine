@@ -83,7 +83,6 @@ def button(name, icon=None, size=(128, 32)):
 
 for name, size, top, bottom in (
     ('ui_shell', (512, 384), (21,28,31), (11,16,18)),
-    ('ui_pda', (512, 384), (25,33,37), (13,19,22)),
     ('ui_column', (128,256), (35,43,46), (22,29,32)),
     ('ui_slot', (64,64), (31,39,42), (21,27,30)),
     ('field_task', (256,32), (44,57,61), (25,34,39)),
@@ -113,6 +112,23 @@ save('field_map', map_frame)
 
 button('ui_tab')
 button('ui_close', 'close', (24,24))
+# PDA buttons and frame use the same grayscale/red palette as the inventory.
+CYAN = (229, 38, 47, 255)
+EDGE = (34, 34, 38, 255)
+TEXT = (232, 232, 234, 255)
+states = {
+    'e': ((11, 11, 13), (11, 11, 13), EDGE, (85, 85, 92, 255)),
+    'h': ((24, 24, 28), (24, 24, 28), (85, 85, 92, 255), TEXT),
+    't': ((39, 14, 17), (39, 14, 17), CYAN, CYAN),
+    'd': ((9, 9, 11), (9, 9, 11), EDGE, (85, 85, 92, 255)),
+}
+pda = Image.new('RGBA', (512, 384), (0, 0, 0, 255))
+ImageDraw.Draw(pda).rectangle((0, 0, 511, 383), outline=EDGE)
+save('ui_pda', pda)
+button('pda_tab')
+button('pda_close', 'close', (24, 24))
+ImageDraw.Draw(map_frame).rectangle((0, 0, 255, 255), outline=EDGE)
+save('field_map', map_frame)
 button('field_check', size=(128,24))
 button('field_focus', 'center', (24,24))
 for i, icon in enumerate(('legend','up','plus','left','center','right','minus','down','reset')):
@@ -125,7 +141,7 @@ layout = [('lt', 0, 0), ('t', 10, 0), ('rt', 20, 0),
           ('lb', 0, 20), ('b', 10, 20), ('rb', 20, 20)]
 lines = ['<w>', '    <file name="ui\\\\modeix_field_frame_atlas">']
 for suffix, x, y in layout:
-    im = Image.new('RGBA', (10,10), (21,28,32,246))
+    im = Image.new('RGBA', (10,10), (11,11,13,246))
     draw = ImageDraw.Draw(im)
     for edge, coords in {'l':(1,0,1,9),'r':(8,0,8,9),'t':(0,1,9,1),'b':(0,8,9,8)}.items():
         if suffix != 'back' and edge in suffix:

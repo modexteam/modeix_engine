@@ -13,7 +13,7 @@
 
 	<btn_second_task x="34" y="127" width="110" height="19" hint="ui_show_second_task_wnd" frame_mode="0" stretch="1">
 		<window_name>btn_second_task</window_name>
-        <texture>ui\modeix_ui_tab</texture>
+        <texture>ui\modeix_pda_tab</texture>
         <text align="c" vert_align="c" x="0" y="0" width="110" height="19" font="letterica16">missions_list</text>
         <text_color>
             <t r="255" g="255" b="255"/>
@@ -25,14 +25,14 @@
 
 	<map_wnd scroll_enable="1" map_move_step="11">
 		<main_wnd x="28" y="149" width="764" height="555">
-	        <auto_static x="0" y="0" width="764" height="555" stretch="1"><texture>ui\modeix_ui_column</texture></auto_static>
+	        <auto_static x="0" y="0" width="764" height="555" stretch="1"><texture>ui\modeix_inventory_card</texture></auto_static>
 		</main_wnd>
 		<level_frame x="5" y="7" width="738" height="523" />
 		<main_map_frame x="5" y="4" width="757" height="551" dx="0" dy="3" sx="15" sy="22">
 	        <auto_static x="0" y="0" width="739" height="526" stretch="1"><texture>ui\modeix_field_map</texture></auto_static>
 		</main_map_frame>
 		<map_hint_item x="0" y="0" width="240" height="200" stretch="1">
-			<texture>ui\modeix_ui_column</texture>
+			<texture>ui\modeix_inventory_card</texture>
 			<simple_text x="6" y="12" width="148" height="192" complex_mode="1">
 				<text  align="l" font="letterica18"/>
 			</simple_text>
@@ -151,7 +151,7 @@
 	</btn_nav_parent>
 
 	<second_task_wnd x="8" y="10" width="280" height="523">
-		<background_card x="0" y="0" width="275" height="513" stretch="1"><texture>ui\modeix_ui_column</texture></background_card>
+		<background_card x="0" y="0" width="275" height="513" stretch="1"><texture>ui\modeix_inventory_card</texture></background_card>
 		<t_caption x="12" y="15" width="64" height="14">
 			<text align="l" font="letterica16" r="128" g="128" b="128" a="160">ui_pda_secondary_task</text>
 		</t_caption>
@@ -160,10 +160,10 @@
 		</t_counter>
 		<btn_close x="251" y="10" width="12" height="15" stretch="1">
 			<window_name>task_btn_close</window_name>
-			<texture>ui\modeix_ui_close</texture>
+			<texture>ui\modeix_pda_close</texture>
 		</btn_close>
 		<restore_hidden x="100" y="33" width="140" height="22" stretch="1">
-            <texture>ui\modeix_ui_tab</texture><text font="letterica16" align="c" vert_align="c"/>
+            <texture>ui\modeix_pda_tab</texture><text font="letterica16" align="c" vert_align="c"/>
         </restore_hidden>
         <task_list x="12" y="64" width="255" height="430" item_height="35" scroll_profile="default" always_show_scroll="1" />
 		<task_item  x="0" y="0" width="238" height="35">
@@ -176,7 +176,7 @@
 				<text align="l" font="letterica18" complex_mode="1"/>
 			</name>
 			<btn_hide x="150" y="1" width="64" height="21" stretch="1">
-                <texture>ui\modeix_ui_tab</texture><text font="letterica16" align="c" vert_align="c"/>
+                <texture>ui\modeix_pda_tab</texture><text font="letterica16" align="c" vert_align="c"/>
             </btn_hide>
             <btn_focus x="220" y="1" width="15" height="19" hint="ui_task_btn_focus_center2" stretch="1">
 				<window_name>task_item_btn_focus</window_name>

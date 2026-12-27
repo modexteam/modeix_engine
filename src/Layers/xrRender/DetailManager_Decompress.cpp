@@ -101,6 +101,27 @@ void		CDetailManager::cache_Decompress(Slot* S)
 	u32	triCount		= xrc.r_count	();
 	CDB::TRI*	tris	= g_pGameLevel->ObjectSpace.GetStaticTris();
 	Fvector*	verts	= g_pGameLevel->ObjectSpace.GetStaticVerts();
+
+    // Classify native triangles once per slot, not for every grass candidate.
+    struct GroundTri { Fvector vertices[3]; float minX, minZ, maxX, maxZ; };
+    xr_vector<GroundTri> ground;
+    ground.reserve(triCount);
+    bool blockedAfterGround = false;
+    for (u32 tid = 0; tid < triCount; ++tid)
+    {
+        const auto& tri = tris[xrc.r_begin()[tid].id];
+        if (GMLib.GetMaterialByIdx(tri.material)->Flags.test(SGameMtl::flPassable)) continue;
+        if (RImplementation.pOutdoorSector && (CSector*)RImplementation.getSector(tri.sector) != RImplementation.pOutdoorSector)
+        {
+            blockedAfterGround = true;
+            break; // The old inner loop stopped at the first non-passable indoor triangle.
+        }
+        const auto& a = verts[tri.verts[0]];
+        const auto& b = verts[tri.verts[1]];
+        const auto& c = verts[tri.verts[2]];
+        ground.push_back({{a, b, c}, _min(a.x, _min(b.x, c.x)) - EPS_L, _min(a.z, _min(b.z, c.z)) - EPS_L,
+            _max(a.x, _max(b.x, c.x)) + EPS_L, _max(a.z, _max(b.z, c.z)) + EPS_L});
+    }
 #endif
 
 	if (0==triCount)	return;
@@ -191,10 +212,9 @@ void		CDetailManager::cache_Decompress(Slot* S)
 			Fvector	dir; dir.set(0,-1,0);
 			Fvector normal;normal.set(0,1,0);
 			float		r_u,r_v,r_range;
-			bool no_push = false;
+#ifdef _EDITOR
 			for (u32 tid=0; tid<triCount; tid++)
 			{
-#ifdef _EDITOR
 				Fvector verts[3];
 				SBoxPickInfo& I=pinf[tid];
 				for (int k=0; k<(int)I.inf.size(); k++){
@@ -210,37 +230,26 @@ RDEVICE.Statistic->TEST0.End		();
 						}
 					}
 				}
+            }
 #else
-				CDB::TRI&	T		= tris[xrc.r_begin()[tid].id];
-				SGameMtl* mtl		= GMLib.GetMaterialByIdx(T.material);
-
-				if(mtl->Flags.test(SGameMtl::flPassable))	
-					continue;
-
-				//Detect sector
-				if(RImplementation.pOutdoorSector)
-				{
-					CSector* sector = (CSector*)RImplementation.getSector(T.sector);
-					if (sector != RImplementation.pOutdoorSector)
-					{
-						no_push = true;
-						break;
-					}
-				}
-
-				Fvector		Tv[3]	= { verts[T.verts[0]],verts[T.verts[1]],verts[T.verts[2]] };
-				if (CDB::TestRayTri(Item_P,dir,Tv,r_u,r_v,r_range,TRUE))
-				{
-					if (r_range>=0)	{
-						float y_test	= Item_P.y - r_range;
-						if (y_test>y)	y = y_test;
-					}
-					normal.mknormal(verts[T.verts[0]], verts[T.verts[1]], verts[T.verts[2]]);
-					break;
-				}
+            bool hit = false;
+            for (auto& tri : ground)
+            {
+                if (Item_P.x < tri.minX || Item_P.x > tri.maxX || Item_P.z < tri.minZ || Item_P.z > tri.maxZ)
+                    continue;
+                if (!CDB::TestRayTri(Item_P, dir, tri.vertices, r_u, r_v, r_range, TRUE))
+                    continue;
+                if (r_range >= 0.f)
+                {
+                    const float height = Item_P.y - r_range;
+                    if (height > y) y = height;
+                }
+                normal.mknormal(tri.vertices[0], tri.vertices[1], tri.vertices[2]);
+                hit = true;
+                break;
+            }
+            if (!hit && blockedAfterGround) continue;
 #endif
-			}
-			if(no_push) continue;
 			if (y<D.vis.box.min.y)			continue;
 			Item_P.y	= y;
 

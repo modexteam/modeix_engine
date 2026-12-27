@@ -319,6 +319,8 @@
             <options_item entry="r2_steep_parallax" group="mm_opt_video_adv"/>
         </check_r2_steep_parallax>
 
+        <cap_r11_vignette x="26" y="3" width="108" height="24"><text font="letterica16" align="r" vert_align="c">st_modeix_r11_vignette</text></cap_r11_vignette>
+        <track_r11_vignette x="154" y="6" width="188" height="16" step="0.02"><options_item entry="r11_vignette" group="mm_opt_video_adv"/></track_r11_vignette>
         <cap_item_inspect_resolution x="26" y="3" width="108" height="24"><text font="letterica16" align="r" vert_align="c">st_modeix_inspect_resolution</text></cap_item_inspect_resolution>
         <edit_item_inspect_resolution x="154" y="2" width="96" height="24" num_only="1" max_symb_count="5">
             <text x="3" font="letterica16" vert_align="c"/>
@@ -771,18 +773,22 @@
         <cap_adv_icons x="26" y="3" width="108" height="24"><text font="letterica16" align="r" vert_align="c">st_modeix_game_icons</text></cap_adv_icons>
         <opt_adv_icons x="154" y="1" width="138" height="26" list_length="4" always_show_scroll="0" stretch="1">
             <options_item entry="ui3d_cell_icons" group="mm_opt_gameplay"/>
+            <list_font font="letterica16" r="200" g="200" b="200"/>
         </opt_adv_icons>
         <cap_adv_pda x="26" y="3" width="108" height="24"><text font="letterica16" align="r" vert_align="c">st_modeix_game_pda</text></cap_adv_pda>
         <opt_adv_pda x="154" y="1" width="138" height="26" list_length="4" always_show_scroll="0" stretch="1">
             <options_item entry="g_3d_pda" group="mm_opt_gameplay"/>
+            <list_font font="letterica16" r="200" g="200" b="200"/>
         </opt_adv_pda>
         <cap_adv_parkour x="26" y="3" width="108" height="24"><text font="letterica16" align="r" vert_align="c">st_modeix_game_parkour</text></cap_adv_parkour>
         <opt_adv_parkour x="154" y="1" width="138" height="26" list_length="4" always_show_scroll="0" stretch="1">
             <options_item entry="g_ledge_grab" group="mm_opt_gameplay"/>
+            <list_font font="letterica16" r="200" g="200" b="200"/>
         </opt_adv_parkour>
         <cap_adv_animation x="26" y="3" width="108" height="24"><text font="letterica16" align="r" vert_align="c">st_modeix_game_animation</text></cap_adv_animation>
         <opt_adv_animation x="154" y="1" width="138" height="26" list_length="4" always_show_scroll="0" stretch="1">
             <options_item entry="g_ui_newgen_animation" group="mm_opt_gameplay"/>
+            <list_font font="letterica16" r="200" g="200" b="200"/>
         </opt_adv_animation>
         <cap_adv_scopes x="26" y="3" width="108" height="24"><text font="letterica16" align="r" vert_align="c">st_modeix_game_scopes</text></cap_adv_scopes>
         <opt_adv_scopes x="154" y="1" width="35" height="26" list_length="4" always_show_scroll="0" stretch="1">

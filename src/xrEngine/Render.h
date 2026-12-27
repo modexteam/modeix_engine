@@ -306,6 +306,9 @@ public:
 	virtual void					Render	()											{};
 	virtual void RenderToTarget(RRT target) {};
 	virtual void* ItemPreviewTextureForEditor() const { return nullptr; }
+#if defined(DEBUG) && !defined(_EDITOR)
+    virtual void* IconAtlasForEditor(LPCSTR, u32&, u32&) { return nullptr; }
+#endif
 	virtual bool SupportsItemPreview() const { return false; }
 	virtual u32 ItemInspectResolution() const { return 0; }
     // Returned texture is valid for the current frame; callers must request it again before drawing.

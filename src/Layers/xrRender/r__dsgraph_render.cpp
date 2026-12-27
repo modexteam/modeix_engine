@@ -599,6 +599,27 @@ void* R_dsgraph_structure::ItemPreviewTextureForEditor() const
 #endif
 }
 
+#if defined(DEBUG) && !defined(_EDITOR)
+void* R_dsgraph_structure::IconAtlasForEditor(LPCSTR atlas, u32& width, u32& height)
+{
+    if (!atlas || !*atlas) return nullptr;
+    string_path file;
+    if (!FS.exist(file, "$game_textures$", atlas, ".dds")) return nullptr;
+    if (!iconEditorAtlas._get() || _stricmp(*iconEditorAtlas->cName, atlas))
+        iconEditorAtlas.create(atlas);
+    if (!iconEditorAtlas._get()) return nullptr;
+    if (!iconEditorAtlas->pSurface) iconEditorAtlas->Load();
+    if (!iconEditorAtlas->pSurface) return nullptr;
+    width = iconEditorAtlas->get_Width();
+    height = iconEditorAtlas->get_Height();
+#ifdef USE_DX11
+    return iconEditorAtlas->get_SRView();
+#else
+    return iconEditorAtlas->pSurface;
+#endif
+}
+#endif
+
 u32 R_dsgraph_structure::ItemInspectResolution() const
 {
     extern int ps_item_inspect_resolution;
@@ -658,7 +679,7 @@ LPCSTR R_dsgraph_structure::PrepareInventoryIcon(LPCSTR model, LPCSTR section, i
         return nullptr;
     if (auto* skeleton = visual->dcast_PKinematics())
         skeleton->CalculateBones(TRUE);
-    const auto& box = visual->getVisData().box;
+    auto box = visual->getVisData().box;
     if (!box.is_valid() || !std::isfinite(box.max.x - box.min.x) ||
         !std::isfinite(box.max.y - box.min.y) || !std::isfinite(box.max.z - box.min.z))
     {

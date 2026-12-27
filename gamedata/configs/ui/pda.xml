@@ -10,13 +10,13 @@
 	</noice_static>
 
 	<caption_static x="42" y="26" width="500" height="27">
-		<text font="letterica16" align="l" x="5" y="5" r="190" g="225" b="225"/>
+		<text font="letterica16" align="l" x="5" y="5" r="232" g="232" b="234"/>
 	</caption_static>
 
 	<close_button x="973" y="26" width="33" height="34" hint="pda_btn_close">
-        <texture_t>ui\modeix_ui_close_t</texture_t>
-        <texture_e>ui\modeix_ui_close_e</texture_e>
-        <texture_h>ui\modeix_ui_close_h</texture_h>
+        <texture_t>ui\modeix_pda_close_t</texture_t>
+        <texture_e>ui\modeix_pda_close_e</texture_e>
+        <texture_h>ui\modeix_pda_close_h</texture_h>
 	</close_button>
 
 	<clock_wnd x="945" y="72" width="30" height="27" alignment="c">
@@ -35,48 +35,48 @@
 	<tab auto_rearrange="0" x="255" y="57" width="674" height="27">
 		<button x="0" y="0" width="109" height="27" id="eptTasks" hint="pda_btn_quests_hint" frame_mode="0" stretch="1">
 		<text align="c" vert_align="c" x="0" y="0" height="27" font="letterica16">st_pr_map</text>
-		<texture>ui\modeix_ui_tab</texture>
+		<texture>ui\modeix_pda_tab</texture>
 		<text_color>
 			<t r="255" g="255" b="255"/>
 			<d r="255" g="255" b="255"/>
 			<e r="200" g="200" b="200"/>
-			<h r="190" g="225" b="225"/>
+			<h r="232" g="232" b="234"/>
 		</text_color>
 	</button>
 		<button x="113" y="0" width="109" height="27" id="eptRanking" hint="pda_btn_ranking_hint" frame_mode="0" stretch="1">
 		<text align="c" vert_align="c" height="27" x="0" y="0" font="letterica16">st_pr_statistics</text>
-		<texture>ui\modeix_ui_tab</texture>
+		<texture>ui\modeix_pda_tab</texture>
 		<text_color>
 			<t r="255" g="255" b="255"/>
 			<d r="255" g="255" b="255"/>
 			<e r="200" g="200" b="200"/>
-			<h r="190" g="225" b="225"/>
+			<h r="232" g="232" b="234"/>
 		</text_color>
 	</button>
 		<button x="226" y="0" width="109" height="27" id="eptContacts" frame_mode="0" stretch="1">
 		<text align="c" vert_align="c" height="27" font="letterica16">pda_btn_contacts</text>
-		<texture>ui\modeix_ui_tab</texture>
-		<text_color><t r="255" g="255" b="255"/><e r="200" g="200" b="200"/><h r="190" g="225" b="225"/></text_color>
+		<texture>ui\modeix_pda_tab</texture>
+		<text_color><t r="255" g="255" b="255"/><e r="200" g="200" b="200"/><h r="232" g="232" b="234"/></text_color>
 	</button>
 		<button x="339" y="0" width="109" height="27" id="eptLogs" hint="pda_btn_logs_hint" frame_mode="0" stretch="1">
 		<text align="c" vert_align="c" height="27" x="0" y="0" font="letterica16">st_pr_history</text>
-		<texture>ui\modeix_ui_tab</texture>
+		<texture>ui\modeix_pda_tab</texture>
 		<text_color>
 			<t r="255" g="255" b="255"/>
 			<d r="255" g="255" b="255"/>
 			<e r="200" g="200" b="200"/>
-			<h r="190" g="225" b="225"/>
+			<h r="232" g="232" b="234"/>
 		</text_color>
 	</button>
 		<button x="452" y="0" width="109" height="27" id="eptProgression" frame_mode="0" stretch="1">
 		<text align="c" vert_align="c" height="27" font="letterica16">st_pr_ranks</text>
-		<texture>ui\modeix_ui_tab</texture>
-		<text_color><t r="255" g="255" b="255"/><e r="200" g="200" b="200"/><h r="190" g="225" b="225"/></text_color>
+		<texture>ui\modeix_pda_tab</texture>
+		<text_color><t r="255" g="255" b="255"/><e r="200" g="200" b="200"/><h r="232" g="232" b="234"/></text_color>
 	</button>
 		<button x="565" y="0" width="109" height="27" id="eptEncyclopedia" frame_mode="0" stretch="1">
 		<text align="c" vert_align="c" height="27" font="letterica16">st_pr_encyclopedia</text>
-		<texture>ui\modeix_ui_tab</texture>
-		<text_color><t r="255" g="255" b="255"/><e r="200" g="200" b="200"/><h r="190" g="225" b="225"/></text_color>
+		<texture>ui\modeix_pda_tab</texture>
+		<text_color><t r="255" g="255" b="255"/><e r="200" g="200" b="200"/><h r="232" g="232" b="234"/></text_color>
 	</button>
 	</tab>
 </w>
