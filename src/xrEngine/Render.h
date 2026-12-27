@@ -308,7 +308,7 @@ public:
 	virtual void* ItemPreviewTextureForEditor() const { return nullptr; }
 	virtual bool SupportsItemPreview() const { return false; }
     // Returned texture is valid for the current frame; callers must request it again before drawing.
-    virtual LPCSTR PrepareInventoryIcon(LPCSTR, int) { return nullptr; }
+    virtual LPCSTR PrepareInventoryIcon(LPCSTR, LPCSTR, int) { return nullptr; }
 	virtual bool RenderItemPreview(IRenderVisual*, const Fmatrix&, float, float,
 		IRenderVisual* = nullptr, const Fmatrix* = nullptr, ItemPreviewScene = ItemPreviewScene::Default) { return false; }
 	

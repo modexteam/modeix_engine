@@ -125,7 +125,7 @@ void CUICellItem::init()
 	}
 }
 
-void CUICellItem::PrepareModelIcon(LPCSTR model)
+void CUICellItem::PrepareModelIcon(LPCSTR model, LPCSTR section)
 {
     const float width = UI().ClientToScreenScaledX(GetWidth());
     const float height = UI().ClientToScreenScaledY(GetHeight());
@@ -133,7 +133,7 @@ void CUICellItem::PrepareModelIcon(LPCSTR model)
         return;
     int aspectBucket = iFloor(InventoryIconPolicy::AspectScale * height / width + .5f);
     clamp(aspectBucket, InventoryIconPolicy::MinAspect, InventoryIconPolicy::MaxAspect);
-    const LPCSTR texture = ::Render->PrepareInventoryIcon(model, aspectBucket);
+    const LPCSTR texture = ::Render->PrepareInventoryIcon(model, section, aspectBucket);
     if (!texture)
         return;
     if (!m_modelIcon)

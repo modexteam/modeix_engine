@@ -59,7 +59,7 @@ public:
 	virtual		bool		OnMouseAction					(float x, float y, EUIMessages mouse_action);
 	virtual		void		Draw					();
 	virtual void					Update					();
-    void PrepareModelIcon(LPCSTR model);
+    void PrepareModelIcon(LPCSTR model, LPCSTR section);
     void DrawTexture() override;
     void LayoutInventoryCard(bool active, float relativeX = 0.f, float relativeY = 0.f,
                              float width = 0.f, float height = 0.f);

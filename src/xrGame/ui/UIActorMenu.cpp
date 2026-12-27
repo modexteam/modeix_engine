@@ -340,7 +340,7 @@ void CUIActorMenu::PrepareInventoryModelIcons()
             const LPCSTR model = READ_IF_EXISTS(pSettings, r_string, item->m_section_id, "ui3d_icon_visual",
                 READ_IF_EXISTS(pSettings, r_string, item->m_section_id, "visual", nullptr));
             if (model && *model)
-                cell->PrepareModelIcon(model);
+                cell->PrepareModelIcon(model, *item->m_section_id);
         }
     };
     for (auto* slot : m_pInvList) prepare(slot);

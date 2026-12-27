@@ -606,15 +606,15 @@ bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix&
         scene, itemPreviewColor, false);
 }
 
-LPCSTR R_dsgraph_structure::PrepareInventoryIcon(LPCSTR model, int aspectBucket)
+LPCSTR R_dsgraph_structure::PrepareInventoryIcon(LPCSTR model, LPCSTR section, int aspectBucket)
 {
     using namespace InventoryIconPolicy;
-    if (!model || !*model || aspectBucket < MinAspect || aspectBucket > MaxAspect)
+    if (!model || !*model || !section || !*section || aspectBucket < MinAspect || aspectBucket > MaxAspect)
         return nullptr;
     InventoryIconTile* destination = nullptr;
     for (auto& tile : inventoryIcons)
     {
-        if (tile.model.size() && tile.aspectBucket == aspectBucket && !xr_strcmp(*tile.model, model))
+        if (tile.model.size() && tile.aspectBucket == aspectBucket && !xr_strcmp(*tile.model, model) && !xr_strcmp(*tile.section, section))
         {
             tile.lastUse = Device.dwFrame;
             if (tile.unavailable) return nullptr;
@@ -639,6 +639,7 @@ LPCSTR R_dsgraph_structure::PrepareInventoryIcon(LPCSTR model, int aspectBucket)
         return nullptr;
     ++inventoryIconJobs;
     destination->model = model;
+    destination->section = section;
     destination->aspectBucket = aspectBucket;
     destination->lastUse = Device.dwFrame;
     destination->ready = false;
@@ -649,6 +650,15 @@ LPCSTR R_dsgraph_structure::PrepareInventoryIcon(LPCSTR model, int aspectBucket)
     auto* visual = ::Render->model_Create(model);
     if (!visual)
         return nullptr;
+    if (auto* skeleton = visual->dcast_PKinematics())
+        skeleton->CalculateBones(TRUE);
+    const auto& box = visual->getVisData().box;
+    if (!box.is_valid() || !std::isfinite(box.max.x - box.min.x) ||
+        !std::isfinite(box.max.y - box.min.y) || !std::isfinite(box.max.z - box.min.z))
+    {
+        ::Render->model_Delete(visual);
+        return nullptr;
+    }
     if (!destination->color._get())
     {
         string64 name;
@@ -659,11 +669,33 @@ LPCSTR R_dsgraph_structure::PrepareInventoryIcon(LPCSTR model, int aspectBucket)
         destination->color.create(name, TileSize, TileSize, D3DFMT_A8R8G8B8);
 #endif
     }
-    Fmatrix rotation;
-    rotation.setHPB(-0.55f, 0.22f, -0.10f);
     const float aspect = float(aspectBucket) / AspectScale;
+    Fmatrix rotation;
+    if (pSettings->line_exist(section, "ui3d_icon_rotation"))
+    {
+        const auto angles = pSettings->r_fvector3(section, "ui3d_icon_rotation");
+        rotation.setHPB(deg2rad(angles.x), deg2rad(angles.y), deg2rad(angles.z));
+    }
+    else
+    {
+        const auto axes = Orient(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z,
+            aspect, READ_IF_EXISTS(pSettings, r_s32, section, "ui3d_icon_up_axis", -1));
+        Fvector basis[3];
+        basis[axes.across].set(1.f, 0.f, 0.f);
+        basis[axes.up].set(0.f, 1.f, 0.f);
+        basis[axes.depth].set(0.f, 0.f, -1.f);
+        Fvector normal;
+        normal.crossproduct(basis[1], basis[2]);
+        if (basis[0].dotproduct(normal) < 0.f)
+            basis[axes.across].invert(); // Keep up and front unchanged; avoid mirroring the mesh.
+        Fmatrix pose, tilt;
+        pose.identity();
+        pose.i = basis[0]; pose.j = basis[1]; pose.k = basis[2];
+        tilt.setHPB(deg2rad(16.f), deg2rad(11.f), 0.f);
+        rotation.mul_43(tilt, pose);
+    }
     destination->ready = destination->color._get() && RenderItemPreviewTarget(visual, rotation,
-        _min(.94f, .94f / aspect), aspect, nullptr, nullptr, ItemPreviewScene::Inspect, destination->color, true);
+        1.f, aspect, nullptr, nullptr, ItemPreviewScene::Inspect, destination->color, true);
     destination->unavailable = !destination->ready;
     ::Render->model_Delete(visual);
     return destination->ready ? *destination->color->cName : nullptr;
@@ -734,13 +766,26 @@ bool R_dsgraph_structure::RenderItemPreviewTarget(IRenderVisual* model, const Fm
     CHK_DX(RDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, D3DCOLOR_ARGB(transparentBackground ? 0 : 255, black ? 0 : 9, black ? 0 : 10, black ? 0 : 7), 1.f, 0));
 #endif
     Fmatrix world = rotation, projection;
-    const auto& sphere = model->getVisData().sphere;
-    const float radius = _max(sphere.R, 0.01f);
-    const float distance = radius * (3.5f / zoom);
-    world.transform_dir(world.c, sphere.P);
-    world.c.invert();
-    world.c.z += distance;
-    projection.build_projection(deg2rad(40.f), aspect, radius * 0.03f, distance + 2.f * radius);
+    if (icon)
+    {
+        Fbox bounds;
+        bounds.xform(model->getVisData().box, rotation);
+        const auto view = InventoryIconPolicy::FitFrame(_max(.001f, bounds.max.x - bounds.min.x),
+            _max(.001f, bounds.max.y - bounds.min.y), aspect);
+        world.c.set(-.5f * (bounds.min.x + bounds.max.x), -.5f * (bounds.min.y + bounds.max.y),
+            .02f - bounds.min.z);
+        projection.build_projection_ortho(view.width, view.height, .01f, bounds.max.z - bounds.min.z + .03f);
+    }
+    else
+    {
+        const auto& sphere = model->getVisData().sphere;
+        const float radius = _max(sphere.R, 0.01f);
+        const float distance = radius * (3.5f / zoom);
+        world.transform_dir(world.c, sphere.P);
+        world.c.invert();
+        world.c.z += distance;
+        projection.build_projection(deg2rad(40.f), aspect, radius * 0.03f, distance + 2.f * radius);
+    }
     RCache.set_Scissor(nullptr);
     RCache.set_xform_world(world);
     RCache.set_xform_view(Fidentity);
