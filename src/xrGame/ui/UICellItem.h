@@ -34,7 +34,11 @@ protected:
 	Ivector2				m_grid_size;
 	ICustomDrawCellItem*	m_custom_draw;
 	int						m_accelerator;
-	CUIStatic*				m_text; 
+	CUIStatic*			m_text;
+    CUIStatic* m_conceptCaption = nullptr;
+    CUIStatic* m_conceptWarning = nullptr;
+    Fvector2 m_defaultCountPosition{};
+    u32 m_defaultCountColor = 0;
 	CUIStatic*				m_upgrade;
 	Fvector2				m_upgrade_pos;
 	CUIStatic*				m_custom_text;
@@ -51,7 +55,9 @@ public:
 	virtual		bool		OnKeyboardAction				(int dik, EUIMessages keyboard_action);
 	virtual		bool		OnMouseAction					(float x, float y, EUIMessages mouse_action);
 	virtual		void		Draw					();
-	virtual		void		Update					();
+	virtual void					Update					();
+    void LayoutInventoryCard(bool active, float relativeX = 0.f, float relativeY = 0.f,
+                             float width = 0.f, float height = 0.f);
 				void		UpdateCustomMarksAndText();
 	virtual		void		OnAfterChild			(CUIDragDropListEx* parent_list)						{};
 

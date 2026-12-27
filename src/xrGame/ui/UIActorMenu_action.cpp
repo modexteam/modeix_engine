@@ -74,6 +74,7 @@ void CUIActorMenu::OnDragItemOnTrash(CUIDragItem* item, bool b_receive)
 
 bool CUIActorMenu::OnItemDrop(CUICellItem* itm)
 {
+    if (!itm || !CUIDragDropListEx::m_drag_item || !m_pActorInvOwner || !CurrentIItem()) return false;
 	InfoCurItem( nullptr );
 	CUIDragDropListEx*	old_owner		= itm->OwnerList();
 	CUIDragDropListEx*	new_owner		= CUIDragDropListEx::m_drag_item->BackList();

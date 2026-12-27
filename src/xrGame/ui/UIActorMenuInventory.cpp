@@ -687,7 +687,7 @@ bool CUIActorMenu::ToSlot(CUICellItem* itm, bool force_place, u16 slot_id)
 			if (pOutfit && !pOutfit->bIsHelmetAvaliable)
 			{
 				CUIDragDropListEx* helmet_list = GetSlotList(HELMET_SLOT);
-				if (helmet_list->ItemsCount() == 1)
+				if (helmet_list && helmet_list->ItemsCount() == 1)
 				{
 					CUICellItem* helmet_cell = helmet_list->GetItemIdx(0);
 					ToBag(helmet_cell, false);

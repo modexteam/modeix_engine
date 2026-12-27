@@ -108,6 +108,8 @@ protected:
 
 	u8							m_slot_count;
 	CUIWindow* m_inventoryLayout = nullptr;
+    bool m_showingInventoryDropTargets = false;
+    void UpdateInventoryDropTargets();
     CUIStatic* m_healthPercent = nullptr;
     CUIStatic* m_staminaPercent = nullptr;
     CUIStatic* m_conceptWeight = nullptr;

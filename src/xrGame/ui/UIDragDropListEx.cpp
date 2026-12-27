@@ -323,15 +323,36 @@ void CUIDragDropListEx::ClearAll(bool bDestroy, xr_vector<u16> IgnoredItemsIds)
 
 void CUIDragDropListEx::Compact()
 {
-	xrCriticalSectionGuard guard(m_container->csUi);
-	CUIWindow::WINDOW_LIST& wl = m_container->GetChildWndList();
-	ClearAll(false);
+    xrCriticalSectionGuard guard(m_container->csUi);
+    struct Entry { CUICellItem* item; Ivector2 originalPosition; };
+    xr_vector<Entry> entries;
+    for (auto* child : m_container->GetChildWndList())
+    {
+        if (auto* item = child->ui_cast_cell_item())
+            entries.push_back({item, m_container->GetItemPos(item)});
+    }
+    for (auto& entry : entries) m_container->RemoveItem(entry.item, true);
 
-	for (CUIWindow* child : wl)
-	{
-		CUICellItem* itm = child->ui_cast_cell_item();
-		SetItem(itm);
-	}
+    const auto place = [this](CUICellItem* item, Ivector2 position)
+    {
+        m_container->PlaceItemAtPos(item, position);
+        item->SetOwnerList(this);
+    };
+    size_t placed = 0;
+    for (auto& entry : entries)
+    {
+        const auto& size = entry.item->GetGridSize();
+        if (!m_container->HasFreeSpace(size)) break;
+        place(entry.item, m_container->FindFreeCell(size));
+        ++placed;
+    }
+    // A different packing order may not fit in the current capacity. Restore
+    // the previous layout without detaching the children of any stack.
+    if (placed != entries.size())
+    {
+        for (size_t i = 0; i < placed; ++i) m_container->RemoveItem(entries[i].item, true);
+        for (auto& entry : entries) place(entry.item, entry.originalPosition);
+    }
 }
 
 void CUIDragDropListEx::Draw()
@@ -595,7 +616,7 @@ CUICellContainer::~CUICellContainer()
 
 bool CUICellContainer::AddSimilar(CUICellItem* itm)
 {
-	if (!m_pParentDragDropList->IsGrouping())
+	if (!m_pParentDragDropList->IsGrouping() || itm->ChildsCount() != 0)
 	{
 		return false;
 	}
@@ -663,17 +684,20 @@ void CUICellContainer::PlaceItemAtPos(CUICellItem* itm, Ivector2& cell_pos)
 		itm->SetWndSize            ( Fvector2().set( (m_cellSize.x*cs.x),        (m_cellSize.y*cs.y)         )    );    
 	}
 
+    itm->LayoutInventoryCard(false);
     if (m_pParentDragDropList->UsesConceptGrid() && !m_pParentDragDropList->GetVerticalPlacement())
     {
         const auto& original = itm->GetGridSize();
         const float width = float(cs.x * m_cellSize.x + (cs.x - 1) * m_cellSpacing.x);
         const float height = float(cs.y * m_cellSize.y + (cs.y - 1) * m_cellSpacing.y);
         const float aspect = float(original.x) / float(_max(1, original.y)) * UI().get_current_kx();
-        const auto icon = InventoryGridLayout::Fit(width - 8.f, height - 8.f, aspect);
+        const auto icon = InventoryGridLayout::Fit(width - 8.f, height - 36.f, aspect);
         itm->SetWndSize(Fvector2().set(icon.width, icon.height));
-        itm->SetWndPos(Fvector2().set(
-            float((m_cellSize.x + m_cellSpacing.x) * cell_pos.x) + (width - icon.width) * .5f,
-            float((m_cellSize.y + m_cellSpacing.y) * cell_pos.y) + (height - icon.height) * .5f));
+        const float offsetX = (width - icon.width) * .5f;
+        const float offsetY = 16.f + (height - 36.f - icon.height) * .5f;
+        itm->SetWndPos(Fvector2().set(float((m_cellSize.x + m_cellSpacing.x) * cell_pos.x) + offsetX,
+            float((m_cellSize.y + m_cellSpacing.y) * cell_pos.y) + offsetY));
+        itm->LayoutInventoryCard(true, -offsetX, -offsetY, width, height);
     }
 	else if (!m_pParentDragDropList->GetVirtualCells()) {
 		// FX: (Отступ + размер) * позиция грида... Логично
@@ -970,21 +994,15 @@ void CUICellContainer::ClearAll(bool bDestroy, xr_vector<u16> IgnoredItemsIds)
 
 	xrCriticalSectionGuard guard(csUi);
 
-	auto it = m_ChildWndList.rbegin();
-
-	while (it != m_ChildWndList.rend())
-	{
-		CUIWindow* w = *it;
-		CUICellItem* wc = w != nullptr ? w->ui_cast_cell_item() : nullptr;
-		VERIFY(!wc->IsAutoDelete());
-		
-		if (!wc) {
-			++it;
-			continue;
-		}
+    for (size_t index = m_ChildWndList.size(); index > 0; --index)
+    {
+        CUIWindow* w = m_ChildWndList[index - 1];
+        CUICellItem* wc = w ? w->ui_cast_cell_item() : nullptr;
+        if (!wc) continue;
+        VERIFY(!wc->IsAutoDelete());
 
 		bool IsIgnored = false;
-		if (DeepSearch) {
+		if (DeepSearch && wc->m_pData) {
 			u16 ItemId = ((PIItem)(wc->m_pData))->object_id();
 			for (size_t i = 0; i < cnt; i++)
 			{
@@ -1023,7 +1041,6 @@ void CUICellContainer::ClearAll(bool bDestroy, xr_vector<u16> IgnoredItemsIds)
 			}
 		}
 
-		++it;
 	}
 }
 
@@ -1074,6 +1091,12 @@ void CUICellContainer::Draw()
 
 	const Fvector2 pts[6] =		{{0.0f,0.0f},{1.0f,0.0f},{1.0f,1.0f},
 								 {0.0f,0.0f},{1.0f,1.0f},{0.0f,1.0f}};
+    Ivector2 hoverCell = Ivector2().set(-1, -1);
+    if (m_pParentDragDropList->UsesConceptGrid())
+    {
+        const auto cursor = GetUICursor().GetCursorPosition();
+        if (clientArea.in(cursor)) hoverCell = PickCell(cursor);
+    }
 	const float texUSpan = m_isInventoryGridDisabled ? kInventoryCellUSpanGridDisabled : 0.25f;
 	const float texVSpan = 1.0f;
 	const Fvector2 uvs[6] =		{{0.0f,0.0f},{texUSpan,0.0f},{texUSpan,texVSpan},
@@ -1124,6 +1147,7 @@ void CUICellContainer::Draw()
 				}
 			}
 			
+            if (!select_mode && hoverCell.x == cpos.x && hoverCell.y == cpos.y) select_mode = 3;
 			Fvector2			tp;
 			GetTexUVLT			(tp, tgt_cells.x1+x, tgt_cells.y1+y, select_mode);
 

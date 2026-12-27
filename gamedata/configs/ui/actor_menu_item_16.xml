@@ -220,6 +220,13 @@
 		<text x="0" y="0" width="29" height="16" font="letterica16" color="ui_2" align="c" vert_align="c"/>
 	</cell_item_text>
 
+    <concept_cell_caption x="0" y="0" width="68" height="16">
+        <text font="arial_14" r="141" g="141" b="147"/>
+    </concept_cell_caption>
+    <concept_cell_warning x="0" y="0" width="12" height="16">
+        <text font="arial_14" align="c" r="229" g="38" b="47">!</text>
+    </concept_cell_warning>
+
 	<cell_item_mark x="1" y="1" width="12" height="15" stretch="1">
 		<texture a="130">ui_icons_newPDA_perssign_h</texture>
 	</cell_item_mark>

@@ -456,6 +456,8 @@ actor_menu_item.xml	/w/upgrade_info/properties/icon	0	0	20	20	20	20
 actor_menu_item.xml	/w/upgrade_info/properties/text	25	3	235	18	260	21
 actor_menu_item.xml	/w/cell_item_text	1	1	29	16	30	17
 actor_menu_item.xml	/w/cell_item_text/text	0	0	29	16	29	16
+actor_menu_item.xml	/w/concept_cell_caption	0	0	68	16	68	16
+actor_menu_item.xml	/w/concept_cell_warning	0	0	12	16	12	16
 actor_menu_item.xml	/w/cell_item_mark	1	1	15	15	16	16
 actor_menu_item.xml	/w/cell_item_upgrade	1	1	16	16	17	17
 actor_menu_item.xml	/w/cell_item_custom_mark	1	1	13	16	14	17
@@ -549,6 +551,8 @@ actor_menu_item_16.xml	/w/upgrade_info/properties/icon	0	0	16	20	16	20
 actor_menu_item_16.xml	/w/upgrade_info/properties/text	20	3	188	18	208	21
 actor_menu_item_16.xml	/w/cell_item_text	1	1	23	16	24	17
 actor_menu_item_16.xml	/w/cell_item_text/text	0	0	29	16	29	16
+actor_menu_item_16.xml	/w/concept_cell_caption	0	0	68	16	68	16
+actor_menu_item_16.xml	/w/concept_cell_warning	0	0	12	16	12	16
 actor_menu_item_16.xml	/w/cell_item_mark	1	1	12	15	13	16
 actor_menu_item_16.xml	/w/cell_item_upgrade	1	1	13	16	14	17
 actor_menu_item_16.xml	/w/cell_item_custom_mark	1	1	13	16	14	17

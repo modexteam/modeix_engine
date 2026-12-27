@@ -253,11 +253,46 @@ void CUIActorMenu::Show(bool status)
 	m_ActorStateInfo->Show(status);
 }
 
+void CUIActorMenu::UpdateInventoryDropTargets()
+{
+    auto* drag = m_currMenuMode == mmInventory ? CUIDragDropListEx::m_drag_item : nullptr;
+    auto* cell = drag ? drag->ParentItem() : nullptr;
+    auto* source = cell ? cell->OwnerList() : nullptr;
+    auto* item = cell ? static_cast<PIItem>(cell->m_pData) : nullptr;
+    const bool active = m_inventoryLayout && source && item && m_pActorInvOwner;
+    if (!active && !m_showingInventoryDropTargets) return;
+    m_showingInventoryDropTargets = active;
+    const bool allowSlots = active && AllowItemDrops(GetListType(source), iActorSlot);
+    for (u8 index = 1; index <= m_slot_count; ++index)
+    {
+        auto* target = m_pInvList[index];
+        if (!target) continue;
+        u16 slot = NO_ACTIVE_SLOT;
+        bool permitted = allowSlots && source != target && CanSetItemToList(item, target, slot);
+        if (permitted && slot == HELMET_SLOT)
+        {
+            auto* outfit = m_pActorInvOwner->GetOutfit();
+            permitted = !outfit || outfit->bIsHelmetAvaliable;
+        }
+        if (permitted)
+        {
+            auto& inventory = m_pActorInvOwner->inventory();
+            permitted = inventory.CanPutInSlot(item, slot) ||
+                (inventory.ItemFromSlot(slot) && (!inventory.SlotIsPersistent(slot) || slot == DEVICE_SLOT));
+        }
+        if (m_pInvSlotHighlight[index]) m_pInvSlotHighlight[index]->Show(permitted);
+        const auto tint = active && !permitted && source != target ? 0xff85858bu : 0xffffffffu;
+        if (m_slotPlates[index]) m_slotPlates[index]->SetTextureColor(tint);
+        if (m_slotEmptyIcons[index]) m_slotEmptyIcons[index]->SetTextureColor(tint);
+    }
+}
+
 void CUIActorMenu::Draw()
 {
 	//CurrentGameUI()->UIMainIngameWnd->DrawZoneMap();
 	//CurrentGameUI()->UIMainIngameWnd->DrawMainIndicatorsForInventory();
 
+    UpdateInventoryDropTargets();
 	PrepareActorPreview();
 	inherited::Draw	();
 	//m_ActorStateInfo->Draw();
@@ -457,7 +492,7 @@ void CUIActorMenu::SetCurrentItem(CUICellItem* itm)
 
 void CUIActorMenu::InfoCurItem( CUICellItem* cell_item )
 {
-	if ( !cell_item )
+	if (!cell_item || !cell_item->m_pData || !m_pActorInvOwner)
 	{
 		m_ItemInfo->InitItem( nullptr );
 		return;
@@ -471,7 +506,7 @@ void CUIActorMenu::InfoCurItem( CUICellItem* cell_item )
 		compare_item = m_pActorInvOwner->inventory().ItemFromSlot(compare_slot);
 	}
 
-	if(GetMenuMode()==mmTrade)
+	if (GetMenuMode() == mmTrade && m_partner_trade && m_pPartnerInvOwner && current_item->m_pInventory)
 	{
 		CInventoryOwner* item_owner = current_item->m_pInventory->GetOwner() ? current_item->m_pInventory->GetOwner()->cast_inventory_owner() : nullptr;
 		u32 item_price = u32(-1);
@@ -489,7 +524,9 @@ void CUIActorMenu::InfoCurItem( CUICellItem* cell_item )
 			for( u32 j = 0; j < cell_item->ChildsCount(); ++j )
 			{
 				u32 tmp_price	= 0;
-				PIItem jitem	= (PIItem)cell_item->Child(j)->m_pData;
+                auto* child = cell_item->Child(j);
+                PIItem jitem = child ? (PIItem)child->m_pData : nullptr;
+                if (!jitem || !jitem->m_pInventory) continue;
 				CInventoryOwner* ammo_owner = jitem->m_pInventory->GetOwner() ? jitem->m_pInventory->GetOwner()->cast_inventory_owner() : nullptr;
 				if(ammo_owner && ammo_owner==m_pActorInvOwner)
 					tmp_price = m_partner_trade->GetItemPrice(jitem, true);
@@ -515,7 +552,8 @@ void CUIActorMenu::InfoCurItem( CUICellItem* cell_item )
 			m_ItemInfo->InitItem	( cell_item, compare_item, item_price );
 	}
 	else
-		m_ItemInfo->InitItem	( cell_item, compare_item, u32(-1));
+		m_ItemInfo->InitItem(cell_item, compare_item,
+            GetMenuMode() == mmInventory ? current_item->Cost() : u32(-1));
 
 //	m_ItemInfo->InitItem	( current_item, compare_item );
 	float dx_pos = GetWndRect().left;

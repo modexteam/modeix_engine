@@ -41,6 +41,7 @@ CUICellItem::CUICellItem()
 
 CUICellItem::~CUICellItem()
 {
+    if (m_mouse_selected_item == this) m_mouse_selected_item = nullptr;
 	if(m_b_destroy_childs)
 		delete_data	(m_childs);
 
@@ -63,6 +64,23 @@ void CUICellItem::init()
 	AttachChild				( m_text );
 	CUIXmlInit::InitStatic	( uiXml, "cell_item_text", 0, m_text );
 	m_text->Show			( false );
+    m_defaultCountPosition = m_text->GetWndPos();
+    m_defaultCountColor = m_text->TextItemControl()->GetTextColor();
+    CUIXmlInit init;
+    const auto decoration = [&](LPCSTR path) -> CUIStatic*
+    {
+        if (!uiXml.NavigateToNode(path, 0)) return nullptr;
+        auto* widget = new CUIStatic();
+        widget->SetAutoDelete(true);
+        AttachChild(widget);
+        init.InitStatic(uiXml, path, 0, widget);
+        widget->Show(false);
+        widget->Enable(false);
+        return widget;
+    };
+    m_conceptCaption = decoration("concept_cell_caption");
+    if (m_conceptCaption) m_conceptCaption->SetEllipsis(1, 0);
+    m_conceptWarning = decoration("concept_cell_warning");
 
 /*	m_mark					= new CUIStatic();
 	m_mark->SetAutoDelete	( true );
@@ -301,8 +319,34 @@ void CUICellItem::SetOwnerList(CUIDragDropListEx* p)
 	m_pParentList = p;
 }
 
+void CUICellItem::LayoutInventoryCard(bool active, float x, float y, float width, float height)
+{
+    if (m_text)
+    {
+        m_text->SetWndPos(active ? Fvector2().set(x + 3.f, y + 2.f) : m_defaultCountPosition);
+        m_text->SetTextColor(active ? color_argb(255, 229, 38, 47) : m_defaultCountColor);
+    }
+    if (m_conceptCaption)
+    {
+        auto* item = static_cast<PIItem>(m_pData);
+        m_conceptCaption->Show(active && item);
+        if (active && item)
+        {
+            m_conceptCaption->SetWndPos(Fvector2().set(x + 4.f, y + height - 18.f));
+            m_conceptCaption->SetWndSize(Fvector2().set(_max(1.f, width - 8.f), 16.f));
+            m_conceptCaption->SetText(item->NameItem());
+        }
+    }
+    if (m_conceptWarning)
+    {
+        m_conceptWarning->Show(false);
+        if (active) m_conceptWarning->SetWndPos(Fvector2().set(x + width - 15.f, y + 2.f));
+    }
+}
+
 void CUICellItem::UpdateConditionProgressBar()
 {
+    if (m_conceptWarning) m_conceptWarning->Show(false);
 	if (!m_pConditionState)
 		return;
 
@@ -355,6 +399,8 @@ void CUICellItem::UpdateConditionProgressBar()
 			m_pConditionState->SetWndPos(Fvector2().set(x,y));
 			m_pConditionState->SetProgressPos( iCeil( cond * 13.0f ) / 13.0f );
 			m_pConditionState->Show(true);
+            if (m_conceptWarning)
+                m_conceptWarning->Show(m_pParentList->UsesConceptGrid() && !itm->cast_eatable_item() && cond < .3f);
 			return;
 		}
 	}
