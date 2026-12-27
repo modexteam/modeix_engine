@@ -2,7 +2,7 @@
 #include "UIActorMenu.h"
 #include "UICharacterInfo.h"
 #include "UIActorStateInfo.h"
-#include "../../xrUI/Widgets/UITextWnd.h"
+#include "../../xrUI/Widgets/UIStatic.h"
 #include "../../xrEngine/string_table.h"
 #include "../Inventory.h"
 #include "../InventoryOwner.h"

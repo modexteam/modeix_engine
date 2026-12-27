@@ -40,6 +40,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Check inventory include paths
+        shell: bash
+        run: python3 tests/inventory_relative_includes.py
       - name: Test LOD policies and Windows macro compatibility
         shell: bash
         run: |

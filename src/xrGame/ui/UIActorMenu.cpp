@@ -44,7 +44,7 @@
 #include "UIMainIngameWnd.h"
 #include "../trade.h"
 #include "Car.h"
-#include "../xrEngine/string_table.h"
+#include "../../xrEngine/string_table.h"
 
 void CUIActorMenu::SetActor(CInventoryOwner* io)
 {
