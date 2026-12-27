@@ -551,6 +551,7 @@ void CUIActorMenu::InitInventoryContents(CUIDragDropListEx* pBagList)
         const bool inventoryGrid = m_currMenuMode == mmInventory;
         const auto& grid = inventoryGrid ? m_conceptBagGrid : m_legacyBagGrid;
         m_pInventoryBagList->UseConceptGrid(inventoryGrid);
+        m_pInventoryBagList->SetListViewport(grid.viewport);
         m_pInventoryBagList->SetCellSize(grid.cell);
         m_pInventoryBagList->SetCellsSpacing(grid.spacing);
         m_pInventoryBagList->SetStartCellsCapacity(grid.capacity);

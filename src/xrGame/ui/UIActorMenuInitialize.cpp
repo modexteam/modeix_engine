@@ -307,7 +307,9 @@ void CUIActorMenu::Construct()
     if (m_hasConceptBagGrid)
     {
         m_conceptBagGrid = {m_pInventoryBagList->CellSize(), m_pInventoryBagList->CellsSpacing(),
-            m_pInventoryBagList->CellsCapacity()};
+            m_pInventoryBagList->CellsCapacity(), m_pInventoryBagList->GetWndSize()};
+        m_legacyBagGrid.viewport.set(uiXml.ReadAttribFlt("dragdrop_bag", 0, "other_width", m_conceptBagGrid.viewport.x),
+            uiXml.ReadAttribFlt("dragdrop_bag", 0, "other_height", m_conceptBagGrid.viewport.y));
         m_legacyBagGrid.cell.set(uiXml.ReadAttribInt("dragdrop_bag", 0, "other_cell_width", m_conceptBagGrid.cell.x),
             uiXml.ReadAttribInt("dragdrop_bag", 0, "other_cell_height", m_conceptBagGrid.cell.y));
         m_legacyBagGrid.spacing.set(uiXml.ReadAttribInt("dragdrop_bag", 0, "other_cell_sp_x", 0),

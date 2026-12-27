@@ -115,6 +115,7 @@ public:
 			void			SetConditionProgBarVisibility(bool b) {m_bConditionProgBarVisible = b;};
 public:
             void UseConceptGrid(bool enable);
+            void SetListViewport(Fvector2 size);
             bool UsesConceptGrid() const { return m_conceptGrid; }
             bool m_conceptGrid = false;
 			bool m_fitEquipmentIcon = false;

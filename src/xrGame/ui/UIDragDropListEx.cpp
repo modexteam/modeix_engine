@@ -61,6 +61,14 @@ CUIDragDropListEx::~CUIDragDropListEx()
 	delete_data					(m_container);
 }
 
+void CUIDragDropListEx::SetListViewport(Fvector2 size)
+{
+    SetWndSize(size);
+    const auto scrollPos = m_vScrollBar->GetWndPos();
+    m_vScrollBar->SetWndPos(Fvector2().set(size.x - m_vScrollBar->GetWidth(), scrollPos.y));
+    ReinitScroll();
+}
+
 void CUIDragDropListEx::UseConceptGrid(bool enable)
 {
     if (m_conceptGrid == enable) return;
