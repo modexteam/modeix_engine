@@ -1108,7 +1108,7 @@ void CUICellContainer::Draw()
     if (m_pParentDragDropList->UsesConceptGrid())
     {
         const auto cursor = GetUICursor().GetCursorPosition();
-        if (clientArea.in(cursor)) hoverCell = PickCell(cursor);
+        if (clientArea.in(cursor.x, cursor.y)) hoverCell = PickCell(cursor);
     }
 	const float texUSpan = m_isInventoryGridDisabled ? kInventoryCellUSpanGridDisabled : 0.25f;
 	const float texVSpan = 1.0f;
