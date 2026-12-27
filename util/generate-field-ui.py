@@ -182,3 +182,19 @@ save('inventory_segments', segments)
 for state, color in [('e', (229, 38, 47, 255)), ('t', (165, 24, 31, 255)),
                      ('h', (246, 73, 81, 255)), ('d', (42, 36, 40, 255))]:
     save(f'inventory_exit_{state}', Image.new('RGBA', (8, 8), color))
+
+quick_icon = Image.new('RGBA', (64, 64))
+draw = ImageDraw.Draw(quick_icon)
+draw.line([(17, 32), (47, 32)], fill=(85, 85, 92, 255), width=4)
+draw.line([(32, 17), (32, 47)], fill=(85, 85, 92, 255), width=4)
+save('inventory_icon_quick', quick_icon)
+
+silhouette = Image.new('RGBA', (256, 256))
+draw = ImageDraw.Draw(silhouette)
+draw.ellipse((25, 226, 231, 246), outline=(128, 32, 40, 255), width=2)
+draw.polygon([(127, 16), (113, 23), (104, 35), (104, 61), (81, 78),
+              (72, 135), (91, 139), (101, 102), (101, 147), (94, 234),
+              (116, 234), (128, 160), (139, 234), (162, 234), (155, 147),
+              (155, 102), (165, 139), (184, 135), (175, 78), (152, 61),
+              (152, 35), (143, 23)], fill=(43, 43, 48, 255))
+save('inventory_silhouette', silhouette)

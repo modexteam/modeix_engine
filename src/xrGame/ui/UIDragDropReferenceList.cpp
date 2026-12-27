@@ -130,7 +130,7 @@ void CUIDragDropReferenceList::ReloadReferences(CInventoryOwner* pActor)
 	{
 		CUIStatic* ref = m_references[i];
 		LPCSTR item_name = ACTOR_DEFS::g_quick_use_slots[i];
-		if(item_name && xr_strlen(item_name))
+		if (item_name && *item_name && pSettings->section_exist(item_name))
 		{
 			PIItem itm = pActor->inventory().GetAny(item_name);
 			if(itm)
@@ -174,9 +174,13 @@ void CUIDragDropReferenceList::OnItemDBClick(CUIWindow* w, void* pData)
 
 void CUIDragDropReferenceList::OnItemDrop(CUIWindow* w, void* pData)
 {
+    CUICellItem* itm = w ? w->ui_cast_cell_item() : nullptr;
+    if (!itm || !itm->OwnerList() || !m_drag_item)
+    {
+        DestroyDragItem();
+        return;
+    }
 	OnItemSelected(w, pData);
-	CUICellItem* itm = w->ui_cast_cell_item();
-	VERIFY(itm->OwnerList() == itm->OwnerList());
 
 	if (m_f_item_drop && m_f_item_drop(itm))
 	{

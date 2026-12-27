@@ -128,6 +128,18 @@ void CUIActorMenu::Construct()
         for (LPCSTR path : {"new_inventory_layout:quick_card_0", "new_inventory_layout:quick_card_1",
                              "new_inventory_layout:quick_card_2", "new_inventory_layout:quick_card_3"})
             makeReadout(path);
+        for (int index = 0; index != 4; ++index)
+        {
+            string64 path;
+            xr_sprintf(path, "new_inventory_layout:quick_name_%d", index);
+            m_conceptQuickNames[index] = makeReadout(path);
+            if (m_conceptQuickNames[index]) m_conceptQuickNames[index]->SetEllipsis(1, 0);
+            xr_sprintf(path, "new_inventory_layout:quick_key_%d", index);
+            m_conceptQuickKeys[index] = makeReadout(path);
+            if (m_conceptQuickKeys[index]) m_conceptQuickKeys[index]->SetEllipsis(1, 0);
+            xr_sprintf(path, "new_inventory_layout:quick_empty_%d", index);
+            m_conceptQuickEmpty[index] = makeReadout(path);
+        }
         if (uiXml.NavigateToNode("new_inventory_layout:weight_meter", 0))
             m_conceptWeightBar = UIHelper::CreateProgressBar(uiXml, "new_inventory_layout:weight_meter", m_inventoryLayout);
         m_inventoryLayout->Show(false);
@@ -144,6 +156,8 @@ void CUIActorMenu::Construct()
 		m_actorPreviewPanel->AttachChild(m_actorPreviewViewport);
 		xml_init.InitStatic(uiXml, "actor_preview:viewport", 0, m_actorPreviewViewport);
 		m_actorPreviewViewport->TextureOff();
+        if (uiXml.NavigateToNode("actor_preview:fallback", 0))
+            m_actorPreviewFallback = UIHelper::CreateStatic(uiXml, "actor_preview:fallback", m_actorPreviewPanel);
 		if (uiXml.NavigateToNode("actor_preview:orbit_hint", 0))
 			UIHelper::CreateStatic(uiXml, "actor_preview:orbit_hint", m_actorPreviewPanel);
 		m_actorPreviewPanel->Show(false);
@@ -699,7 +713,15 @@ void CUIActorMenu::UpdateButtonsLayout()
 		m_exit_button->SetWndPos(btn_exit_pos);
 	}
 
-	string32 tmp;
+    const LPCSTR hotkeys[] = {"quick_use_str_1", "quick_use_str_2", "quick_use_str_3", "quick_use_str_4"};
+    CUITextWnd* legacyKeys[] = {m_QuickSlot1, m_QuickSlot2, m_QuickSlot3, m_QuickSlot4};
+    for (int index = 0; index != 4; ++index)
+    {
+        if (m_conceptQuickKeys[index]) m_conceptQuickKeys[index]->SetTextST(hotkeys[index]);
+        if (legacyKeys[index] && m_conceptQuickKeys[index])
+            legacyKeys[index]->Show(GetMenuMode() != mmInventory);
+    }
+	string32 tmp{};
 	LPCSTR str = g_pStringTable->translate("quick_use_str_1").c_str();
 	strncpy_s(tmp, sizeof(tmp), str, 3);
 	if(tmp[2]==',')

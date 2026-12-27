@@ -110,6 +110,10 @@ protected:
 	CUIWindow* m_inventoryLayout = nullptr;
     bool m_showingInventoryDropTargets = false;
     void UpdateInventoryDropTargets();
+    CUIStatic* m_conceptQuickNames[4]{};
+    CUIStatic* m_conceptQuickKeys[4]{};
+    CUIStatic* m_conceptQuickEmpty[4]{};
+    void UpdateInventoryQuickCards();
     CUIStatic* m_healthPercent = nullptr;
     CUIStatic* m_staminaPercent = nullptr;
     CUIStatic* m_conceptWeight = nullptr;
@@ -208,6 +212,7 @@ protected:
 	void PrepareActorPreview();
 	CUIStatic* m_actorPreviewPanel = nullptr;
 	CUIStatic* m_actorPreviewViewport = nullptr;
+    CUIStatic* m_actorPreviewFallback = nullptr;
 	bool m_actorPreviewTextureReady = false;
 	bool m_actorPreviewDragging = false;
 	float m_actorPreviewDragX = 0.f;

@@ -68,11 +68,24 @@
         <quick_card_2 x="857" y="616" width="61" height="80" stretch="1"><texture>ui\modeix_inventory_card</texture></quick_card_2>
         <quick_card_3 x="931" y="616" width="61" height="80" stretch="1"><texture>ui\modeix_inventory_card</texture></quick_card_3>
         <portrait_frame x="18" y="68" width="58" height="58" stretch="1"><texture>ui\modeix_inventory_card</texture></portrait_frame>
+        <quick_key_0 x="713" y="619" width="53" height="16"><text font="modeix_inv_12" r="229" g="38" b="47"/></quick_key_0>
+        <quick_name_0 x="712" y="681" width="55" height="14"><text font="modeix_inv_12" align="c" r="141" g="141" b="147"/></quick_name_0>
+        <quick_empty_0 x="729" y="650" width="20" height="20" stretch="1"><texture>ui\modeix_inventory_icon_quick</texture></quick_empty_0>
+        <quick_key_1 x="787" y="619" width="53" height="16"><text font="modeix_inv_12" r="229" g="38" b="47"/></quick_key_1>
+        <quick_name_1 x="786" y="681" width="55" height="14"><text font="modeix_inv_12" align="c" r="141" g="141" b="147"/></quick_name_1>
+        <quick_empty_1 x="803" y="650" width="20" height="20" stretch="1"><texture>ui\modeix_inventory_icon_quick</texture></quick_empty_1>
+        <quick_key_2 x="861" y="619" width="53" height="16"><text font="modeix_inv_12" r="229" g="38" b="47"/></quick_key_2>
+        <quick_name_2 x="860" y="681" width="55" height="14"><text font="modeix_inv_12" align="c" r="141" g="141" b="147"/></quick_name_2>
+        <quick_empty_2 x="877" y="650" width="20" height="20" stretch="1"><texture>ui\modeix_inventory_icon_quick</texture></quick_empty_2>
+        <quick_key_3 x="935" y="619" width="53" height="16"><text font="modeix_inv_12" r="229" g="38" b="47"/></quick_key_3>
+        <quick_name_3 x="934" y="681" width="55" height="14"><text font="modeix_inv_12" align="c" r="141" g="141" b="147"/></quick_name_3>
+        <quick_empty_3 x="951" y="650" width="20" height="20" stretch="1"><texture>ui\modeix_inventory_icon_quick</texture></quick_empty_3>
     </new_inventory_layout>
 
     <actor_preview x="350" y="164" width="324" height="272" stretch="1">
         <texture>ui\modeix_inventory_card</texture>
         <viewport x="1" y="1" width="322" height="270" stretch="1"/>
+        <fallback x="54" y="23" width="216" height="240" stretch="1"><texture>ui\modeix_inventory_silhouette</texture></fallback>
     </actor_preview>
 
     <!-- Player Information -->

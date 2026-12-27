@@ -120,6 +120,7 @@ def validate_inventory(xml):
     separated(alternate)
     inside(at(layout, 'portrait_frame'), alternate['icon'].move(box(character).x, box(character).y), 'portrait')
     inside(at(xml, 'actor_preview').local(), at(xml, 'actor_preview/viewport'), 'character viewport')
+    inside(at(xml, 'actor_preview/viewport'), at(xml, 'actor_preview/fallback'), 'preview fallback')
     state = xml.find('actor_state_info')
     sensors = ['fire_sensor', 'shock_sensor', 'wound_sensor', 'acid_sensor',
                'radia_sensor', 'psi_sensor', 'fire_wound_sensor', 'power_sensor']
@@ -171,6 +172,7 @@ def validate_inventory(xml):
     inside(panel['equipment_back'], box(quick), 'quick use slots')
     row(layout, [f'quick_card_{i}' for i in range(total)], panel['equipment_back'])
     for i in range(total):
+        row(layout, [f'quick_key_{i}', f'quick_name_{i}', f'quick_empty_{i}'], at(layout, f'quick_card_{i}'))
         inside(at(layout, f'quick_card_{i}'), Rect(box(quick).x + i * (width + spacing),
             box(quick).y, Decimal(width), box(quick).height), f'quick hit area {i}')
 

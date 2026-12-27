@@ -3,6 +3,7 @@
 #include "UIActorStateInfo.h"
 #include "../Actor.h"
 #include "../ActorCondition.h"
+#include "../actor_defs.h"
 #include "../../Include/xrRender/Kinematics.h"
 #include "UIGameSP.h"
 #include "../Inventory.h"
@@ -287,12 +288,30 @@ void CUIActorMenu::UpdateInventoryDropTargets()
     }
 }
 
+void CUIActorMenu::UpdateInventoryQuickCards()
+{
+    if (m_currMenuMode != mmInventory || !m_pQuickSlot) return;
+    for (int index = 0; index != 4; ++index)
+    {
+        const char* section = ACTOR_DEFS::g_quick_use_slots[index];
+        const bool assigned = *section && pSettings->section_exist(section);
+        if (auto* name = m_conceptQuickNames[index])
+        {
+            LPCSTR id = assigned ? READ_IF_EXISTS(pSettings, r_string, section, "inv_name", nullptr) : nullptr;
+            const auto text = g_pStringTable->translate(id ? id : "st_modeix_slot_empty");
+            if (!name->GetText() || xr_strcmp(name->GetText(), text.c_str()) != 0) name->SetText(text.c_str());
+        }
+        if (m_conceptQuickEmpty[index]) m_conceptQuickEmpty[index]->Show(!assigned);
+    }
+}
+
 void CUIActorMenu::Draw()
 {
 	//CurrentGameUI()->UIMainIngameWnd->DrawZoneMap();
 	//CurrentGameUI()->UIMainIngameWnd->DrawMainIndicatorsForInventory();
 
     UpdateInventoryDropTargets();
+    UpdateInventoryQuickCards();
 	PrepareActorPreview();
 	inherited::Draw	();
 	//m_ActorStateInfo->Draw();
@@ -1223,9 +1242,12 @@ void CUIActorMenu::PrepareActorPreview()
 {
     if (!m_actorPreviewPanel)
         return;
-    m_actorPreviewPanel->Show(false);
-    if (m_currMenuMode != mmInventory || !m_pActorInvOwner ||
-        !::Render->SupportsItemPreview())
+    const bool visible = m_currMenuMode == mmInventory && m_pActorInvOwner;
+    m_actorPreviewPanel->Show(visible && m_actorPreviewFallback);
+    m_actorPreviewPanel->Enable(false);
+    if (m_actorPreviewFallback) m_actorPreviewFallback->Show(true);
+    m_actorPreviewViewport->Show(false);
+    if (!visible || !::Render->SupportsItemPreview())
         return;
     auto* object = m_pActorInvOwner->cast_game_object();
     auto* actor = object ? object->cast_actor() : nullptr;
@@ -1262,13 +1284,15 @@ void CUIActorMenu::PrepareActorPreview()
         m_actorPreviewTextureReady = true;
     }
     // The panel is drawn by the normal child pass, below the properties box.
-    m_actorPreviewPanel->Show(rendered);
+    m_actorPreviewPanel->Show(rendered || m_actorPreviewFallback);
+    m_actorPreviewViewport->Show(rendered);
+    if (m_actorPreviewFallback) m_actorPreviewFallback->Show(!rendered);
     m_actorPreviewPanel->Enable(false);
 }
 
 bool CUIActorMenu::ActorPreviewMouse(EUIMessages action)
 {
-    if (m_currMenuMode != mmInventory || !m_actorPreviewPanel || !m_actorPreviewPanel->IsShown() ||
+    if (m_currMenuMode != mmInventory || !m_actorPreviewPanel || !m_actorPreviewViewport->IsShown() ||
         CUIDragDropListEx::m_drag_item || m_UIPropertiesBox->IsShown())
     {
         m_actorPreviewDragging = false;
