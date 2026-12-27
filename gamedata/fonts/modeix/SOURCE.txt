@@ -1,0 +1,5 @@
+IBM Plex Sans Condensed Regular (400), SemiBold (600)
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex".
+Upstream: https://github.com/IBM/plex/tree/8b06138d4db20ddf4436d25717e9e6fe0be7ed7f/packages/plex-sans-condensed
+Files from fonts/complete/ttf, distributed unmodified (filenames adapted for the game).
+See OFL.txt for the SIL Open Font License 1.1 terms.

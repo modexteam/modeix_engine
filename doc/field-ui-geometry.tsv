@@ -50,6 +50,7 @@ actor_menu.xml	/w/new_inventory_layout/quick_card_0	709	616	61	80	770	696
 actor_menu.xml	/w/new_inventory_layout/quick_card_1	783	616	61	80	844	696
 actor_menu.xml	/w/new_inventory_layout/quick_card_2	857	616	61	80	918	696
 actor_menu.xml	/w/new_inventory_layout/quick_card_3	931	616	61	80	992	696
+actor_menu.xml	/w/new_inventory_layout/portrait_frame	18	68	58	58	76	126
 actor_menu.xml	/w/actor_preview	350	164	324	272	674	436
 actor_menu.xml	/w/actor_preview/viewport	1	1	322	270	323	271
 actor_menu.xml	/w/actor_ch_info	18	68	310	89	328	157
@@ -252,6 +253,7 @@ actor_menu_16.xml	/w/new_inventory_layout/quick_card_0	700	616	53	80	753	696
 actor_menu_16.xml	/w/new_inventory_layout/quick_card_1	765	616	53	80	818	696
 actor_menu_16.xml	/w/new_inventory_layout/quick_card_2	830	616	53	80	883	696
 actor_menu_16.xml	/w/new_inventory_layout/quick_card_3	895	616	53	80	948	696
+actor_menu_16.xml	/w/new_inventory_layout/portrait_frame	18	68	44	58	62	126
 actor_menu_16.xml	/w/actor_preview	350	164	324	272	674	436
 actor_menu_16.xml	/w/actor_preview/viewport	1	1	322	270	323	271
 actor_menu_16.xml	/w/actor_ch_info	18	68	257	89	275	157

@@ -124,6 +124,7 @@ void CUIActorMenu::Construct()
         makeReadout("new_inventory_layout:protection_heading");
         makeReadout("new_inventory_layout:protection_mark");
         makeReadout("new_inventory_layout:protection_rule");
+        makeReadout("new_inventory_layout:portrait_frame");
         for (LPCSTR path : {"new_inventory_layout:quick_card_0", "new_inventory_layout:quick_card_1",
                              "new_inventory_layout:quick_card_2", "new_inventory_layout:quick_card_3"})
             makeReadout(path);
@@ -157,6 +158,7 @@ void CUIActorMenu::Construct()
 	m_ActorCharacterInfo->SetAutoDelete	(true);
 	AttachChild							(m_ActorCharacterInfo);
 	m_ActorCharacterInfo->InitCharacterInfo(&uiXml, "actor_ch_info");
+    m_ActorCharacterInfo->ReadInventoryGeometry(uiXml, "actor_ch_info");
 	m_inventoryActorCardPos = m_ActorCharacterInfo->GetWndPos();
     m_legacyActorCardPos.set(uiXml.ReadAttribFlt("actor_ch_info", 0, "other_x", m_inventoryActorCardPos.x),
         uiXml.ReadAttribFlt("actor_ch_info", 0, "other_y", m_inventoryActorCardPos.y));

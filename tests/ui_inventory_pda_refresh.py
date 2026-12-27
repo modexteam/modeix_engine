@@ -60,3 +60,29 @@ for suffix, pda_origin in (('', 0), ('_16', 102)):
     for state in ('e', 'h', 't'):
         texture(pda.findtext(f'close_button/texture_{state}'))
 print('Fullscreen inventory and PDA layouts, textures and tab spacing verified')
+
+# Inventory fonts are shipped as shared files; older UI families remain language-local.
+from struct import unpack_from
+for name, expected_weight in (('regular', 400), ('semibold', 600)):
+    font = (assets / f'fonts/modeix/plex-{name}.ttf').read_bytes()
+    signature, count = unpack_from('>4sH', font)
+    assert signature == b'\0\1\0\0'
+    tables = {}
+    for index in range(count):
+        tag, _, offset, length = unpack_from('>4sIII', font, 12 + 16 * index)
+        assert offset + length <= len(font)
+        tables[tag] = offset
+    assert unpack_from('>H', font, tables[b'OS/2'] + 4)[0] == expected_weight
+    cmap = tables[b'cmap']
+    maps = unpack_from('>H', font, cmap + 2)[0]
+    ranges = []
+    for index in range(maps):
+        _, _, offset = unpack_from('>HHI', font, cmap + 4 + 8 * index)
+        table = cmap + offset
+        if unpack_from('>H', font, table)[0] == 4:
+            segments = unpack_from('>H', font, table + 6)[0] // 2
+            ends = unpack_from(f'>{segments}H', font, table + 14)
+            starts = unpack_from(f'>{segments}H', font, table + 16 + 2 * segments)
+            ranges.extend(zip(starts, ends))
+    assert all(any(start <= ord(ch) <= end for start, end in ranges) for ch in 'AaЯяЁё'), name
+assert 'SIL OPEN FONT LICENSE' in (assets / 'fonts/modeix/OFL.txt').read_text(encoding='utf-8')

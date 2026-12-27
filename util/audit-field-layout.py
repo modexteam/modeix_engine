@@ -109,6 +109,16 @@ def validate_inventory(xml):
     row(xml.find('actor_ch_info'),
         ['community_caption', 'community_static', 'rank_caption', 'rank_static',
          'reputation_caption', 'reputation_static'], at(xml, 'actor_ch_info').local())
+    character = xml.find('actor_ch_info')
+    alternate = {}
+    for child in character:
+        if child.get('inventory_x') is not None:
+            alternate[child.tag] = Rect(*(Decimal(child.get(f'inventory_{key}')) for key in GEOMETRY))
+    assert len(alternate) == 8
+    for name, rect in alternate.items():
+        inside(box(character).local(), rect, name)
+    separated(alternate)
+    inside(at(layout, 'portrait_frame'), alternate['icon'].move(box(character).x, box(character).y), 'portrait')
     inside(at(xml, 'actor_preview').local(), at(xml, 'actor_preview/viewport'), 'character viewport')
     state = xml.find('actor_state_info')
     sensors = ['fire_sensor', 'shock_sensor', 'wound_sensor', 'acid_sensor',

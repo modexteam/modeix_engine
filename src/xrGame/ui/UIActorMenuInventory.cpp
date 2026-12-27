@@ -78,6 +78,7 @@ void CUIActorMenu::InitInventoryMode()
         m_inventoryLayout->Show(true);
         m_inventoryLayout->Enable(false);
         m_ActorCharacterInfo->SetWndPos(m_inventoryActorCardPos);
+        m_ActorCharacterInfo->UseInventoryGeometry(true);
         m_ActorMoney->SetWndPos(m_inventoryActorMoneyPos);
         m_ActorStateInfo->SetWndPos(m_inventoryActorStatePos);
         m_ActorStateInfo->Show(IsShown());
@@ -129,6 +130,7 @@ void CUIActorMenu::DeInitInventoryMode()
     {
         m_inventoryLayout->Show(false);
         m_ActorCharacterInfo->SetWndPos(m_legacyActorCardPos);
+        m_ActorCharacterInfo->UseInventoryGeometry(false);
         m_ActorMoney->SetWndPos(m_legacyActorMoneyPos);
         m_ActorStateInfo->SetWndPos(m_legacyActorStatePos);
         m_ActorStateInfo->Show(IsShown());

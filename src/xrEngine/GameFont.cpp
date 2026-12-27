@@ -164,7 +164,8 @@ void CGameFont::Initialize2(const char* name, const char* shader, const char* st
 
 	auto ppi = int(25.4f * sqrt(Hpx * Hpx + Wpx * Wpx) / sqrt(Hmm * Hmm + Wmm * Wmm));
 
-	auto res_scale = is_res_depend ? float(Device.TargetHeight) / 900.0f : 1.0f;
+    const float referenceHeight = READ_IF_EXISTS(pSettings, r_float, Name, "reference_height", 900.f);
+	auto res_scale = is_res_depend ? float(Device.TargetHeight) / _max(1.f, referenceHeight) : 1.0f;
 	auto ppi_scale = is_dpi_depend ? float(ppi) / 92.0f : 1.0f;
 
 	auto fHeight = float(size * res_scale * ppi_scale);
@@ -176,6 +177,12 @@ void CGameFont::Initialize2(const char* name, const char* shader, const char* st
 	FS.update_path(FullPath, _game_fonts_, NameWithExt.c_str());
 
 	IReader* FontFile = FS.r_open(FullPath);
+    if (!FontFile && READ_IF_EXISTS(pSettings, r_bool, Name, "shared_font", false))
+    {
+        NameWithExt.assign(name).append(".ttf");
+        FS.update_path(FullPath, _game_fonts_, NameWithExt.c_str());
+        FontFile = FS.r_open(FullPath);
+    }
 	if (FontFile == nullptr)
 	{
 		Msg("! Can't open font file %s", name);

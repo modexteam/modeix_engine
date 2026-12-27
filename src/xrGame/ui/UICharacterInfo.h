@@ -57,6 +57,9 @@ protected:
 		eMaxCaption
 	};
 	CUIStatic*			m_icons[eMaxCaption];
+    Frect m_inventoryRect[eMaxCaption]{};
+    Frect m_defaultRect[eMaxCaption]{};
+    bool m_hasInventoryRect[eMaxCaption]{};
 	shared_str			m_texture_name;
 	u32					m_deadbody_color;
 
@@ -70,6 +73,8 @@ public:
 	void				Init_StrInfoItem		(CUIXml& xml_doc, LPCSTR item_str, UIItemType type);
 	void				Init_IconInfoItem		(CUIXml& xml_doc, LPCSTR item_str, UIItemType type);
 
+    void ReadInventoryGeometry(CUIXml& xml, LPCSTR path);
+    void UseInventoryGeometry(bool active);
 	void InitCharacter(u16 id, CSE_ALifeTraderAbstract& trader);
 	void SetCharacterProfile(u16 id, LPCSTR name, const CCharacterInfo& info);
 	//void				InitCharacter			(u16 id);

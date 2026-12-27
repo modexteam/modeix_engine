@@ -150,6 +150,44 @@ void CUICharacterInfo::InitCharacterInfo(CUIXml* xml_doc, LPCSTR node_str)
 	xml_doc->SetLocalRoot		(stored_root);
 }
 
+void CUICharacterInfo::ReadInventoryGeometry(CUIXml& xml, LPCSTR path)
+{
+    struct Entry { UIItemType type; LPCSTR xmlName; };
+    const Entry entries[] = {{eIcon, "icon"}, {eName, "name_static"},
+        {eCommunity, "community_static"}, {eCommunityCaption, "community_caption"},
+        {eRank, "rank_static"}, {eRankCaption, "rank_caption"},
+        {eReputation, "reputation_static"}, {eReputationCaption, "reputation_caption"}};
+    for (const auto& entry : entries)
+    {
+        const auto type = entry.type;
+        auto* widget = m_icons[type];
+        if (!widget) continue;
+        xr_string node = path;
+        node += ':';
+        node += entry.xmlName;
+        const float x = xml.ReadAttribFlt(node.c_str(), 0, "inventory_x", -1.f);
+        if (x < 0.f) continue;
+        const auto pos = widget->GetWndPos();
+        const auto size = widget->GetWndSize();
+        const float y = xml.ReadAttribFlt(node.c_str(), 0, "inventory_y", pos.y);
+        const float w = xml.ReadAttribFlt(node.c_str(), 0, "inventory_width", size.x);
+        const float h = xml.ReadAttribFlt(node.c_str(), 0, "inventory_height", size.y);
+        m_defaultRect[type].set(pos.x, pos.y, pos.x + size.x, pos.y + size.y);
+        m_inventoryRect[type].set(x, y, x + w, y + h);
+        m_hasInventoryRect[type] = true;
+    }
+}
+
+void CUICharacterInfo::UseInventoryGeometry(bool active)
+{
+    for (int type = 0; type < eMaxCaption; ++type)
+    {
+        if (!m_hasInventoryRect[type]) continue;
+        m_icons[type]->SetWndRect(active ? m_inventoryRect[type] : m_defaultRect[type]);
+        if (type != eIcon) m_icons[type]->SetEllipsis(active ? 1 : 0, 0);
+    }
+}
+
 void CUICharacterInfo::InitCharacter(CInventoryOwner* invOwner)
 {
 	SetCharacterProfile(invOwner->object_id(), invOwner->Name(), invOwner->CharacterInfo());
