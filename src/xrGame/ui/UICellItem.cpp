@@ -384,7 +384,7 @@ void CUICellItem::SetOwnerList(CUIDragDropListEx* p)
 void CUICellItem::LayoutInventoryCard(bool active, float x, float y, float width, float height)
 {
     m_cardFocus = active;
-    m_cardFocusRect.set(relativeX, relativeY, relativeX + width, relativeY + height);
+    m_cardFocusRect.set(x, y, x + width, y + height);
     if (m_text)
     {
         m_text->SetWndPos(active ? Fvector2().set(x + 3.f, y + 2.f) : m_defaultCountPosition);
