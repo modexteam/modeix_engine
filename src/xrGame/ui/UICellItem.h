@@ -37,6 +37,9 @@ protected:
 	CUIStatic*			m_text;
     CUIStatic* m_conceptCaption = nullptr;
     CUIStatic* m_conceptWarning = nullptr;
+    CUIStatic* m_modelIcon = nullptr;
+    shared_str m_modelIconTexture;
+    u32 m_modelIconFrame = u32(-1);
     Fvector2 m_defaultCountPosition{};
     u32 m_defaultCountColor = 0;
 	CUIStatic*				m_upgrade;
@@ -56,6 +59,8 @@ public:
 	virtual		bool		OnMouseAction					(float x, float y, EUIMessages mouse_action);
 	virtual		void		Draw					();
 	virtual void					Update					();
+    void PrepareModelIcon(LPCSTR model);
+    void DrawTexture() override;
     void LayoutInventoryCard(bool active, float relativeX = 0.f, float relativeY = 0.f,
                              float width = 0.f, float height = 0.f);
 				void		UpdateCustomMarksAndText();

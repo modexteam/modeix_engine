@@ -534,7 +534,7 @@ void	R_dsgraph_structure::r_dsgraph_render_R1_box	(IRender_Sector* _S, Fbox& BB,
 }
 
 
-void R_dsgraph_structure::RenderItemPreviewVisual(dxRender_Visual* visual, u32 lighting)
+bool R_dsgraph_structure::RenderItemPreviewVisual(dxRender_Visual* visual, u32 lighting)
 {
     switch (visual->getType())
     {
@@ -544,28 +544,31 @@ void R_dsgraph_structure::RenderItemPreviewVisual(dxRender_Visual* visual, u32 l
             kinematics->CalculateBones();
         [[fallthrough]];
     case MT_HIERRARHY:
-        for (auto* child : static_cast<FHierrarhyVisual*>(visual)->children)
-            RenderItemPreviewVisual(child, lighting);
-        return;
+        {
+            bool drawn = false;
+            for (auto* child : static_cast<FHierrarhyVisual*>(visual)->children)
+                drawn = RenderItemPreviewVisual(child, lighting) || drawn;
+            return drawn;
+        }
     default:
         break;
     }
 
     if (!visual->shader._get())
-        return;
+        return false;
     const auto* element = visual->shader->E[0]._get();
     if (!element || element->passes.empty())
-        return;
+        return false;
     const auto* textures = element->passes[0]->T._get();
     if (!textures || textures->empty() || !textures->front().second._get())
-        return;
+        return false;
     const shared_str name = textures->front().second->cName;
     if (!*name || !strncmp(*name, "$user$", 6))
-        return; // Skip live screens and other scene-dependent layers.
+        return false; // Skip live screens and other scene-dependent layers.
 
     const auto* skin = dynamic_cast<const CSkeletonX*>(visual);
     if (!skin && visual->getType() != MT_NORMAL && visual->getType() != MT_PROGRESSIVE)
-        return;
+        return false;
     const int skinning = skin ? skin->PreviewSkinningMode() : -1;
     static constexpr const char* presets[] = {"item_inspect_unlit", "item_inspect", "item_inspect_studio"};
     auto& material = itemPreviewMaterials[lighting][{skinning, name}];
@@ -577,12 +580,13 @@ void R_dsgraph_structure::RenderItemPreviewVisual(dxRender_Visual* visual, u32 l
         Engine.External.SetSkinningMode(previousSkinning);
     }
     if (!material._get() || !material->E[0]._get())
-        return;
+        return false;
     const Fmatrix world = RCache.get_xform_world();
     RCache.set_Element(material->E[0]);
     RCache.set_CullMode(CULL_NONE);
     visual->Render(1.f);
     RCache.set_xform_world(world); // Rigid skinned meshes can change it.
+    return true;
 }
 
 void* R_dsgraph_structure::ItemPreviewTextureForEditor() const
@@ -598,6 +602,76 @@ void* R_dsgraph_structure::ItemPreviewTextureForEditor() const
 bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom,
     float aspect, IRenderVisual* attachment, const Fmatrix* attachmentTransform, ItemPreviewScene scene)
 {
+    return RenderItemPreviewTarget(model, rotation, zoom, aspect, attachment, attachmentTransform,
+        scene, itemPreviewColor, false);
+}
+
+LPCSTR R_dsgraph_structure::PrepareInventoryIcon(LPCSTR model, int aspectBucket)
+{
+    if (!model || !*model || aspectBucket < 2 || aspectBucket > 24)
+        return nullptr;
+    InventoryIconTile* destination = nullptr;
+    for (auto& tile : inventoryIcons)
+    {
+        if (tile.model.size() && tile.aspectBucket == aspectBucket && !xr_strcmp(*tile.model, model))
+        {
+            tile.lastUse = Device.dwFrame;
+            if (tile.unavailable) return nullptr;
+            if (tile.ready && tile.color._get() && tile.color->pRT)
+                return *tile.color->cName;
+            destination = &tile;
+            break;
+        }
+        if (!destination || !tile.model.size() || (destination->model.size() &&
+            Device.dwFrame - tile.lastUse > Device.dwFrame - destination->lastUse))
+            destination = &tile;
+    }
+    // Never overwrite a tile promised to another cell earlier in this frame.
+    if (!destination || (destination->model.size() && destination->ready && destination->lastUse == Device.dwFrame))
+        return nullptr;
+    if (inventoryIconBudgetFrame != Device.dwFrame)
+    {
+        inventoryIconBudgetFrame = Device.dwFrame;
+        inventoryIconJobs = 0;
+    }
+    if (inventoryIconJobs >= 2)
+        return nullptr;
+    ++inventoryIconJobs;
+    destination->model = model;
+    destination->aspectBucket = aspectBucket;
+    destination->lastUse = Device.dwFrame;
+    destination->ready = false;
+    destination->unavailable = true;
+    string_path path;
+    if (!FS.exist(path, "$game_meshes$", model) && !FS.exist(path, "$game_meshes$", model, ".ogf"))
+        return nullptr;
+    auto* visual = ::Render->model_Create(model);
+    if (!visual)
+        return nullptr;
+    if (!destination->color._get())
+    {
+        string64 name;
+        xr_sprintf(name, "$user$inventory_icon_%u", u32(destination - inventoryIcons));
+#ifdef USE_DX11
+        destination->color.create(name, 128, 128, DxgiFormat::DXGI_FORMAT_R8G8B8A8_UNORM);
+#else
+        destination->color.create(name, 128, 128, D3DFMT_A8R8G8B8);
+#endif
+    }
+    Fmatrix rotation;
+    rotation.setHPB(-0.55f, 0.22f, -0.10f);
+    const float aspect = float(aspectBucket) / 8.f;
+    destination->ready = destination->color._get() && RenderItemPreviewTarget(visual, rotation,
+        _min(.94f, .94f / aspect), aspect, nullptr, nullptr, ItemPreviewScene::Inspect, destination->color, true);
+    destination->unavailable = !destination->ready;
+    ::Render->model_Delete(visual);
+    return destination->ready ? *destination->color->cName : nullptr;
+}
+
+bool R_dsgraph_structure::RenderItemPreviewTarget(IRenderVisual* model, const Fmatrix& rotation, float zoom,
+    float aspect, IRenderVisual* attachment, const Fmatrix* attachmentTransform, ItemPreviewScene scene,
+    ref_rt& color, bool icon)
+{
     extern u32 ps_item_inspect_lighting, ps_actor_preview_lighting;
     const auto preset = scene == ItemPreviewScene::Actor ? ps_actor_preview_lighting : ps_item_inspect_lighting;
     const u32 lighting = preset <= 2 ? preset : 1;
@@ -605,22 +679,23 @@ bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix&
     const bool black = scene == ItemPreviewScene::Actor;
     if (!model)
         return false;
-    constexpr u32 width = 720, height = 360;
+    const u32 width = icon ? 128 : 720, height = icon ? 128 : 360;
+    auto& depth = icon ? inventoryIconDepth : itemPreviewDepth;
 #ifdef USE_DX11
-    if (!itemPreviewColor._get())
-        itemPreviewColor.create("$user$item_inspect", width, height, DxgiFormat::DXGI_FORMAT_R8G8B8A8_UNORM);
-    if (!itemPreviewDepth._get())
-        itemPreviewDepth.create("$user$item_inspect_depth", width, height, DxgiFormat::DXGI_FORMAT_R24G8_TYPELESS);
-    if (!itemPreviewDepth._get() || !itemPreviewDepth->pZRT)
+    if (!color._get())
+        color.create("$user$item_inspect", width, height, DxgiFormat::DXGI_FORMAT_R8G8B8A8_UNORM);
+    if (!depth._get())
+        depth.create(icon ? "$user$inventory_icon_depth" : "$user$item_inspect_depth", width, height, DxgiFormat::DXGI_FORMAT_R24G8_TYPELESS);
+    if (!depth._get() || !depth->pZRT)
         return false;
 #else
-    if (!itemPreviewColor._get())
-        itemPreviewColor.create("$user$item_inspect", width, height, D3DFMT_A8R8G8B8);
-    if (!itemPreviewDepth && FAILED(RDevice->CreateDepthStencilSurface(width, height, D3DFMT_D24S8,
-        D3DMULTISAMPLE_NONE, 0, TRUE, &itemPreviewDepth, nullptr)))
+    if (!color._get())
+        color.create("$user$item_inspect", width, height, D3DFMT_A8R8G8B8);
+    if (!depth && FAILED(RDevice->CreateDepthStencilSurface(width, height, D3DFMT_D24S8,
+        D3DMULTISAMPLE_NONE, 0, TRUE, &depth, nullptr)))
         return false;
 #endif
-    if (!itemPreviewColor._get() || !itemPreviewColor->pRT)
+    if (!color._get() || !color->pRT)
         return false;
     const Fmatrix oldWorld = RCache.get_xform_world();
     const Fmatrix oldView = RCache.get_xform_view();
@@ -641,18 +716,18 @@ bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix&
     D3D_VIEWPORT oldViewport{};
     UINT viewportCount = 1;
     RContext->RSGetViewports(&viewportCount, &oldViewport);
-    RCache.set_RT(itemPreviewColor->pRT);
-    RCache.set_ZB(itemPreviewDepth->pZRT);
+    RCache.set_RT(color->pRT);
+    RCache.set_ZB(depth->pZRT);
     const D3D_VIEWPORT viewport{0.f, 0.f, float(width), float(height), 0.f, 1.f};
     RContext->RSSetViewports(1, &viewport);
     const float background[] = {black ? 0.f : .035f, black ? 0.f : .038f, black ? 0.f : .028f, transparentBackground ? 0.f : 1.f};
-    RContext->ClearRenderTargetView(itemPreviewColor->pRT, background);
-    RContext->ClearDepthStencilView(itemPreviewDepth->pZRT, D3D_CLEAR_DEPTH, 1.f, 0);
+    RContext->ClearRenderTargetView(color->pRT, background);
+    RContext->ClearDepthStencilView(depth->pZRT, D3D_CLEAR_DEPTH, 1.f, 0);
 #else
     D3DVIEWPORT9 oldViewport{};
     CHK_DX(RDevice->GetViewport(&oldViewport));
-    RCache.set_RT(itemPreviewColor->pRT);
-    RCache.set_ZB(itemPreviewDepth);
+    RCache.set_RT(color->pRT);
+    RCache.set_ZB(depth);
     const D3DVIEWPORT9 viewport{0, 0, width, height, 0.f, 1.f};
     CHK_DX(RDevice->SetViewport(&viewport));
     CHK_DX(RDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, D3DCOLOR_ARGB(transparentBackground ? 0 : 255, black ? 0 : 9, black ? 0 : 10, black ? 0 : 7), 1.f, 0));
@@ -669,7 +744,7 @@ bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix&
     RCache.set_xform_world(world);
     RCache.set_xform_view(Fidentity);
     RCache.set_xform_project(projection);
-    RenderItemPreviewVisual(static_cast<dxRender_Visual*>(model), lighting);
+    const bool drawn = RenderItemPreviewVisual(static_cast<dxRender_Visual*>(model), lighting);
     if (attachment && attachmentTransform)
     {
         Fmatrix attachedWorld;
@@ -694,5 +769,5 @@ bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix&
     RCache.set_xform_view(oldView);
     RCache.set_xform_project(oldProjection);
     RCache.set_CullMode(oldCull);
-    return true;
+    return !icon || drawn;
 }

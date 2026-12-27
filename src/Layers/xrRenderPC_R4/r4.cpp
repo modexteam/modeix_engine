@@ -261,6 +261,7 @@ void CRender::destroy()
 }
 
 void CRender::reset_begin() {
+    ReleaseItemPreviewDepth();
 	// Update incremental shadowmap-visibility solver
 	// BUG-ID: 10646
 	{

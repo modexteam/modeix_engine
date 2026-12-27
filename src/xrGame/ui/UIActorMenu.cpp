@@ -309,6 +309,45 @@ void CUIActorMenu::UpdateInventoryQuickCards()
     }
 }
 
+u32 g_inventory_3d_icons = 0;
+
+void CUIActorMenu::PrepareInventoryModelIcons()
+{
+    if (!g_inventory_3d_icons || m_currMenuMode != mmInventory || !::Render->SupportsItemPreview())
+        return;
+    const auto prepare = [](CUIDragDropListEx* list)
+    {
+        if (!list || !list->IsShown() || list->GetVerticalPlacement())
+            return;
+        Frect clip;
+        list->GetClientArea(clip);
+        for (u32 i = 0, count = list->ItemsCount(); i < count; ++i)
+        {
+            auto* cell = list->GetItemIdx(i);
+            if (!cell || !cell->m_pData)
+                continue;
+            Frect rect;
+            cell->GetAbsoluteRect(rect);
+            if (rect.x1 >= clip.x2 || rect.x2 <= clip.x1 || rect.y1 >= clip.y2 || rect.y2 <= clip.y1)
+                continue;
+            const auto* item = static_cast<const CInventoryItem*>(cell->m_pData);
+            if (!READ_IF_EXISTS(pSettings, r_bool, item->m_section_id, "ui3d_icon", true))
+                continue;
+            // Keep the original composed atlas icon if a weapon has live attachments.
+            const auto* weapon = smart_cast<const CWeapon*>(&item->object());
+            if (weapon && weapon->GetAddonsState())
+                continue;
+            const LPCSTR model = READ_IF_EXISTS(pSettings, r_string, item->m_section_id, "ui3d_icon_visual",
+                READ_IF_EXISTS(pSettings, r_string, item->m_section_id, "visual", nullptr));
+            if (model && *model)
+                cell->PrepareModelIcon(model);
+        }
+    };
+    for (auto* slot : m_pInvList) prepare(slot);
+    prepare(m_pInventoryBeltList);
+    prepare(m_pInventoryBagList);
+}
+
 void CUIActorMenu::Draw()
 {
 	//CurrentGameUI()->UIMainIngameWnd->DrawZoneMap();
@@ -316,6 +355,7 @@ void CUIActorMenu::Draw()
 
     UpdateInventoryDropTargets();
     UpdateInventoryQuickCards();
+    PrepareInventoryModelIcons();
 	PrepareActorPreview();
 	inherited::Draw	();
 	//m_ActorStateInfo->Draw();

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../xrEngine/Render.h"
 #include "UICellItem.h"
 #include "../../xrUI/UICursor.h"
 #include "../inventory_item.h"
@@ -121,6 +122,48 @@ void CUICellItem::init()
 		m_custom_mark_pos = m_custom_mark->GetWndPos();
 		m_custom_mark->Show(false);
 	}
+}
+
+void CUICellItem::PrepareModelIcon(LPCSTR model)
+{
+    const float width = UI().ClientToScreenScaledX(GetWidth());
+    const float height = UI().ClientToScreenScaledY(GetHeight());
+    if (width <= 0.f || height <= 0.f || Heading())
+        return;
+    int aspectBucket = iFloor(8.f * height / width + .5f);
+    clamp(aspectBucket, 2, 24);
+    const LPCSTR texture = ::Render->PrepareInventoryIcon(model, aspectBucket);
+    if (!texture)
+        return;
+    if (!m_modelIcon)
+    {
+        m_modelIcon = new CUIStatic();
+        m_modelIcon->SetAutoDelete(true);
+        m_modelIcon->Show(false); // DrawTexture draws it in place of the 2D atlas region.
+        m_modelIcon->Enable(false);
+        AttachChild(m_modelIcon);
+    }
+    if (!m_modelIconTexture.size() || xr_strcmp(*m_modelIconTexture, texture))
+    {
+        m_modelIconTexture = texture;
+        m_modelIcon->CreateShader(texture, "hud\\default");
+        m_modelIcon->SetTextureRect(Frect().set(0.f, 0.f, 128.f, 128.f));
+        m_modelIcon->SetStretchTexture(true);
+        m_modelIcon->TextureOn();
+    }
+    m_modelIconFrame = Device.dwFrame;
+}
+
+void CUICellItem::DrawTexture()
+{
+    if (m_modelIcon && m_modelIconFrame == Device.dwFrame)
+    {
+        m_modelIcon->SetWndSize(GetWndSize());
+        m_modelIcon->SetTextureColor(GetTextureColor());
+        m_modelIcon->DrawTexture();
+        return;
+    }
+    inherited::DrawTexture();
 }
 
 void CUICellItem::Draw()

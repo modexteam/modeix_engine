@@ -91,6 +91,26 @@ public:
 	bool SupportsItemPreview() const override { return true; }
 	bool RenderItemPreview(IRenderVisual* model, const Fmatrix& rotation, float zoom, float aspect,
 		IRenderVisual* attachment, const Fmatrix* attachmentTransform, ItemPreviewScene scene) override;
+    LPCSTR PrepareInventoryIcon(LPCSTR model, int aspectBucket) override;
+    bool RenderItemPreviewTarget(IRenderVisual*, const Fmatrix&, float, float,
+        IRenderVisual*, const Fmatrix*, ItemPreviewScene, ref_rt&, bool icon);
+    struct InventoryIconTile
+    {
+        shared_str model;
+        int aspectBucket = 0;
+        u32 lastUse = 0;
+        bool ready = false;
+        bool unavailable = false;
+        ref_rt color;
+    };
+    InventoryIconTile inventoryIcons[96];
+    u32 inventoryIconBudgetFrame = u32(-1);
+    u32 inventoryIconJobs = 0;
+#ifdef USE_DX11
+    ref_rt inventoryIconDepth;
+#else
+    ID3DDepthStencilView* inventoryIconDepth = nullptr;
+#endif
 	ref_rt itemPreviewColor;
 #ifdef USE_DX11
 	ref_rt itemPreviewDepth;
@@ -99,6 +119,12 @@ public:
 #endif
 	void ReleaseItemPreviewDepth()
 	{
+        for (auto& tile : inventoryIcons) tile.ready = false;
+#ifdef USE_DX11
+        inventoryIconDepth.destroy();
+#else
+        _RELEASE(inventoryIconDepth);
+#endif
 #ifdef USE_DX11
 		itemPreviewDepth.destroy();
 #else
@@ -107,12 +133,17 @@ public:
 	}
 	STextureList itemPreviewEmptyTextures;
 	xr_map<std::pair<int, shared_str>, ref_shader> itemPreviewMaterials[3];
-	void RenderItemPreviewVisual(dxRender_Visual* visual, u32 lighting);
+	bool RenderItemPreviewVisual(dxRender_Visual* visual, u32 lighting);
 
 	void		r_dsgraph_destroy()
 	{
 		for (auto& materials : itemPreviewMaterials)
 			materials.clear();
+        for (auto& tile : inventoryIcons)
+        {
+            tile.color.destroy();
+            tile.model = nullptr;
+        }
 		itemPreviewColor.destroy();
 		ReleaseItemPreviewDepth();
 		lstLODs.clear			();

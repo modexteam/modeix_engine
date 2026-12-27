@@ -210,6 +210,7 @@ protected:
 	void CloseItemInspect();
 	void DrawItemInspect();
 	void PrepareActorPreview();
+    void PrepareInventoryModelIcons();
 	CUIStatic* m_actorPreviewPanel = nullptr;
 	CUIStatic* m_actorPreviewViewport = nullptr;
     CUIStatic* m_actorPreviewFallback = nullptr;
