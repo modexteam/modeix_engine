@@ -522,6 +522,7 @@ void CUIActorMenu::InfoCurItem( CUICellItem* cell_item )
 	}
 	PIItem current_item = (PIItem)cell_item->m_pData;
 
+	m_ItemInfo->m_inventorySummary = m_inventoryLayout && GetMenuMode() == mmInventory;
 	PIItem compare_item = nullptr;
 	u16    compare_slot = current_item->BaseSlot();
 	if ( compare_slot != NO_ACTIVE_SLOT )
@@ -581,6 +582,13 @@ void CUIActorMenu::InfoCurItem( CUICellItem* cell_item )
 //	m_ItemInfo->InitItem	( current_item, compare_item );
 	float dx_pos = GetWndRect().left;
 	fit_in_rect(m_ItemInfo, Frect().set( 0.0f, 0.0f, UI_BASE_WIDTH - dx_pos, UI_BASE_HEIGHT ), 10.0f, dx_pos );
+    if (m_ItemInfo->m_inventorySummary)
+    {
+        auto pos = m_ItemInfo->GetWndPos();
+        clamp(pos.x, 0.f, _max(0.f, UI_BASE_WIDTH - m_ItemInfo->GetWidth()));
+        clamp(pos.y, 0.f, _max(0.f, UI_BASE_HEIGHT - m_ItemInfo->GetHeight()));
+        m_ItemInfo->SetWndPos(pos);
+    }
 }
 
 void CUIActorMenu::UpdateItemsPlace()

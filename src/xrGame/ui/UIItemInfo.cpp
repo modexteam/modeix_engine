@@ -2,6 +2,7 @@
 #include "pch_script.h"
 
 #include "UIItemInfo.h"
+#include "../../xrUI/ui_defs.h"
 #include "../../xrUI/Widgets/UIStatic.h"
 #include "../../xrUI/UIXmlInit.h"
 
@@ -224,6 +225,7 @@ void CUIItemInfo::InitItem(CUICellItem* pCellItem, CInventoryItem* pCompareItem,
 	if ( UIName )
 	{
 		UIName->SetText		(pInvItem->NameItem());
+		UIName->SetEllipsis(m_inventorySummary);
 		UIName->AdjustHeightToText();
 		pos.y = UIName->GetWndPos().y + UIName->GetHeight() + 4.0f;
 	}
@@ -307,7 +309,7 @@ void CUIItemInfo::InitItem(CUICellItem* pCellItem, CInventoryItem* pCompareItem,
 		UIDesc->SetWndPos		(pos);
 		UIDesc->Clear			();
 		VERIFY					(0==UIDesc->GetSize());
-		if(m_desc_info.bShowDescrText)
+		if (m_desc_info.bShowDescrText && !m_inventorySummary)
 		{
 			CUITextWnd* pItem					= new CUITextWnd();
 			pItem->SetTextColor					(m_desc_info.uDescClr);
@@ -326,9 +328,11 @@ void CUIItemInfo::InitItem(CUICellItem* pCellItem, CInventoryItem* pCompareItem,
 		TryAddUpgradeInfo					(*pInvItem);
 		TryAddBoosterInfo					(*pInvItem);
 
-		if(m_b_FitToHeight)
-		{
-			UIDesc->SetWndSize				(Fvector2().set(UIDesc->GetWndSize().x, UIDesc->GetPadSize().y) );
+		if (m_b_FitToHeight)
+        {
+            const float available = _max(1.f, UI_BASE_HEIGHT - UIDesc->GetWndPos().y - 30.f);
+            const float height = m_inventorySummary ? _min(UIDesc->GetPadSize().y, available) : UIDesc->GetPadSize().y;
+            UIDesc->SetWndSize(Fvector2().set(UIDesc->GetWndSize().x, height));
 			Fvector2 new_size;
 			new_size.x						= GetWndSize().x;
 			new_size.y						= UIDesc->GetWndPos().y+UIDesc->GetWndSize().y+20.0f;

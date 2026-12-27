@@ -51,6 +51,7 @@ public:
 	virtual CUIWindow* ui_cast_window() { return this; }
 
 	virtual void		Draw				();
+    bool m_inventorySummary = false;
 	bool				m_b_FitToHeight;
 	u32					delay;
 	
