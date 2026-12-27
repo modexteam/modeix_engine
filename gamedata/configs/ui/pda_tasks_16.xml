@@ -4,12 +4,12 @@
 	</main_wnd>
 
 	<background x="28" y="41" width="764" height="90" stretch="1">
-        <texture>ui\modeix_ui_column</texture>
+        <texture>modeix_field_frame</texture>
 	</background>
 
-	<line_devider x="34" y="90" width="753" height="3" stretch="1"><texture r="132" g="74" b="80">ui\modeix_ui_meter</texture></line_devider>
+	<line_devider x="34" y="90" width="753" height="3" stretch="1"><texture r="91" g="153" b="156">ui\modeix_ui_meter</texture></line_devider>
 
-	<center_background x="28" y="124" width="764" height="30"/>
+	<center_background stretch="1" x="28" y="124" width="764" height="25"><texture>ui\modeix_field_task</texture></center_background>
 
 	<btn_second_task x="43" y="132" width="95" height="19" hint="ui_show_second_task_wnd" frame_mode="0" stretch="1">
 		<window_name>btn_second_task</window_name>
@@ -29,9 +29,7 @@
 		</main_wnd>
 		<level_frame x="5" y="7" width="738" height="523" />
 		<main_map_frame x="5" y="4" width="757" height="551" dx="0" dy="3" sx="15" sy="22">
-	        <auto_frameline x="0" y="0" width="739" height="526" vertical="1">
-				<texture>ui_inGame2_pda_map_frame</texture>
-	        </auto_frameline>
+	        <auto_static x="0" y="0" width="739" height="526" stretch="1"><texture>ui\modeix_field_map</texture></auto_static>
 		</main_map_frame>
 		<map_hint_item x="0" y="0" width="240" height="200" stretch="1">
 			<texture>ui\modeix_ui_column</texture>
@@ -54,10 +52,10 @@
 		</map_hint_item>
 	</map_wnd>
 
-	<filter_treasures x="186" y="132" width="143" height="19" stretch="1">
+	<filter_treasures x="186" y="132" width="143" height="20">
 		<window_name>filter_treasures</window_name>
-        <texture>ui_inGame2_pda_smallbutton</texture>
-		<text x="-179" y="0" align="c" vert_align="c" font="letterica16">filter_treasures_text</text>
+        <texture>ui\modeix_field_check</texture>
+		<text x="-128" y="0" align="c" vert_align="c" font="letterica16">filter_treasures_text</text>
         <text_color>
             <t r="255" g="255" b="255"/>
             <d r="255" g="255" b="255"/>
@@ -65,10 +63,10 @@
             <h r="255" g="255" b="255"/>
         </text_color>
 	</filter_treasures>
-	<filter_primary_objects x="329" y="132" width="143" height="19" stretch="1">
+	<filter_primary_objects x="329" y="132" width="143" height="20">
 		<window_name>filter_primary_objects</window_name>
-        <texture>ui_inGame2_pda_smallbutton</texture>
-		<text x="-179" y="0" align="c" vert_align="c" font="letterica16">filter_primary_objects_text</text>
+        <texture>ui\modeix_field_check</texture>
+		<text x="-128" y="0" align="c" vert_align="c" font="letterica16">filter_primary_objects_text</text>
         <text_color>
             <t r="255" g="255" b="255"/>
             <d r="255" g="255" b="255"/>
@@ -76,10 +74,10 @@
             <h r="255" g="255" b="255"/>
         </text_color>
 	</filter_primary_objects>
-	<filter_secondary_tasks x="472" y="132" width="143" height="19" stretch="1">
+	<filter_secondary_tasks x="472" y="132" width="143" height="20">
 		<window_name>filter_secondary_tasks</window_name>
-        <texture>ui_inGame2_pda_smallbutton</texture>
-		<text x="-179" y="0" align="c" vert_align="c" font="letterica16">filter_secondary_tasks_text</text>
+        <texture>ui\modeix_field_check</texture>
+		<text x="-128" y="0" align="c" vert_align="c" font="letterica16">filter_secondary_tasks_text</text>
         <text_color>
             <t r="255" g="255" b="255"/>
             <d r="255" g="255" b="255"/>
@@ -87,10 +85,10 @@
             <h r="255" g="255" b="255"/>
         </text_color>
 	</filter_secondary_tasks>
-	<filter_quest_npcs x="616" y="132" width="143" height="19" stretch="1">
+	<filter_quest_npcs x="616" y="132" width="143" height="20">
 		<window_name>filter_quest_npcs</window_name>
-        <texture>ui_inGame2_pda_smallbutton</texture>
-		<text x="-179" y="0" align="c" vert_align="c" font="letterica16">filter_quest_npcs_text</text>
+        <texture>ui\modeix_field_check</texture>
+		<text x="-128" y="0" align="c" vert_align="c" font="letterica16">filter_quest_npcs_text</text>
         <text_color>
             <t r="255" g="255" b="255"/>
             <d r="255" g="255" b="255"/>
@@ -110,45 +108,45 @@
 
 	<btn_task_focus x="761" y="101" width="15" height="19" hint="ui_task_btn_focus_center" stretch="1">
 		<window_name>btn_task_focus</window_name>
-		<texture>ui_inGame2_pda_center_on_mission_button</texture>
+		<texture>ui\modeix_field_focus</texture>
 	</btn_task_focus>
 
 	<btn_nav_parent x="684" y="458" width="55" height="69">
 		<btn_nav_0 x="0" y="0" width="17" height="21" hint="ui_map_btn_legend" stretch="1">
 			<window_name>btn_nav_legend</window_name>
-			<texture>ui_inGame2_pda_control_map_button_0</texture>
+			<texture>ui\modeix_field_nav_0</texture>
 		</btn_nav_0>
 		<btn_nav_1 x="19" y="0" width="17" height="21" hint="ui_map_btn_up" stretch="1">
 			<window_name>btn_nav_up</window_name>
-			<texture>ui_inGame2_pda_control_map_button_1</texture>
+			<texture>ui\modeix_field_nav_1</texture>
 		</btn_nav_1>
 		<btn_nav_2 x="38" y="0" width="17" height="21" hint="ui_map_btn_zoom_in" stretch="1">
 			<window_name>btn_nav_zoom_in</window_name>
-			<texture>ui_inGame2_pda_control_map_button_2</texture>
+			<texture>ui\modeix_field_nav_2</texture>
 		</btn_nav_2>
 		<btn_nav_3 x="0" y="24" width="17" height="21" hint="ui_map_btn_left" stretch="1">
 			<window_name>btn_nav_left</window_name>
-			<texture>ui_inGame2_pda_control_map_button_3</texture>
+			<texture>ui\modeix_field_nav_3</texture>
 		</btn_nav_3>
 		<btn_nav_4 x="19" y="24" width="17" height="21" hint="ui_map_btn_center" stretch="1">
 			<window_name>btn_nav_center</window_name>
-			<texture>ui_inGame2_pda_control_map_button_4</texture>
+			<texture>ui\modeix_field_nav_4</texture>
 		</btn_nav_4>
 		<btn_nav_5 x="38" y="24" width="17" height="21" hint="ui_map_btn_right" stretch="1">
 			<window_name>btn_nav_right</window_name>
-			<texture>ui_inGame2_pda_control_map_button_5</texture>
+			<texture>ui\modeix_field_nav_5</texture>
 		</btn_nav_5>
 		<btn_nav_6 x="0" y="48" width="17" height="21" hint="ui_map_btn_zoom_out" stretch="1">
 			<window_name>btn_nav_zoom_out</window_name>
-			<texture>ui_inGame2_pda_control_map_button_6</texture>
+			<texture>ui\modeix_field_nav_6</texture>
 		</btn_nav_6>
 		<btn_nav_7 x="19" y="48" width="17" height="21" hint="ui_map_btn_down" stretch="1">
 			<window_name>btn_nav_down</window_name>
-			<texture>ui_inGame2_pda_control_map_button_7</texture>
+			<texture>ui\modeix_field_nav_7</texture>
 		</btn_nav_7>
 		<btn_nav_8 x="38" y="48" width="17" height="21" hint="ui_map_btn_zmreset" stretch="1">
 			<window_name>btn_nav_zmreset</window_name>
-			<texture>ui_inGame2_pda_control_map_button_8</texture>
+			<texture>ui\modeix_field_nav_8</texture>
 		</btn_nav_8>
 	</btn_nav_parent>
 
@@ -182,7 +180,7 @@
             </btn_hide>
             <btn_focus x="220" y="1" width="15" height="19" hint="ui_task_btn_focus_center2" stretch="1">
 				<window_name>task_item_btn_focus</window_name>
-				<texture>ui_inGame2_pda_center_on_mission_button</texture>
+				<texture>ui\modeix_field_focus</texture>
 			</btn_focus>
 		</task_item>
 	</second_task_wnd>

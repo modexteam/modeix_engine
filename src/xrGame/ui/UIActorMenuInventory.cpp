@@ -75,9 +75,9 @@ void CUIActorMenu::InitInventoryMode()
     {
         m_inventoryLayout->Show(true);
         m_inventoryLayout->Enable(false);
-        m_ActorCharacterInfo->SetWndPos(Fvector2().set(28.f, 22.f));
-        m_ActorMoney->SetWndPos(Fvector2().set(30.f, 73.f));
-        m_ActorStateInfo->SetWndPos(Fvector2().set(350.f, 535.f));
+        m_ActorCharacterInfo->SetWndPos(m_inventoryActorCardPos);
+        m_ActorMoney->SetWndPos(m_inventoryActorMoneyPos);
+        m_ActorStateInfo->SetWndPos(m_inventoryActorStatePos);
         m_ActorStateInfo->Show(IsShown());
     }
 	m_pInventoryBagList->Show(true);

@@ -1,15 +1,13 @@
 <w>
     <main_wnd x="0" y="0" width="1024" height="768" update_delay="2900"/>
 
-	<background x="35" y="41" width="955" height="90">
-        <texture>ui_inGame2_pda_buttons_background</texture>
+	<background x="35" y="41" width="955" height="90" stretch="1">
+        <texture>modeix_field_frame</texture>
 	</background>
 
-	<center_background x="35" y="137" width="955" height="571">
-		<texture>ui_inGame2_pda_buttons_background</texture>
-		<auto_frameline x="7" y="15" width="941" height="23" vertical="0">
-			<texture>ui_inGame2_pda_ranking_center_caption</texture>
-		</auto_frameline>
+	<center_background x="35" y="137" width="955" height="571" stretch="1">
+		<texture>modeix_field_frame</texture>
+		<auto_static x="7" y="15" width="941" height="23" stretch="1"><texture>ui\\modeix_field_task</texture></auto_static>
 	</center_background>
 
     <center_caption x="55" y="157" width="650" height="16">

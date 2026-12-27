@@ -1,0 +1,137 @@
+"""Generate original Mode-IX field-terminal DDS artwork (requires Pillow)."""
+from pathlib import Path
+from random import Random
+from PIL import Image, ImageDraw
+
+OUT = Path(__file__).resolve().parents[1] / 'gamedata/textures/ui'
+CYAN = (110, 191, 192, 255)
+EDGE = (66, 85, 90, 255)
+TEXT = (199, 220, 221, 255)
+
+
+def save(name, image):
+    image.save(OUT / f'modeix_{name}.dds')
+
+
+def panel(size, top, bottom, edge=EDGE, accent=CYAN, cut=6, alpha=255, seed=7):
+    w, h = size
+    result = Image.new('RGBA', size)
+    mask = Image.new('L', size)
+    corners = [(cut, 0), (w - 1, 0), (w - 1, h - 1 - cut),
+               (w - 1 - cut, h - 1), (0, h - 1), (0, cut)]
+    ImageDraw.Draw(mask).polygon(corners, fill=alpha)
+    rng = Random(seed)
+    pixels = result.load()
+    for y in range(h):
+        mix = y / max(h - 1, 1)
+        for x in range(w):
+            grain = rng.choice((-1, 0, 0, 0, 1))
+            pixels[x, y] = (*[round(a+(b-a)*mix)+grain for a, b in zip(top, bottom)], 255)
+    result.putalpha(mask)
+    draw = ImageDraw.Draw(result)
+    draw.line(corners + [corners[0]], fill=edge)
+    if accent:
+        draw.line((cut + 2, 1, min(w - 4, cut + w // 7), 1), fill=accent)
+    return result
+
+
+def glyph(draw, icon, color, x, y):
+    def line(coords):
+        draw.line([(x + a, y + b) for a, b in coords], fill=color, width=2, joint='curve')
+    if icon in ('up', 'down', 'left', 'right'):
+        points = [(-5, 2), (0, -3), (5, 2)]
+        matrices = {'up': (1, 0, 0, 1), 'down': (1, 0, 0, -1),
+                    'left': (0, 1, 1, 0), 'right': (0, -1, 1, 0)}
+        a, b, c, d = matrices[icon]
+        line([(a*p+b*q, c*p+d*q) for p, q in points])
+    elif icon in ('plus', 'minus'):
+        line([(-5, 0), (5, 0)])
+        if icon == 'plus':
+            line([(0, -5), (0, 5)])
+    elif icon == 'close':
+        line([(-4, -4), (4, 4)]); line([(4, -4), (-4, 4)])
+    elif icon == 'center':
+        draw.ellipse((x-5,y-5,x+5,y+5), outline=color, width=1)
+        line([(0,-7),(0,-3)]); line([(0,3),(0,7)])
+        line([(-7,0),(-3,0)]); line([(3,0),(7,0)])
+    elif icon == 'legend':
+        for offset in (-4, 0, 4):
+            line([(-5, offset), (5, offset)])
+    elif icon == 'reset':
+        draw.arc((x-6,y-6,x+6,y+6), 35, 320, fill=color, width=2)
+        line([(2,-4),(5,-4),(5,-7)])
+    elif icon == 'check':
+        line([(-4, 0),(-1, 3),(5,-4)])
+
+
+states = {
+    'e': ((34, 44, 49), (20, 28, 32), EDGE, (111, 138, 141, 255)),
+    'h': ((46, 65, 70), (27, 44, 47), (111, 170, 174, 255), TEXT),
+    't': ((50, 75, 78), (29, 53, 57), CYAN, CYAN),
+    'd': ((32, 37, 39), (24, 28, 31), (53, 61, 64, 255), (103, 118, 121, 255)),
+}
+
+
+def button(name, icon=None, size=(128, 32)):
+    for state, (top, bottom, edge, color) in states.items():
+        image = panel(size, top, bottom, edge, color if state in 'th' else None, cut=3)
+        if icon and (icon != 'check' or state == 't'):
+            x, y = size[0]//2, size[1]//2
+            glyph(ImageDraw.Draw(image), icon, color if state == 'd' else TEXT, x, y)
+        save(f'{name}_{state}', image)
+
+
+for name, size, top, bottom in (
+    ('ui_shell', (512, 384), (21,28,31), (11,16,18)),
+    ('ui_pda', (512, 384), (25,33,37), (13,19,22)),
+    ('ui_column', (128,256), (35,43,46), (22,29,32)),
+    ('ui_slot', (64,64), (31,39,42), (21,27,30)),
+    ('field_task', (256,32), (44,57,61), (25,34,39)),
+):
+    image = panel(size,top,bottom)
+    draw = ImageDraw.Draw(image)
+    if name in ('ui_pda','ui_shell'):
+        w,h = size
+        for x in range(14, 68, 7):
+            draw.line((x,h-13,x+4,h-19), fill=(57,77,79,255))
+        draw.line((14,11,w-15,11), fill=(74,94,97,255))
+        draw.line((w-58,11,w-15,11), fill=CYAN)
+    save(name, image)
+
+# Preserve the item silhouette underneath slot selection and focus artwork.
+focus = Image.new('RGBA', (64,64), (38,121,126,44))
+d = ImageDraw.Draw(focus)
+d.rectangle((1,1,62,62), outline=CYAN, width=2)
+for x in (4,59):
+    for y in (4,59):
+        d.rectangle((x-2,y-2,x+2,y+2), fill=TEXT)
+save('ui_slot_focus', focus)
+# The map's frame draws after the map itself: leave the center transparent.
+map_frame = Image.new('RGBA', (256,256))
+ImageDraw.Draw(map_frame).rectangle((0,0,255,255), outline=EDGE)
+save('field_map', map_frame)
+
+button('ui_tab')
+button('ui_close', 'close', (24,24))
+button('field_check', size=(128,24))
+button('field_focus', 'center', (24,24))
+for i, icon in enumerate(('legend','up','plus','left','center','right','minus','down','reset')):
+    button(f'field_nav_{i}', icon, (24,24))
+
+# CUIFrameWindow batches all nine pieces with one shader. Use a single atlas.
+atlas = Image.new('RGBA', (32,32))
+layout = [('lt', 0, 0), ('t', 10, 0), ('rt', 20, 0),
+          ('l', 0, 10), ('back', 10, 10), ('r', 20, 10),
+          ('lb', 0, 20), ('b', 10, 20), ('rb', 20, 20)]
+lines = ['<w>', '    <file name="ui\\\\modeix_field_frame_atlas">']
+for suffix, x, y in layout:
+    im = Image.new('RGBA', (10,10), (21,28,32,246))
+    draw = ImageDraw.Draw(im)
+    for edge, coords in {'l':(1,0,1,9),'r':(8,0,8,9),'t':(0,1,9,1),'b':(0,8,9,8)}.items():
+        if suffix != 'back' and edge in suffix:
+            draw.line(coords, fill=EDGE if edge != 't' else CYAN)
+    atlas.paste(im, (x,y))
+    lines.append(f'        <texture id="modeix_field_frame_{suffix}" x="{x+1}" y="{y+1}" width="8" height="8"/>')
+save('field_frame_atlas', atlas)
+desc = OUT.parents[1] / 'configs/ui/textures_descr/modeix_field_frame.xml'
+desc.write_text('\n'.join(lines + ['    </file>', '</w>', '']), encoding='utf-8')

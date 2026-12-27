@@ -29,13 +29,13 @@
         <equipment_back x="686" y="18" width="320" height="698" stretch="1"><texture>ui\modeix_ui_column</texture></equipment_back>
         <belt_back x="350" y="18" width="324" height="88" stretch="1"><texture>ui\modeix_ui_column</texture></belt_back>
         <stats_back x="348" y="525" width="328" height="208" stretch="1"><texture>ui\modeix_ui_column</texture></stats_back>
-        <heading x="696" y="23" width="290" height="18"><text font="letterica16" r="225" g="227" b="231">st_equipment_heading</text></heading>
-        <pack_heading x="28" y="101" width="285" height="18"><text font="letterica16" r="225" g="227" b="231">st_ui_inventory_pack</text></pack_heading>
-        <belt_heading x="362" y="26" width="286" height="18"><text font="letterica16" r="225" g="227" b="231">st_equipment_belt</text></belt_heading>
-        <quick_heading x="696" y="605" width="284" height="18"><text font="letterica16" r="225" g="227" b="231">st_equipment_quick</text></quick_heading>
-        <power_caption x="365" y="711" width="120" height="18"><text font="letterica16" r="225" g="227" b="231">st_ui_inv_power</text></power_caption>
-        <power x="490" y="716" width="167" height="9" horz="1" min="0" max="1" pos="0" expression="fltPlayerPower"><progress stretch="1"><texture r="164" g="172" b="186">ui\modeix_ui_meter</texture></progress><background stretch="1"><texture r="59" g="62" b="69">ui\modeix_ui_meter</texture></background></power>
-        <drop_hint x="20" y="731" width="310" height="19"><text font="letterica16" align="c" vert_align="c" r="184" g="139" b="143">st_ui_inv_drop</text></drop_hint>
+        <heading x="696" y="23" width="290" height="18"><text font="letterica16" r="186" g="217" b="218">st_equipment_heading</text></heading>
+        <pack_heading x="28" y="101" width="285" height="18"><text font="letterica16" r="186" g="217" b="218">st_ui_inventory_pack</text></pack_heading>
+        <belt_heading x="362" y="26" width="286" height="18"><text font="letterica16" r="186" g="217" b="218">st_equipment_belt</text></belt_heading>
+        <quick_heading x="696" y="605" width="284" height="18"><text font="letterica16" r="186" g="217" b="218">st_equipment_quick</text></quick_heading>
+        <power_caption x="365" y="711" width="120" height="18"><text font="letterica16" r="186" g="217" b="218">st_ui_inv_power</text></power_caption>
+        <power x="490" y="716" width="167" height="9" horz="1" min="0" max="1" pos="0" expression="fltPlayerPower"><progress stretch="1"><texture r="112" g="183" b="184">ui\modeix_ui_meter</texture></progress><background stretch="1"><texture r="59" g="62" b="69">ui\modeix_ui_meter</texture></background></power>
+        <drop_hint x="20" y="731" width="310" height="19"><text font="letterica16" align="c" vert_align="c" r="156" g="185" b="186">st_ui_inv_drop</text></drop_hint>
         <belt_cell_0 x="379" y="49" width="40" height="49" stretch="1"><texture>ui\modeix_ui_slot</texture></belt_cell_0>
         <belt_cell_1 x="432" y="49" width="40" height="49" stretch="1"><texture>ui\modeix_ui_slot</texture></belt_cell_1>
         <belt_cell_2 x="485" y="49" width="40" height="49" stretch="1"><texture>ui\modeix_ui_slot</texture></belt_cell_2>
@@ -50,7 +50,7 @@
 
     <!-- Player Information -->
     <!-- Start -->
-    <actor_ch_info x="657" y="10" width="257" height="89">
+    <actor_ch_info x="28" y="22" other_x="657" other_y="10" width="257" height="89">
         <name_static x="5" y="1" width="145" height="16">
             <text align="l" font="letterica16" color="ui_2"/>
         </name_static>
@@ -114,7 +114,7 @@
     </partner_ch_info>
     <!-- Finish -->
 
-	<actor_money_static x="701" y="75" width="104" height="22">
+	<actor_money_static x="30" y="73" other_x="701" other_y="75" width="104" height="22">
 		<text align="r" font="graffiti22"/>
 	</actor_money_static>
 
@@ -412,7 +412,7 @@
 	    </text_color>
 	</putall_button>
 
-	<exit_button x="384" y="736" width="256" height="24" stretch="1" hint="ui_st_exit_hint">
+	<exit_button auto_position="0" x="384" y="736" width="256" height="24" stretch="1" hint="ui_st_exit_hint">
 	    <window_name>exit_button</window_name>
 	    <texture>ui_inGame2_big_inventory_button</texture>
 	    <text font="graffiti22" align="c">ui_inv_exit</text>
@@ -446,7 +446,7 @@
 	    </text>
 	</hint_wnd>
 
-	<actor_state_info x="375" y="539" width="324" height="190">
+	<actor_state_info x="350" y="535" other_x="375" other_y="539" width="324" height="190">
 	    <hint_wnd x="0" y="0" width="168" height="100">
 	        <background x="0" y="0" width="168" height="100">
 		        <texture>ui_inGame2_hint_wnd_main_window</texture>

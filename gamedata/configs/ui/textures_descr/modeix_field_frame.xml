@@ -1,0 +1,13 @@
+<w>
+    <file name="ui\\modeix_field_frame_atlas">
+        <texture id="modeix_field_frame_lt" x="1" y="1" width="8" height="8"/>
+        <texture id="modeix_field_frame_t" x="11" y="1" width="8" height="8"/>
+        <texture id="modeix_field_frame_rt" x="21" y="1" width="8" height="8"/>
+        <texture id="modeix_field_frame_l" x="1" y="11" width="8" height="8"/>
+        <texture id="modeix_field_frame_back" x="11" y="11" width="8" height="8"/>
+        <texture id="modeix_field_frame_r" x="21" y="11" width="8" height="8"/>
+        <texture id="modeix_field_frame_lb" x="1" y="21" width="8" height="8"/>
+        <texture id="modeix_field_frame_b" x="11" y="21" width="8" height="8"/>
+        <texture id="modeix_field_frame_rb" x="21" y="21" width="8" height="8"/>
+    </file>
+</w>

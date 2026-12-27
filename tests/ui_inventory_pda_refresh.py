@@ -26,7 +26,13 @@ for suffix, pda_origin in (('', 0), ('_16', 102)):
             texture(slot.findtext('slot_plate/texture'))
             texture(slot.findtext('slot_highlight/texture'))
 
+    for node in ('actor_ch_info', 'actor_money_static', 'actor_state_info', 'dragdrop_bag'):
+        widget = inv.find(node)
+        assert {'x', 'y', 'other_x', 'other_y'} <= widget.attrib.keys(), node
+    assert inv.find('exit_button').get('auto_position') == '0'
+
     pda = ET.parse(ui / f'pda{suffix}.xml')
+    assert pda.find('tab').get('auto_rearrange') == '0'
     texture(pda.findtext('studio_shell/texture'))
     assert int(pda.find('background_static').attrib['x']) == pda_origin
     tabs = pda.findall('tab/button')

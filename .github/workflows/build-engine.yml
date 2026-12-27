@@ -42,7 +42,10 @@ jobs:
       - uses: actions/checkout@v6
       - name: Check inventory include paths
         shell: bash
-        run: python3 tests/inventory_relative_includes.py
+        run: |
+          python3 tests/inventory_relative_includes.py
+          python3 tests/field_ui_assets.py
+          python3 tests/ui_inventory_pda_refresh.py
       - name: Test LOD policies and Windows macro compatibility
         shell: bash
         run: |

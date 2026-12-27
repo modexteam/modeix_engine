@@ -109,6 +109,8 @@ protected:
 	u8							m_slot_count;
 	CUIWindow* m_inventoryLayout = nullptr;
     Fvector2 m_legacyActorCardPos{}, m_legacyActorMoneyPos{};
+    Fvector2 m_inventoryActorCardPos{}, m_inventoryActorMoneyPos{}, m_inventoryActorStatePos{};
+    bool m_autoPositionExit = true;
     Fvector2 m_inventoryBagPos{}, m_legacyBagPos{}, m_legacyActorStatePos{};
     float m_inventoryQuickShift = 0.f;
     bool m_quickInventoryLayout = true;

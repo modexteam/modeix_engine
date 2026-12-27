@@ -418,7 +418,8 @@ void CUIPdaWnd::Init()
 	CUIXmlInit::InitStatic	( uiXml, "noice_static", 0, UINoice );
 
 	const static bool rearrangeButtons = EngineExternal()[EEngineExternalUI::PdaRearrangeTabButtons];
-	if (rearrangeButtons && !m_researchView && !m_ranksView && !m_progressionView)
+	if (uiXml.ReadAttribInt("tab", 0, "auto_rearrange",
+		rearrangeButtons && !m_researchView && !m_ranksView && !m_progressionView ? 1 : 0))
 		RearrangeTabButtons		(UITabControl);
 }
 
@@ -885,6 +886,7 @@ void CUIPdaWnd::SetCaption( LPCSTR text )
 void RearrangeTabButtons(CUITabControl* pTab)
 {
 	TABS_VECTOR *	btn_vec		= pTab->GetButtonsVector();
+	if (btn_vec->empty()) return;
 	TABS_VECTOR::iterator it	= btn_vec->begin();
 	TABS_VECTOR::iterator it_e	= btn_vec->end();
 
@@ -1310,19 +1312,19 @@ bool CUIPdaWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
     {
         if (keyboard_action == WINDOW_KEY_PRESSED)
         {
-            const char* const tabs[] = {"eptTasks", "eptRanking", "eptContacts", "eptLogs", "eptProgression", "eptEncyclopedia"};
-            constexpr int count = sizeof(tabs) / sizeof(tabs[0]);
-            int current = 0;
+            const auto& tabs = *UITabControl->GetButtonsVector();
+            const int count = static_cast<int>(tabs.size());
+            const bool backwards = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
+            int current = backwards ? 0 : count - 1;
             for (int i = 0; i < count; ++i)
-                if (m_sActiveSection == tabs[i]) { current = i; break; }
-            const int step = (SDL_GetModState() & SDL_KMOD_SHIFT) ? count - 1 : 1;
-            for (int i = 1; i < count; ++i)
+                if (m_sActiveSection == tabs[i]->m_btn_id) { current = i; break; }
+            const int step = backwards ? count - 1 : 1;
+            for (int i = 1; i <= count; ++i)
             {
-                const char* next = tabs[(current + i * step) % count];
-                auto* button = UITabControl->GetButtonById(next);
-                if (button && button->IsShown() && button->IsEnabled())
+                auto* button = tabs[(current + i * step) % count];
+                if (button->IsShown() && button->IsEnabled())
                 {
-                    UITabControl->SetActiveTab(next);
+                    UITabControl->SetActiveTab(button->m_btn_id);
                     break;
                 }
             }

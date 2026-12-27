@@ -2,7 +2,7 @@
 	<main_wnd x="0" y="0" width="1024" height="768"/>
 
 	<background x="28" y="41" width="764" height="198" stretch="1">
-        <texture>ui_inGame2_pda_buttons_background</texture>
+        <texture>modeix_field_frame</texture>
 		<auto_frameline x="188" y="95" width="551" height="1" vertical="0">
 			<texture>ui_inGame2_pda_line_horizontal</texture>
 		</auto_frameline>
@@ -64,10 +64,8 @@
 	</center_caption>
 
 	<down_background x="28" y="245" width="764" height="463" stretch="1">
-		<texture>ui_inGame2_pda_buttons_background</texture>
-		<auto_frameline x="6" y="15" width="753" height="23" vertical="0">
-			<texture>ui_inGame2_pda_ranking_center_caption</texture>
-		</auto_frameline>
+		<texture>modeix_field_frame</texture>
+		<auto_static x="6" y="15" width="753" height="23" stretch="1"><texture>ui\\modeix_field_task</texture></auto_static>
 	</down_background>
 
     <monster_background x="458" y="294" width="319" height="229" stretch="1">

@@ -130,7 +130,10 @@ void CUIActorMenu::Construct()
 	m_ActorCharacterInfo->SetAutoDelete	(true);
 	AttachChild							(m_ActorCharacterInfo);
 	m_ActorCharacterInfo->InitCharacterInfo(&uiXml, "actor_ch_info");
-	m_legacyActorCardPos = m_ActorCharacterInfo->GetWndPos();
+	m_inventoryActorCardPos = m_ActorCharacterInfo->GetWndPos();
+    m_legacyActorCardPos.set(uiXml.ReadAttribFlt("actor_ch_info", 0, "other_x", m_inventoryActorCardPos.x),
+        uiXml.ReadAttribFlt("actor_ch_info", 0, "other_y", m_inventoryActorCardPos.y));
+    m_ActorCharacterInfo->SetWndPos(m_legacyActorCardPos);
 
 	m_PartnerCharacterInfo				= new CUICharacterInfo();
 	m_PartnerCharacterInfo->SetAutoDelete(true);
@@ -358,7 +361,10 @@ void CUIActorMenu::Construct()
 	}
 
 	m_ActorMoney	= UIHelper::CreateTextWnd(uiXml, "actor_money_static", this);
-	m_legacyActorMoneyPos = m_ActorMoney->GetWndPos();
+	m_inventoryActorMoneyPos = m_ActorMoney->GetWndPos();
+    m_legacyActorMoneyPos.set(uiXml.ReadAttribFlt("actor_money_static", 0, "other_x", m_inventoryActorMoneyPos.x),
+        uiXml.ReadAttribFlt("actor_money_static", 0, "other_y", m_inventoryActorMoneyPos.y));
+    m_ActorMoney->SetWndPos(m_legacyActorMoneyPos);
 	m_PartnerMoney	= UIHelper::CreateTextWnd(uiXml, "partner_money_static", this);
 
 	if (uiXml.NavigateToNode("quick_slot1_text"))
@@ -390,6 +396,7 @@ void CUIActorMenu::Construct()
 	}
 	
 	m_exit_button		= UIHelper::Create3tButton(uiXml, "exit_button", this);
+    m_autoPositionExit = uiXml.ReadAttribInt("exit_button", 0, "auto_position", 1) != 0;
 
 	if (uiXml.NavigateToNode("clock_value", 0))
 	m_clock_value						= UIHelper::CreateStatic(uiXml, "clock_value", this);
@@ -402,7 +409,10 @@ void CUIActorMenu::Construct()
 */
 	m_ActorStateInfo					= new ui_actor_state_wnd();
 	m_ActorStateInfo->init_from_xml		(uiXml, "actor_state_info");
-	m_legacyActorStatePos = m_ActorStateInfo->GetWndPos();
+	m_inventoryActorStatePos = m_ActorStateInfo->GetWndPos();
+    m_legacyActorStatePos.set(uiXml.ReadAttribFlt("actor_state_info", 0, "other_x", m_inventoryActorStatePos.x),
+        uiXml.ReadAttribFlt("actor_state_info", 0, "other_y", m_inventoryActorStatePos.y));
+    m_ActorStateInfo->SetWndPos(m_legacyActorStatePos);
 	m_ActorStateInfo->SetAutoDelete		(true);
 	AttachChild							(m_ActorStateInfo); 
 
@@ -590,7 +600,7 @@ void CUIActorMenu::InitCallbacks()
 
 void CUIActorMenu::UpdateButtonsLayout()
 {
-	if (m_trade_button)
+	if (m_autoPositionExit && m_trade_button)
 	{
 		Fvector2 btn_exit_pos;
 		if (m_trade_button->IsShown() || m_takeall_button->IsShown())

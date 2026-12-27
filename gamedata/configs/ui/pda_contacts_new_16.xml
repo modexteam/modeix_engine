@@ -3,8 +3,8 @@
 
  	<main_wnd x="0" y="0" width="1024" height="768"/>
  
-	<background x="28" y="41" width="764" height="667">
-        <texture>ui_inGame2_pda_buttons_background</texture>
+	<background x="28" y="41" width="764" height="667" stretch="1">
+        <texture>modeix_field_frame</texture>
 	</background>
 	
    <left_frame_window x="6" y="50" width="455" height="600" a="80">
