@@ -172,3 +172,13 @@ for i, border in enumerate(((34, 34, 38, 255), (229, 38, 47, 255),
                             (125, 49, 54, 255), (141, 141, 147, 255))):
     draw.rectangle((64*i, 0, 64*i+63, 63), fill=(11, 11, 13, 255), outline=border)
 save('inventory_grid', grid)
+
+segments = Image.new('RGBA', (160, 16))
+draw = ImageDraw.Draw(segments)
+for i in range(10):
+    draw.rectangle((16*i, 1, 16*i+12, 14), fill=(255, 255, 255, 255))
+save('inventory_segments', segments)
+
+for state, color in [('e', (229, 38, 47, 255)), ('t', (165, 24, 31, 255)),
+                     ('h', (246, 73, 81, 255)), ('d', (42, 36, 40, 255))]:
+    save(f'inventory_exit_{state}', Image.new('RGBA', (8, 8), color))

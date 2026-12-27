@@ -32,4 +32,16 @@
     <string id="st_modeix_slot_helmet"><text>Шлем</text></string>
     <string id="st_modeix_slot_secondary"><text>Второе</text></string>
     <string id="st_modeix_slot_empty"><text>Пусто</text></string>
+    <string id="st_modeix_protection_burn"><text>Ожог</text></string>
+    <string id="st_modeix_protection_shock"><text>Электрошок</text></string>
+    <string id="st_modeix_protection_wound"><text>Разрыв</text></string>
+    <string id="st_modeix_protection_acid"><text>Хим. ожог</text></string>
+    <string id="st_modeix_protection_radiation"><text>Радиация</text></string>
+    <string id="st_modeix_protection_psy"><text>Телепатия</text></string>
+    <string id="st_modeix_protection_bullet"><text>Пуля</text></string>
+    <string id="st_modeix_protection_recovery"><text>Восст. сил</text></string>
+    <string id="st_modeix_protection_heading"><text>Защита</text></string>
+    <string id="st_modeix_weight_heading"><text>Общий вес</text></string>
+    <string id="st_modeix_weight_of"><text>из</text></string>
+    <string id="st_modeix_weight_over"><text>Перегруз</text></string>
 </string_table>

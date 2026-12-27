@@ -110,16 +110,23 @@ def validate_inventory(xml):
         ['community_caption', 'community_static', 'rank_caption', 'rank_static',
          'reputation_caption', 'reputation_static'], at(xml, 'actor_ch_info').local())
     inside(at(xml, 'actor_preview').local(), at(xml, 'actor_preview/viewport'), 'character viewport')
-    footer = xml.find('inventory_footer')
-    exit_button = at(xml, 'exit_button')
-    exit_position = Rect(Decimal(footer.get('exit_x')), Decimal(footer.get('exit_y')),
-                         exit_button.width, exit_button.height)
+    state = xml.find('actor_state_info')
+    sensors = ['fire_sensor', 'shock_sensor', 'wound_sensor', 'acid_sensor',
+               'radia_sensor', 'psi_sensor', 'fire_wound_sensor', 'power_sensor']
+    row(state, sensors + ['health_state', 'bleeding_state', 'radiation_state'], box(state).local())
+    for sensor in sensors:
+        node = state.find(sensor)
+        row(node, ['caption', 'state_progress'], box(node).local())
+        assert node.find('state_progress').get('segments') == '10'
+    exit_position = at(xml, 'inventory_exit_button')
     drop_zone = at(xml, 'dragdrop_trash')
     assert drop_zone == at(layout, 'drop_frame') == at(layout, 'drop_hint')
     footer_bounds = Rect(Decimal(0), Decimal(709), Decimal(1024), Decimal(59))
     inside(footer_bounds, exit_position, 'inventory exit')
     inside(footer_bounds, drop_zone, 'inventory drop zone')
     separated({'exit': exit_position, 'drop zone': drop_zone})
+    weight_widgets = ['weight_heading', 'weight_warning', 'weight_meter', 'weight_readout']
+    row(layout, weight_widgets, Rect(Decimal(0), Decimal(709), Decimal(334), Decimal(59)))
     cards = {str(index): box(plate) for index, plate in enumerate(
         xml.findall('inventory_slot_wnd/slot/slot_plate'))}
     assert len(cards) >= 8, 'inventory equipment slots must remain available'
@@ -152,6 +159,10 @@ def validate_inventory(xml):
     assert box(quick).width == total * width + (total - 1) * spacing
     assert width + spacing == int(xml.find('quick_slot_highlight').get('dx'))
     inside(panel['equipment_back'], box(quick), 'quick use slots')
+    row(layout, [f'quick_card_{i}' for i in range(total)], panel['equipment_back'])
+    for i in range(total):
+        inside(at(layout, f'quick_card_{i}'), Rect(box(quick).x + i * (width + spacing),
+            box(quick).y, Decimal(width), box(quick).height), f'quick hit area {i}')
 
 
 def validate_pda(xml, tasks):

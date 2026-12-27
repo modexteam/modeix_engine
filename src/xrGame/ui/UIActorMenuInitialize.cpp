@@ -109,6 +109,26 @@ void CUIActorMenu::Construct()
         for (LPCSTR node : {"new_inventory_layout:power"})
             if (uiXml.NavigateToNode(node, 0))
                 UIHelper::CreateProgressBar(uiXml, node, m_inventoryLayout);
+        auto makeReadout = [&](LPCSTR path) -> CUIStatic*
+        {
+            if (!uiXml.NavigateToNode(path, 0)) return nullptr;
+            auto* text = UIHelper::CreateStatic(uiXml, path, m_inventoryLayout);
+            if (const char* id = text->GetText(); id && *id) text->SetTextST(id);
+            return text;
+        };
+        m_healthPercent = makeReadout("new_inventory_layout:health_percent");
+        m_staminaPercent = makeReadout("new_inventory_layout:stamina_percent");
+        m_conceptWeight = makeReadout("new_inventory_layout:weight_readout");
+        m_conceptOverweight = makeReadout("new_inventory_layout:weight_warning");
+        makeReadout("new_inventory_layout:weight_heading");
+        makeReadout("new_inventory_layout:protection_heading");
+        makeReadout("new_inventory_layout:protection_mark");
+        makeReadout("new_inventory_layout:protection_rule");
+        for (LPCSTR path : {"new_inventory_layout:quick_card_0", "new_inventory_layout:quick_card_1",
+                             "new_inventory_layout:quick_card_2", "new_inventory_layout:quick_card_3"})
+            makeReadout(path);
+        if (uiXml.NavigateToNode("new_inventory_layout:weight_meter", 0))
+            m_conceptWeightBar = UIHelper::CreateProgressBar(uiXml, "new_inventory_layout:weight_meter", m_inventoryLayout);
         m_inventoryLayout->Show(false);
     }
 
@@ -430,6 +450,11 @@ void CUIActorMenu::Construct()
 	}
 	
 	m_exit_button		= UIHelper::Create3tButton(uiXml, "exit_button", this);
+    if (uiXml.NavigateToNode("inventory_exit_button", 0))
+    {
+        m_conceptExitButton = UIHelper::Create3tButton(uiXml, "inventory_exit_button", this);
+        m_conceptExitButton->Show(false);
+    }
     m_hasInventoryFooter = uiXml.NavigateToNode("inventory_footer", 0) != nullptr;
     m_defaultExitPos = m_exit_button->GetWndPos();
     m_defaultWeightMaxPos = m_ActorWeightMax->GetWndPos();
@@ -608,6 +633,7 @@ void CUIActorMenu::InitCallbacks()
 	}
 
 	Register						(m_exit_button);
+    if (m_conceptExitButton) Register(m_conceptExitButton);
 	Register						(m_UIPropertiesBox);
 	VERIFY							(m_pUpgradeWnd);
 	Register						(m_pUpgradeWnd->m_btn_repair);
@@ -633,6 +659,8 @@ void CUIActorMenu::InitCallbacks()
 	}
 
 	AddCallback(m_exit_button,     BUTTON_CLICKED,   CUIWndCallback::void_function(this, &CUIActorMenu::OnBtnExitClicked));
+    if (m_conceptExitButton)
+        AddCallback(m_conceptExitButton, BUTTON_CLICKED, CUIWndCallback::void_function(this, &CUIActorMenu::OnBtnExitClicked));
 	AddCallback(m_UIPropertiesBox, PROPERTY_CLICKED, CUIWndCallback::void_function(this, &CUIActorMenu::ProcessPropertiesBoxClicked));
 	AddCallback(m_pUpgradeWnd->m_btn_repair, BUTTON_CLICKED,   CUIWndCallback::void_function(this, &CUIActorMenu::TryRepairItem));
 	if (m_pUpgradeWnd->m_btn_disassemble != nullptr)
@@ -644,8 +672,14 @@ void CUIActorMenu::InitCallbacks()
 
 void CUIActorMenu::UpdateButtonsLayout()
 {
+    if (m_conceptExitButton)
+    {
+        const bool inventory = GetMenuMode() == mmInventory;
+        m_conceptExitButton->Show(inventory);
+        m_exit_button->Show(!inventory);
+    }
     if (m_hasInventoryFooter)
-        m_exit_button->SetWndPos(GetMenuMode() == mmInventory ? m_inventoryExitPos : m_defaultExitPos);
+        m_exit_button->SetWndPos(!m_conceptExitButton && GetMenuMode() == mmInventory ? m_inventoryExitPos : m_defaultExitPos);
     if (m_autoPositionExit && m_trade_button && !(m_hasInventoryFooter && GetMenuMode() == mmInventory))
 	{
 		Fvector2 btn_exit_pos;

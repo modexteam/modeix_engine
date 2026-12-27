@@ -92,7 +92,7 @@ void ui_actor_state_wnd::init_from_xml( CUIXml& xml, LPCSTR path )
 
 void ui_actor_state_wnd::UpdateActorInfo(CInventoryOwner* owner)
 {
-	CActor* actor = owner->cast_actor();
+	CActor* actor = owner ? owner->cast_actor() : nullptr;
 	if (actor == nullptr)
 	{
 		return;
@@ -100,7 +100,7 @@ void ui_actor_state_wnd::UpdateActorInfo(CInventoryOwner* owner)
 
 	float value = 0.0f;
 
-	if (!m_state[stt_health]->m_progress->IsExpressionSystem)
+	if (m_state[stt_health]->m_progress && !m_state[stt_health]->m_progress->IsExpressionSystem)
 	{
 		value = actor->conditions().GetHealth();
 		value = floor(value * 55) / 55; // number of sticks in progress bar
@@ -277,16 +277,14 @@ void ui_actor_state_wnd::UpdateActorInfo(CInventoryOwner* owner)
 	//fire wound protection progress bar
 	{
 		const float max_power = getProtection(fwou_value, ALife::eHitTypeFireWound);
-		update_round_states(stt_fire_wound, shoc_value, max_power);
+		update_round_states(stt_fire_wound, fwou_value, max_power);
 	}
 	//power restore speed progress bar
 	{
 		if (m_state[stt_power]->m_progress && !m_state[stt_power]->m_progress->IsExpressionSystem)
 		{
-			value = actor->GetRestoreSpeed(ALife::ePowerRestoreSpeed) / actor->conditions().GetMaxPowerRestoreSpeed();
-			value = floor(value * 31) / 31; // number of sticks in progress bar
-
-			m_state[stt_power]->set_progress(value);
+			update_round_states(stt_power, actor->GetRestoreSpeed(ALife::ePowerRestoreSpeed),
+                actor->conditions().GetMaxPowerRestoreSpeed());
 		}
 	}
 // -----------------------------------------------------------------------------------
@@ -298,8 +296,10 @@ void ui_actor_state_wnd::update_round_states(EStateType stt_type, float initial,
 {
 	auto state = m_state[stt_type];
 
-	const float progress = floor(initial / max_power * 31) / 31; // number of sticks in progress bar
-	const float arrow = initial / max_power; //  = 0..1
+    float arrow = max_power > EPS ? initial / max_power : 0.f;
+    if (!_valid(arrow)) arrow = 0.f;
+    const float segments = float(state->m_progressSegments);
+    const float progress = floor(arrow * segments) / segments;
 	
 	if (!state->set_progress(progress) && stt_type != stt_main)
 	{
@@ -369,6 +369,13 @@ void ui_actor_state_item::init_from_xml( CUIXml& xml, LPCSTR path )
 	XML_NODE* new_root = xml.NavigateToNode( path, 0 );
 	xml.SetLocalRoot( new_root );
 
+    if (xml.NavigateToNode("caption", 0))
+    {
+        auto* caption = UIHelper::CreateStatic(xml, "caption", this);
+        if (const char* text = caption->GetText(); text && *text) caption->SetTextST(text);
+        caption->Enable(false);
+    }
+    m_progressSegments = _max(1, xml.ReadAttribInt("state_progress", 0, "segments", 31));
 	LPCSTR hint_text = xml.Read( "hint_text", 0, "no hint" );
 	set_hint_text_ST( hint_text );
 	

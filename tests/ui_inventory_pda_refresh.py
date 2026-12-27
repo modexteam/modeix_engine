@@ -40,6 +40,10 @@ for suffix, pda_origin in (('', 0), ('_16', 102)):
         widget = inv.find(node)
         assert {'x', 'y', 'other_x', 'other_y'} <= widget.attrib.keys(), node
     assert inv.find('exit_button').get('auto_position') == '0'
+    for state in ('e', 'h', 't', 'd'):
+        texture(inv.findtext(f'inventory_exit_button/texture_{state}'))
+    for tag in ('fire', 'shock', 'wound', 'acid', 'radia', 'psi', 'fire_wound', 'power'):
+        texture(inv.findtext(f'actor_state_info/{tag}_sensor/state_progress/progress/texture'))
 
     pda = ET.parse(ui / f'pda{suffix}.xml')
     assert pda.find('tab').get('auto_rearrange') == '0'

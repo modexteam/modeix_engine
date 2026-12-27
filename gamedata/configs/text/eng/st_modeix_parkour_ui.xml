@@ -32,4 +32,16 @@
     <string id="st_modeix_slot_helmet"><text>Helmet</text></string>
     <string id="st_modeix_slot_secondary"><text>Secondary</text></string>
     <string id="st_modeix_slot_empty"><text>Empty</text></string>
+    <string id="st_modeix_protection_burn"><text>Burn</text></string>
+    <string id="st_modeix_protection_shock"><text>Shock</text></string>
+    <string id="st_modeix_protection_wound"><text>Rupture</text></string>
+    <string id="st_modeix_protection_acid"><text>Chemical</text></string>
+    <string id="st_modeix_protection_radiation"><text>Radiation</text></string>
+    <string id="st_modeix_protection_psy"><text>Psy</text></string>
+    <string id="st_modeix_protection_bullet"><text>Bullet</text></string>
+    <string id="st_modeix_protection_recovery"><text>Recovery</text></string>
+    <string id="st_modeix_protection_heading"><text>Protection</text></string>
+    <string id="st_modeix_weight_heading"><text>Total weight</text></string>
+    <string id="st_modeix_weight_of"><text>of</text></string>
+    <string id="st_modeix_weight_over"><text>Overloaded</text></string>
 </string_table>

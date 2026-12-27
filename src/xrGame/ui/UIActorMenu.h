@@ -108,6 +108,11 @@ protected:
 
 	u8							m_slot_count;
 	CUIWindow* m_inventoryLayout = nullptr;
+    CUIStatic* m_healthPercent = nullptr;
+    CUIStatic* m_staminaPercent = nullptr;
+    CUIStatic* m_conceptWeight = nullptr;
+    CUIStatic* m_conceptOverweight = nullptr;
+    CUIProgressBar* m_conceptWeightBar = nullptr;
     Fvector2 m_legacyActorCardPos{}, m_legacyActorMoneyPos{};
     Fvector2 m_inventoryActorCardPos{}, m_inventoryActorMoneyPos{}, m_inventoryActorStatePos{};
     bool m_autoPositionExit = true;
@@ -190,6 +195,7 @@ protected:
 	CUI3tButton*				m_takeall_button = nullptr;
 	CUI3tButton*				m_putall_button = nullptr;
 	CUI3tButton*				m_exit_button = nullptr;
+    CUI3tButton* m_conceptExitButton = nullptr;
 	CUIStatic*					m_clock_value = nullptr;
 
 	u32							m_last_time;

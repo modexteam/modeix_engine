@@ -3,6 +3,7 @@
 #include "pch_script.h"
 #include "UIActorMenu.h"
 #include "../../xrUI/Widgets/UI3tButton.h"
+#include "../../xrUI/Widgets/UIProgressBar.h"
 #include "UIDragDropListEx.h"
 #include "UIDragDropReferenceList.h"
 #include "UICharacterInfo.h"
@@ -364,6 +365,25 @@ void CUIActorMenu::UpdateActor()
 		}
 	}
 
+    const bool conceptWeight = m_currMenuMode == mmInventory && m_conceptWeight;
+    for (auto* widget : {static_cast<CUIWindow*>(m_ActorBottomInfo), static_cast<CUIWindow*>(m_ActorWeight),
+                          static_cast<CUIWindow*>(m_ActorWeightMax)})
+        widget->Show(!conceptWeight);
+    if (conceptWeight)
+    {
+        const float total = m_pActorInvOwner->inventory().CalcTotalWeight();
+        const float limit = m_pActorInvOwner->MaxCarryWeight();
+        const bool overloaded = total > limit;
+        string128 text;
+        const auto divider = g_pStringTable->translate("st_modeix_weight_of");
+        const auto unit = g_pStringTable->translate("st_kg");
+        xr_sprintf(text, "%.1f %s %.1f %s", total, divider.c_str(), limit, unit.c_str());
+        m_conceptWeight->SetText(text);
+        m_conceptWeight->SetTextColor(overloaded ? color_argb(255, 229, 38, 47) : color_argb(255, 232, 232, 234));
+        if (m_conceptWeightBar) m_conceptWeightBar->SetProgressPos(limit > EPS ? total / limit : 0.f);
+        if (m_conceptOverweight) m_conceptOverweight->Show(overloaded);
+        return;
+    }
 	InventoryUtilities::UpdateWeightStr( *m_ActorWeight, *m_ActorWeightMax, m_pActorInvOwner );
 	
 	m_ActorWeight->AdjustWidthToText();

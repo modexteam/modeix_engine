@@ -117,6 +117,12 @@ void CUIActorMenu::DeInitInventoryMode()
     m_actorPreviewDragging = false;
     m_pInventoryBagList->SetWndPos(m_legacyBagPos);
     SetInventoryQuickLayout(false);
+    if (m_conceptWeight)
+    {
+        m_ActorBottomInfo->Show(true);
+        m_ActorWeight->Show(true);
+        m_ActorWeightMax->Show(true);
+    }
     if (m_hasInventoryFooter)
         m_ActorWeightMax->SetWndPos(m_defaultWeightMaxPos);
     if (m_inventoryLayout)

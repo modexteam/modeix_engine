@@ -51,6 +51,22 @@
         <gear_rule x="690" y="366" width="316" height="1" stretch="1"><texture>ui\modeix_inventory_rule</texture></gear_rule>
         <quick_mark x="690" y="582" width="2" height="14" stretch="1"><texture>ui\modeix_inventory_accent</texture></quick_mark>
         <quick_rule x="690" y="602" width="316" height="1" stretch="1"><texture>ui\modeix_inventory_rule</texture></quick_rule>
+        <health_percent x="616" y="446" width="48" height="18"><text font="arial_14" align="r" vert_align="c" r="232" g="232" b="234"></text></health_percent>
+        <stamina_percent x="616" y="473" width="48" height="18"><text font="arial_14" align="r" vert_align="c" r="232" g="232" b="234"></text></stamina_percent>
+        <protection_heading x="360" y="500" width="170" height="18"><text font="arial_14" align="l" vert_align="c" r="232" g="232" b="234">st_modeix_protection_heading</text></protection_heading>
+        <weight_heading x="18" y="732" width="95" height="18"><text font="arial_14" align="l" vert_align="c" r="232" g="232" b="234">st_modeix_weight_heading</text></weight_heading>
+        <weight_readout x="207" y="732" width="124" height="18"><text font="arial_14" align="r" vert_align="c" r="232" g="232" b="234"></text></weight_readout>
+        <weight_warning x="18" y="713" width="190" height="18"><text font="arial_14" align="l" vert_align="c" r="229" g="38" b="47">st_modeix_weight_over</text></weight_warning>
+        <protection_mark x="350" y="502" width="2" height="14" stretch="1"><texture>ui\modeix_inventory_accent</texture></protection_mark>
+        <protection_rule x="350" y="522" width="324" height="1" stretch="1"><texture>ui\modeix_inventory_rule</texture></protection_rule>
+        <weight_meter x="116" y="739" width="87" height="5" horz="1" min="0" max="1" pos="0">
+            <background stretch="1"><texture>ui\modeix_inventory_rule</texture></background>
+            <progress stretch="1"><texture>ui\modeix_inventory_accent</texture></progress>
+        </weight_meter>
+        <quick_card_0 x="709" y="616" width="61" height="80" stretch="1"><texture>ui\modeix_inventory_card</texture></quick_card_0>
+        <quick_card_1 x="783" y="616" width="61" height="80" stretch="1"><texture>ui\modeix_inventory_card</texture></quick_card_1>
+        <quick_card_2 x="857" y="616" width="61" height="80" stretch="1"><texture>ui\modeix_inventory_card</texture></quick_card_2>
+        <quick_card_3 x="931" y="616" width="61" height="80" stretch="1"><texture>ui\modeix_inventory_card</texture></quick_card_3>
     </new_inventory_layout>
 
     <actor_preview x="350" y="164" width="324" height="272" stretch="1">
@@ -478,6 +494,15 @@
 	    </text>
 	</hint_wnd>
 
+    <inventory_exit_button x="900" y="719" width="106" height="40" stretch="1" hint="ui_st_exit_hint">
+        <window_name>inventory_exit_button</window_name>
+        <texture_e>ui\modeix_inventory_exit_e</texture_e>
+        <texture_t>ui\modeix_inventory_exit_t</texture_t>
+        <texture_h>ui\modeix_inventory_exit_h</texture_h>
+        <texture_d>ui\modeix_inventory_exit_d</texture_d>
+        <text font="letterica16" align="c" vert_align="c">ui_inv_exit</text>
+        <text_color><e color="ui_black"/><t color="ui_black"/><h color="ui_black"/><d color="ui_5"/></text_color>
+    </inventory_exit_button>
     <inventory_footer exit_x="686" exit_y="732" weight_max_x="243" weight_y="736"/>
 
 	<actor_state_info x="350" y="444" other_x="341" other_y="539" width="324" height="190">
@@ -492,118 +517,109 @@
 
 	    <health_state x="90" y="9" width="173" height="8">
 	        <hint_text delay="800">st_ui_health_sensor</hint_text>
-	        <state_progress x="0" y="0" width="173" height="8" horz="1" min="0" max="1" pos="0" expression="floor(fltPlayerHealth * 55.0) / 55.0">
+	        <state_progress x="0" y="0" width="173" height="8" horz="1" min="0" max="1" pos="0" expression="fltPlayerHealth">
 	    	    <progress>
                 <texture r="229" g="38" b="47">ui\modeix_ui_meter</texture>
 		        </progress>
 	        </state_progress>
 	    </health_state>
 
-	    <bleeding_state x="272" y="6" width="45" height="45">
+	    <bleeding_state x="272" y="6" width="22" height="28">
 	        <hint_text delay="800">st_ui_bleeding_sensor</hint_text>
-	        <icon x="0" y="0" width="45" height="45" light_anim="ui_slow_blinking" la_cyclic="1" la_texture="1" la_text="0" la_alpha="1" stretch="1">
+	        <icon x="0" y="0" width="22" height="28" light_anim="ui_slow_blinking" la_cyclic="1" la_texture="1" la_text="0" la_alpha="1" stretch="1">
 				<texture>ui_inGame2_bleeding_inv_green</texture>
 	        </icon>
-	        <icon2 x="0" y="0" width="45" height="45" light_anim="ui_slow_blinking" la_cyclic="1" la_texture="1" la_text="0" la_alpha="1" stretch="1">
+	        <icon2 x="0" y="0" width="22" height="28" light_anim="ui_slow_blinking" la_cyclic="1" la_texture="1" la_text="0" la_alpha="1" stretch="1">
 				<texture>ui_inGame2_bleeding_inv_yellow</texture>
 	        </icon2>
-	        <icon3 x="0" y="0" width="45" height="45" light_anim="ui_slow_blinking" la_cyclic="1" la_texture="1" la_text="0" la_alpha="1" stretch="1">
+	        <icon3 x="0" y="0" width="22" height="28" light_anim="ui_slow_blinking" la_cyclic="1" la_texture="1" la_text="0" la_alpha="1" stretch="1">
 				<texture>ui_inGame2_bleeding_inv_red</texture>
 	        </icon3>
 	    </bleeding_state>
 
-	    <radiation_state x="298" y="7" width="45" height="45">
+	    <radiation_state x="298" y="48" width="22" height="28">
 	        <hint_text delay="800">st_ui_main_sensor</hint_text>
-	        <icon x="0" y="0" width="45" height="45" light_anim="ui_slow_blinking" la_cyclic="1" la_texture="1" la_text="0" la_alpha="1" stretch="1">
+	        <icon x="0" y="0" width="22" height="28" light_anim="ui_slow_blinking" la_cyclic="1" la_texture="1" la_text="0" la_alpha="1" stretch="1">
 		        <texture>ui_inGame2_radiation_inv_green</texture>
 	        </icon>
-	        <icon2 x="0" y="0" width="45" height="45" light_anim="ui_slow_blinking" la_cyclic="1" la_texture="1" la_text="0" la_alpha="1" stretch="1">
+	        <icon2 x="0" y="0" width="22" height="28" light_anim="ui_slow_blinking" la_cyclic="1" la_texture="1" la_text="0" la_alpha="1" stretch="1">
 		        <texture>ui_inGame2_radiation_inv_yellow</texture>
 	        </icon2>
-	        <icon3 x="0" y="0" width="45" height="45" light_anim="ui_slow_blinking" la_cyclic="1" la_texture="1" la_text="0" la_alpha="1" stretch="1">
+	        <icon3 x="0" y="0" width="22" height="28" light_anim="ui_slow_blinking" la_cyclic="1" la_texture="1" la_text="0" la_alpha="1" stretch="1">
 		        <texture>ui_inGame2_radiation_inv_red</texture>
 	        </icon3>
 	    </radiation_state>
 
-	    <radia_sensor x="15" y="58" width="145" height="18">
-	        <hint_text delay="800">ui_inv_outfit_radiation_protection</hint_text>
-	        <state_progress x="23" y="1" width="122" height="18" horz="1" min="0" max="1" pos="0" 
-			expression="floor(fltActorOutfitRadiationProtection + fltActorHelmetRadiationProtection + fltActorBoostRadiationProtection + fltArtefactsRadiationProtection / fltZoneMaxPowerRadiationProtection * 31.0) / 31.0">
-		        <progress>
-	    		    <texture r="142" g="149" b="149">ui_inGame2_inventory_progress_bar</texture>
-	        	</progress>
-	        </state_progress>
-	    </radia_sensor>
+	    <radia_sensor x="168" y="87" width="148" height="20">
+            <hint_text delay="800">ui_inv_outfit_radiation_protection</hint_text>
+            <caption x="0" y="0" width="72" height="18"><text font="arial_14" r="141" g="141" b="147">st_modeix_protection_radiation</text></caption>
+            <state_progress x="76" y="5" width="72" height="8" horz="1" min="0" max="1" pos="0" segments="10">
+                <background stretch="1"><texture r="34" g="34" b="38">ui\modeix_inventory_segments</texture></background>
+                <progress stretch="1"><texture r="232" g="232" b="234">ui\modeix_inventory_segments</texture></progress>
+            </state_progress>
+        </radia_sensor>
 
-	    <acid_sensor x="15" y="84" width="145" height="18">
-	        <hint_text delay="800">ui_inv_outfit_chemical_burn_protection</hint_text>
-	        <state_progress x="23" y="1" width="122" height="18" horz="1" min="0" max="1" pos="0" 
-			expression="floor(fltActorOutfitChemicalBurnProtection + fltActorHelmetChemicalBurnProtection + fltActorBoostChemicalBurnProtection + fltArtefactsChemicalBurnProtection / fltZoneMaxPowerChemicalBurnProtection * 31.0) / 31.0">
-		        <progress>
-	    		    <texture r="142" g="149" b="149">ui_inGame2_inventory_progress_bar</texture>
-	        	</progress>
-	        </state_progress>
-	    </acid_sensor>
+	    <acid_sensor x="8" y="170" width="148" height="20">
+            <hint_text delay="800">ui_inv_outfit_chemical_burn_protection</hint_text>
+            <caption x="0" y="0" width="72" height="18"><text font="arial_14" r="141" g="141" b="147">st_modeix_protection_acid</text></caption>
+            <state_progress x="76" y="5" width="72" height="8" horz="1" min="0" max="1" pos="0" segments="10">
+                <background stretch="1"><texture r="34" g="34" b="38">ui\modeix_inventory_segments</texture></background>
+                <progress stretch="1"><texture r="232" g="232" b="234">ui\modeix_inventory_segments</texture></progress>
+            </state_progress>
+        </acid_sensor>
 
-	    <shock_sensor x="15" y="110" width="145" height="18">
-	        <hint_text delay="800">ui_inv_outfit_shock_protection</hint_text>
-	        <state_progress x="23" y="1" width="122" height="18" horz="1" min="0" max="1" pos="0" 
-			expression="floor(fltActorOutfitShockProtection + fltActorHelmetShockProtection + fltArtefactsShockProtection / fltZoneMaxPowerShockProtection * 31.0) / 31.0">
-		        <progress>
-	    		    <texture r="142" g="149" b="149">ui_inGame2_inventory_progress_bar</texture>
-	        	</progress>
-	        </state_progress>
-	    </shock_sensor>
+	    <shock_sensor x="8" y="115" width="148" height="20">
+            <hint_text delay="800">ui_inv_outfit_shock_protection</hint_text>
+            <caption x="0" y="0" width="72" height="18"><text font="arial_14" r="141" g="141" b="147">st_modeix_protection_shock</text></caption>
+            <state_progress x="76" y="5" width="72" height="8" horz="1" min="0" max="1" pos="0" segments="10">
+                <background stretch="1"><texture r="34" g="34" b="38">ui\modeix_inventory_segments</texture></background>
+                <progress stretch="1"><texture r="232" g="232" b="234">ui\modeix_inventory_segments</texture></progress>
+            </state_progress>
+        </shock_sensor>
 
-	    <fire_sensor x="15" y="136" width="145" height="18">
-	        <hint_text delay="800">ui_inv_outfit_burn_protection</hint_text>
-	        <state_progress x="24" y="1" width="122" height="18" horz="1" min="0" max="1" pos="0"
-			expression="floor(fltActorOutfitBurnProtection + fltActorHelmetBurnProtection + fltArtefactsBurnProtection / fltZoneMaxPowerBurnProtection * 31.0) / 31.0">
-		        <progress>
-	    		    <texture r="142" g="149" b="149">ui_inGame2_inventory_progress_bar</texture>
-		        </progress>
-	        </state_progress>
-	    </fire_sensor>
+	    <fire_sensor x="8" y="87" width="148" height="20">
+            <hint_text delay="800">ui_inv_outfit_burn_protection</hint_text>
+            <caption x="0" y="0" width="72" height="18"><text font="arial_14" r="141" g="141" b="147">st_modeix_protection_burn</text></caption>
+            <state_progress x="76" y="5" width="72" height="8" horz="1" min="0" max="1" pos="0" segments="10">
+                <background stretch="1"><texture r="34" g="34" b="38">ui\modeix_inventory_segments</texture></background>
+                <progress stretch="1"><texture r="232" g="232" b="234">ui\modeix_inventory_segments</texture></progress>
+            </state_progress>
+        </fire_sensor>
 
-	    <psi_sensor x="174" y="58" width="145" height="18">
-	        <hint_text delay="800">ui_inv_outfit_telepatic_protection</hint_text>
-	        <state_progress x="23" y="1" width="122" height="18" horz="1" min="0" max="1" pos="0"
-			expression="floor(fltActorOutfitTelepaticProtection + fltActorHelmetTelepaticProtection + fltActorBoostTelepaticProtection + fltArtefactsTelepaticProtection / fltZoneMaxPowerTelepaticProtection * 31.0) /31.0">
-		        <progress>
-	    		    <texture r="142" g="149" b="149">ui_inGame2_inventory_progress_bar</texture>
-	        	</progress>
-	        </state_progress>
-	    </psi_sensor>
+	    <psi_sensor x="168" y="115" width="148" height="20">
+            <hint_text delay="800">ui_inv_outfit_telepatic_protection</hint_text>
+            <caption x="0" y="0" width="72" height="18"><text font="arial_14" r="141" g="141" b="147">st_modeix_protection_psy</text></caption>
+            <state_progress x="76" y="5" width="72" height="8" horz="1" min="0" max="1" pos="0" segments="10">
+                <background stretch="1"><texture r="34" g="34" b="38">ui\modeix_inventory_segments</texture></background>
+                <progress stretch="1"><texture r="232" g="232" b="234">ui\modeix_inventory_segments</texture></progress>
+            </state_progress>
+        </psi_sensor>
 
-	    <wound_sensor x="174" y="84" width="145" height="18">
-	        <hint_text delay="800">ui_inv_outfit_wound_protection</hint_text>
-	        <state_progress x="23" y="1" width="122" height="18" horz="1" min="0" max="1" pos="0"
-			expression="floor(fltActorOutfitWoundProtection + fltActorHelmetWoundProtection + fltArtefactsWoundProtection / fltZoneMaxPowerWoundProtection * 31.0) / 31.0">
-		        <progress>
-	    		    <texture r="142" g="149" b="149">ui_inGame2_inventory_progress_bar</texture>
-	        	</progress>
-	        </state_progress>
-	    </wound_sensor>
+	    <wound_sensor x="8" y="143" width="148" height="20">
+            <hint_text delay="800">ui_inv_outfit_wound_protection</hint_text>
+            <caption x="0" y="0" width="72" height="18"><text font="arial_14" r="141" g="141" b="147">st_modeix_protection_wound</text></caption>
+            <state_progress x="76" y="5" width="72" height="8" horz="1" min="0" max="1" pos="0" segments="10">
+                <background stretch="1"><texture r="34" g="34" b="38">ui\modeix_inventory_segments</texture></background>
+                <progress stretch="1"><texture r="232" g="232" b="234">ui\modeix_inventory_segments</texture></progress>
+            </state_progress>
+        </wound_sensor>
 
-	    <fire_wound_sensor x="174" y="110" width="145" height="18">
-	        <hint_text delay="800">ui_inv_outfit_fire_wound_protection</hint_text>
-	        <icon x="0" y="0" width="18" height="18" magnitude="100">
-		        <text align="c" vert_align="c" font="graffiti22" color="ui_7">99</text>
-	        </icon>
-	        <state_progress x="23" y="1" width="122" height="18" horz="1" min="0" max="1" pos="0">
-		        <progress>
-	    		    <texture r="142" g="149" b="149">ui_inGame2_inventory_progress_bar</texture>
-	        	</progress>
-	        </state_progress>
-	    </fire_wound_sensor>
+	    <fire_wound_sensor x="168" y="143" width="148" height="20">
+            <hint_text delay="800">ui_inv_outfit_fire_wound_protection</hint_text>
+            <caption x="0" y="0" width="72" height="18"><text font="arial_14" r="141" g="141" b="147">st_modeix_protection_bullet</text></caption>
+            <state_progress x="76" y="5" width="72" height="8" horz="1" min="0" max="1" pos="0" segments="10">
+                <background stretch="1"><texture r="34" g="34" b="38">ui\modeix_inventory_segments</texture></background>
+                <progress stretch="1"><texture r="232" g="232" b="234">ui\modeix_inventory_segments</texture></progress>
+            </state_progress>
+        </fire_wound_sensor>
 
-	    <power_sensor x="174" y="136" width="145" height="18">
-	        <hint_text delay="800">ui_inv_outfit_power_restore</hint_text>
-	        <state_progress x="23" y="1" width="122" height="18" horz="1" min="0" max="1" pos="0" expression="floor(fltPlayerRestoreSpeed * 31.0) / 31.0">
-		        <progress>
-	    		    <texture r="142" g="149" b="149">ui_inGame2_inventory_progress_bar</texture>
-	        	</progress>
-	        </state_progress>
-	    </power_sensor>
+	    <power_sensor x="168" y="170" width="148" height="20">
+            <hint_text delay="800">ui_inv_outfit_power_restore</hint_text>
+            <caption x="0" y="0" width="72" height="18"><text font="arial_14" r="141" g="141" b="147">st_modeix_protection_recovery</text></caption>
+            <state_progress x="76" y="5" width="72" height="8" horz="1" min="0" max="1" pos="0" segments="10">
+                <background stretch="1"><texture r="34" g="34" b="38">ui\modeix_inventory_segments</texture></background>
+                <progress stretch="1"><texture r="232" g="232" b="234">ui\modeix_inventory_segments</texture></progress>
+            </state_progress>
+        </power_sensor>
 	</actor_state_info>
 </w>

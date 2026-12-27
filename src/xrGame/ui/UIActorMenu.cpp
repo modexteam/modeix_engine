@@ -2,6 +2,7 @@
 #include "UIActorMenu.h"
 #include "UIActorStateInfo.h"
 #include "../Actor.h"
+#include "../ActorCondition.h"
 #include "../../Include/xrRender/Kinematics.h"
 #include "UIGameSP.h"
 #include "../Inventory.h"
@@ -283,6 +284,19 @@ void CUIActorMenu::Update()
 		break;
 	case mmInventory:
 		{
+            if (auto* actor = m_pActorInvOwner ? m_pActorInvOwner->cast_actor() : nullptr)
+            {
+                const auto percent = [](CUIStatic* label, float value)
+                {
+                    if (!label) return;
+                    clamp(value, 0.f, 1.f);
+                    string16 text;
+                    xr_sprintf(text, "%d%%", iFloor(value * 100.f + .5f));
+                    label->SetText(text);
+                };
+                percent(m_healthPercent, actor->conditions().GetHealth());
+                percent(m_staminaPercent, actor->conditions().GetPower());
+            }
 			if (m_clock_value)
 			{
 				m_clock_value->SetText(InventoryUtilities::GetGameTimeAsString(

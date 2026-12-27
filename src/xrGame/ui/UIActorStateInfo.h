@@ -83,6 +83,7 @@ protected:
 
 public:
 	CUIProgressBar*			m_progress;
+    int m_progressSegments = 31;
 					ui_actor_state_item		();
 	virtual			~ui_actor_state_item	();
 			void	init_from_xml			( CUIXml& xml, LPCSTR path );
