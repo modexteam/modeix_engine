@@ -87,8 +87,11 @@ void CUIActorMenu::InitInventoryMode()
 
 	for (u8 i = 1; i <= m_slot_count; ++i)
 	{
-		if (m_pInvList[i])
-			m_pInvList[i]->Show(true);
+        if (m_pInvList[i])
+        {
+            m_pInvList[i]->m_useEquipmentIconWidth = true;
+            m_pInvList[i]->Show(true);
+        }
         for (auto* decoration : {m_slotPlates[i], m_slotLabels[i]})
             if (decoration)
             {
@@ -128,6 +131,9 @@ void CUIActorMenu::DeInitInventoryMode()
     {
         if (m_slotPlates[i]) m_slotPlates[i]->Show(false);
         if (m_slotLabels[i]) m_slotLabels[i]->Show(false);
+        if (m_pInvList[i]) m_pInvList[i]->m_useEquipmentIconWidth = false;
+        for (auto* decoration : {m_slotEmptyIcons[i], m_slotItemNames[i], m_slotConditionWarnings[i]})
+            if (decoration) decoration->Show(false);
     }
 	m_pTrashList->Show(false);
 	if (m_clock_value)

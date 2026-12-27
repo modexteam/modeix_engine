@@ -20,11 +20,21 @@ for suffix, pda_origin in (('', 0), ('_16', 102)):
     assert inv.find('actor_preview/viewport') is not None
     assert all(inv.find(f'new_inventory_layout/{node}') is not None for node in
                ('power', 'stats_back', 'belt_back', 'drop_hint'))
-    assert all(slot.find('slot_label') is None for slot in inv.findall('inventory_slot_wnd/slot'))
     for slot in inv.findall('inventory_slot_wnd/slot'):
         if slot.find('slot_dragdrop') is not None:
             texture(slot.findtext('slot_plate/texture'))
             texture(slot.findtext('slot_highlight/texture'))
+            texture(slot.findtext('slot_empty_icon/texture'))
+            label = slot.findtext('slot_label/text')
+            assert label.startswith('st_modeix_slot_'), label
+            for language in ('eng', 'rus'):
+                strings = ET.parse(assets / f'configs/text/{language}/st_modeix_parkour_ui.xml')
+                assert strings.find(f"string[@id='{label}']/text").text
+            if slot.find('slot_dragdrop').get('inventory_icon_width'):
+                assert slot.find('slot_item_name') is not None
+                if slot.find('slot_progress') is not None:
+                    assert slot.findtext('slot_condition_warning/text') == '!'
+
 
     for node in ('actor_ch_info', 'actor_money_static', 'actor_state_info', 'dragdrop_bag'):
         widget = inv.find(node)

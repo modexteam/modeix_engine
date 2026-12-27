@@ -218,13 +218,28 @@ void CUIActorMenu::Construct()
         if (uiXml.NavigateToNode("slot_label", 0))
         {
             m_slotLabels[i] = UIHelper::CreateStatic(uiXml, "slot_label", this);
+            if (const char* text = m_slotLabels[i]->GetText(); text && *text)
+                m_slotLabels[i]->SetTextST(text);
             m_slotLabels[i]->Enable(false);
             m_slotLabels[i]->Show(false);
         }
+        const auto createDecoration = [&](LPCSTR name) -> CUIStatic*
+        {
+            if (!uiXml.NavigateToNode(name, 0)) return nullptr;
+            auto* widget = UIHelper::CreateStatic(uiXml, name, this);
+            widget->Enable(false);
+            widget->Show(false);
+            return widget;
+        };
+        m_slotEmptyIcons[i] = createDecoration("slot_empty_icon");
+        m_slotItemNames[i] = createDecoration("slot_item_name");
+        if (m_slotItemNames[i]) m_slotItemNames[i]->SetEllipsis(1, 0);
+        m_slotConditionWarnings[i] = createDecoration("slot_condition_warning");
 		m_pInvList[i] = new CUIDragDropListEx();
 		AttachChild(m_pInvList[i]);
 		CUIXmlInitGame::InitDragDropListEx(uiXml, "slot_dragdrop", 0, m_pInvList[i]);
         m_pInvList[i]->m_fitEquipmentIcon = uiXml.ReadAttribInt("slot_dragdrop", 0, "fit_icon", 0) != 0;
+        m_pInvList[i]->m_equipmentIconWidth = uiXml.ReadAttribFlt("slot_dragdrop", 0, "inventory_icon_width", 0.f);
         m_pInvList[i]->m_fixedEquipmentSlot = true;
         m_pInvList[i]->ReinitScroll();
 		m_pInvList[i]->SetAutoDelete(true);

@@ -23,4 +23,13 @@
     <string id="st_ui_inventory_pack"><text>Рюкзак</text></string>
     <string id="st_modeix_inventory_title"><text>Инвентарь</text></string>
     <string id="st_modeix_inventory_gear"><text>Снаряжение</text></string>
+    <string id="st_modeix_slot_knife"><text>Нож</text></string>
+    <string id="st_modeix_slot_pistol"><text>Пистолет</text></string>
+    <string id="st_modeix_slot_primary"><text>Основное</text></string>
+    <string id="st_modeix_slot_binoculars"><text>Бинокль</text></string>
+    <string id="st_modeix_slot_outfit"><text>Костюм</text></string>
+    <string id="st_modeix_slot_detector"><text>Детектор</text></string>
+    <string id="st_modeix_slot_helmet"><text>Шлем</text></string>
+    <string id="st_modeix_slot_secondary"><text>Второе</text></string>
+    <string id="st_modeix_slot_empty"><text>Пусто</text></string>
 </string_table>

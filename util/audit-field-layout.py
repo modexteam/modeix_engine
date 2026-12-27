@@ -138,6 +138,9 @@ def validate_inventory(xml):
             plate = at(node, 'slot_plate')
             inside(panel['equipment_back'], plate, 'equipment plate')
             inside(plate, box(drop_node), 'equipment drop target')
+            labels = [name for name in ('slot_label', 'slot_empty_icon', 'slot_item_name', 'slot_condition_warning')
+                      if node.find(name) is not None]
+            row(node, labels, plate)
     quick = xml.find('dragdrop_quick_slots')
     total = int(quick.get('cols_num'))
     width = int(quick.get('cell_width'))

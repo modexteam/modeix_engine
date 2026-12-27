@@ -115,6 +115,8 @@ public:
 			void			SetConditionProgBarVisibility(bool b) {m_bConditionProgBarVisible = b;};
 public:
 			bool m_fitEquipmentIcon = false;
+            bool m_useEquipmentIconWidth = false;
+            float m_equipmentIconWidth = 0.f;
 			bool m_fixedEquipmentSlot = false;
 			// items management
 			virtual void	SetItem				(CUICellItem* itm); //auto

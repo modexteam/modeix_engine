@@ -1044,18 +1044,32 @@ void CUIActorMenu::UpdateConditionProgressBars()
 {
 	for (u8 i = 1; i <= m_slot_count; ++i)
 	{
-		PIItem itm = m_pActorInvOwner->inventory().ItemFromSlot(i);
-		if (m_pInvSlotProgress[i])
-			m_pInvSlotProgress[i]->SetProgressPos(itm ? iCeil(itm->GetCondition() * 10.f) / 10.f : 0);
+        PIItem itm = m_pActorInvOwner ? m_pActorInvOwner->inventory().ItemFromSlot(i) : nullptr;
+        const bool inventory = m_currMenuMode == mmInventory;
+        if (m_pInvSlotProgress[i])
+            m_pInvSlotProgress[i]->SetProgressPos(itm ? itm->GetCondition() : 0.f);
+        if (m_slotEmptyIcons[i]) m_slotEmptyIcons[i]->Show(inventory && !itm);
+        if (m_slotItemNames[i])
+        {
+            m_slotItemNames[i]->Show(inventory);
+            if (inventory)
+            {
+                if (itm) m_slotItemNames[i]->SetText(itm->NameItem());
+                else m_slotItemNames[i]->SetTextST("st_modeix_slot_empty");
+            }
+        }
+        if (m_slotConditionWarnings[i])
+            m_slotConditionWarnings[i]->Show(inventory && itm && itm->GetCondition() < .3f);
 	}
 
 	//Highlight 'equipped' items in actor bag
 	CUIDragDropListEx* slot_list = m_pInventoryBagList;
+	if (!slot_list) return;
 	u32 const cnt = slot_list->ItemsCount();
 	for (u32 i = 0; i < cnt; ++i)
 	{
 		CUICellItem* ci = slot_list->GetItemIdx(i);
-		PIItem item = (PIItem)ci->m_pData;
+		PIItem item = ci ? (PIItem)ci->m_pData : nullptr;
 		if (!item)
 			continue;
 
