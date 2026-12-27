@@ -47,7 +47,7 @@ for suffix, pda_origin in (('', 0), ('_16', 102), ('_21', 102)):
     assert inv.find('exit_button').get('auto_position') == '0'
     for state in ('e', 'h', 't', 'd'):
         texture(inv.findtext(f'inventory_exit_button/texture_{state}'))
-    for tag in ('fire', 'shock', 'wound', 'acid', 'radia', 'psi', 'fire_wound', 'power'):
+    for tag in ('fire', 'strike', 'shock', 'wound', 'acid', 'radia', 'psi', 'explosion', 'fire_wound', 'power'):
         texture(inv.findtext(f'actor_state_info/{tag}_sensor/state_progress/progress/texture'))
 
     pda_suffix = '_16' if suffix == '_21' else suffix

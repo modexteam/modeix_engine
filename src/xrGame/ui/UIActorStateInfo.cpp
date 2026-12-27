@@ -77,6 +77,10 @@ void ui_actor_state_wnd::init_from_xml( CUIXml& xml, LPCSTR path )
 		m_state[stt_fire_wound]->init_from_xml( xml, "fire_wound_sensor");
 	if (xml.NavigateToNode("shock_sensor"))
 		m_state[stt_shock]->init_from_xml( xml, "shock_sensor");
+    if (xml.NavigateToNode("strike_sensor"))
+        m_state[stt_strike]->init_from_xml(xml, "strike_sensor");
+    if (xml.NavigateToNode("explosion_sensor"))
+        m_state[stt_explosion]->init_from_xml(xml, "explosion_sensor");
 	if (xml.NavigateToNode("power_sensor"))
 		m_state[stt_power]->init_from_xml( xml, "power_sensor");
 	
@@ -244,6 +248,16 @@ void ui_actor_state_wnd::UpdateActorInfo(CInventoryOwner* owner)
 			return actor->conditions().GetZoneMaxPower(hitType);
 		};
 
+    const auto impactProtection = [&](EStateType state, ALife::EHitType type)
+    {
+        if (!m_state[state]->m_progress) return;
+        float protection = (outfit ? outfit->GetDefHitTypeProtection(type) : 0.f) +
+            (helmet ? helmet->GetDefHitTypeProtection(type) : 0.f);
+        const float maximum = getProtection(protection, type);
+        update_round_states(state, protection, maximum);
+    };
+    impactProtection(stt_strike, ALife::eHitTypeStrike);
+    impactProtection(stt_explosion, ALife::eHitTypeExplosion);
 	// fire burn protection progress bar
 	{
 		const float max_power = getProtection(burn_value, ALife::eHitTypeBurn);
@@ -310,7 +324,9 @@ void ui_actor_state_wnd::update_round_states(EStateType stt_type, float initial,
 
 void ui_actor_state_wnd::UpdateHitZone()
 {
-	CUIHudStatesWnd* wnd = CurrentGameUI()->UIMainIngameWnd->get_hud_states(); //некрасиво слишком
+    auto* gameUI = CurrentGameUI();
+    if (!gameUI || !gameUI->UIMainIngameWnd) return;
+	CUIHudStatesWnd* wnd = gameUI->UIMainIngameWnd->get_hud_states(); //некрасиво слишком
 	VERIFY( wnd );
 	if ( !wnd )
 	{
@@ -321,7 +337,7 @@ void ui_actor_state_wnd::UpdateHitZone()
 	if (m_state[stt_main])
 	{
 		CActor* actor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : NULL;
-		m_state[stt_main]->set_arrow(actor->conditions().m_fRadiationZonePower);
+		m_state[stt_main]->set_arrow(actor ? actor->conditions().m_fRadiationZonePower : 0.f);
 	}
 
 	/*

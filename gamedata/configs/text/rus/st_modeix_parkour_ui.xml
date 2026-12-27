@@ -44,4 +44,6 @@
     <string id="st_modeix_weight_heading"><text>Общий вес</text></string>
     <string id="st_modeix_weight_of"><text>из</text></string>
     <string id="st_modeix_weight_over"><text>Перегруз</text></string>
+    <string id="st_modeix_protection_strike"><text>Удар</text></string>
+    <string id="st_modeix_protection_explosion"><text>Взрыв</text></string>
 </string_table>

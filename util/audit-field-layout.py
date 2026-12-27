@@ -122,8 +122,8 @@ def validate_inventory(xml):
     inside(at(xml, 'actor_preview').local(), at(xml, 'actor_preview/viewport'), 'character viewport')
     inside(at(xml, 'actor_preview/viewport'), at(xml, 'actor_preview/fallback'), 'preview fallback')
     state = xml.find('actor_state_info')
-    sensors = ['fire_sensor', 'shock_sensor', 'wound_sensor', 'acid_sensor',
-               'radia_sensor', 'psi_sensor', 'fire_wound_sensor', 'power_sensor']
+    sensors = ['fire_sensor', 'strike_sensor', 'shock_sensor', 'wound_sensor', 'acid_sensor',
+               'radia_sensor', 'psi_sensor', 'explosion_sensor', 'fire_wound_sensor', 'power_sensor']
     row(state, sensors + ['health_state', 'bleeding_state', 'radiation_state'], box(state).local())
     for sensor in sensors:
         node = state.find(sensor)

@@ -42,6 +42,8 @@ private:
 		stt_wound,
 		stt_fire_wound,
 		stt_shock,
+        stt_strike,
+        stt_explosion,
 		stt_power,
 		stt_satiety,
 		stt_thirst,

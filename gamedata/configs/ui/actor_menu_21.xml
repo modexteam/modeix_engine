@@ -485,7 +485,7 @@
     </inventory_exit_button>
     <inventory_footer exit_x="690.50" exit_y="732" weight_max_x="310.25" weight_y="736" />
 
-    <actor_state_info x="390.50" y="444" other_x="375" other_y="539" width="243.00" height="190">
+    <actor_state_info x="390.50" y="444" other_x="375" other_y="539" width="243.00" height="220">
         <hint_wnd x="0.00" y="0" width="126.00" height="100">
             <background x="0.00" y="0" width="126.00" height="100">
                 <texture>ui_inGame2_hint_wnd_main_window</texture>
@@ -539,7 +539,7 @@
             </state_progress>
         </radia_sensor>
 
-        <acid_sensor x="6.00" y="170" width="111.00" height="20">
+        <acid_sensor x="6.00" y="199" width="111.00" height="20">
             <hint_text delay="800">ui_inv_outfit_chemical_burn_protection</hint_text>
             <caption x="0.00" y="0" width="54.00" height="18"><text font="modeix_inv_12" r="141" g="141" b="147">st_modeix_protection_acid</text></caption>
             <state_progress x="57.00" y="5" width="54.00" height="8" horz="1" min="0" max="1" pos="0" segments="10">
@@ -548,7 +548,7 @@
             </state_progress>
         </acid_sensor>
 
-        <shock_sensor x="6.00" y="115" width="111.00" height="20">
+        <shock_sensor x="6.00" y="143" width="111.00" height="20">
             <hint_text delay="800">ui_inv_outfit_shock_protection</hint_text>
             <caption x="0.00" y="0" width="54.00" height="18"><text font="modeix_inv_12" r="141" g="141" b="147">st_modeix_protection_shock</text></caption>
             <state_progress x="57.00" y="5" width="54.00" height="8" horz="1" min="0" max="1" pos="0" segments="10">
@@ -575,7 +575,7 @@
             </state_progress>
         </psi_sensor>
 
-        <wound_sensor x="6.00" y="143" width="111.00" height="20">
+        <wound_sensor x="6.00" y="171" width="111.00" height="20">
             <hint_text delay="800">ui_inv_outfit_wound_protection</hint_text>
             <caption x="0.00" y="0" width="54.00" height="18"><text font="modeix_inv_12" r="141" g="141" b="147">st_modeix_protection_wound</text></caption>
             <state_progress x="57.00" y="5" width="54.00" height="8" horz="1" min="0" max="1" pos="0" segments="10">
@@ -584,7 +584,7 @@
             </state_progress>
         </wound_sensor>
 
-        <fire_wound_sensor x="126.00" y="143" width="111.00" height="20">
+        <fire_wound_sensor x="126.00" y="171" width="111.00" height="20">
             <hint_text delay="800">ui_inv_outfit_fire_wound_protection</hint_text>
             <caption x="0.00" y="0" width="54.00" height="18"><text font="modeix_inv_12" r="141" g="141" b="147">st_modeix_protection_bullet</text></caption>
             <state_progress x="57.00" y="5" width="54.00" height="8" horz="1" min="0" max="1" pos="0" segments="10">
@@ -593,7 +593,7 @@
             </state_progress>
         </fire_wound_sensor>
 
-        <power_sensor x="126.00" y="170" width="111.00" height="20">
+        <power_sensor x="126.00" y="199" width="111.00" height="20">
             <hint_text delay="800">ui_inv_outfit_power_restore</hint_text>
             <caption x="0.00" y="0" width="54.00" height="18"><text font="modeix_inv_12" r="141" g="141" b="147">st_modeix_protection_recovery</text></caption>
             <state_progress x="57.00" y="5" width="54.00" height="8" horz="1" min="0" max="1" pos="0" segments="10">
@@ -601,5 +601,21 @@
                 <progress stretch="1"><texture r="232" g="232" b="234">ui\modeix_inventory_segments</texture></progress>
             </state_progress>
         </power_sensor>
+        <strike_sensor x="6.00" y="115" width="111.00" height="20">
+            <hint_text delay="800">st_modeix_protection_strike</hint_text>
+            <caption x="0.00" y="0" width="54.00" height="18"><text font="modeix_inv_12" r="141" g="141" b="147">st_modeix_protection_strike</text></caption>
+            <state_progress x="57.00" y="5" width="54.00" height="8" horz="1" min="0" max="1" pos="0" segments="10">
+                <background stretch="1"><texture r="34" g="34" b="38">ui\modeix_inventory_segments</texture></background>
+                <progress stretch="1"><texture r="232" g="232" b="234">ui\modeix_inventory_segments</texture></progress>
+            </state_progress>
+        </strike_sensor>
+        <explosion_sensor x="126.00" y="143" width="111.00" height="20">
+            <hint_text delay="800">st_modeix_protection_explosion</hint_text>
+            <caption x="0.00" y="0" width="54.00" height="18"><text font="modeix_inv_12" r="141" g="141" b="147">st_modeix_protection_psy</text></caption>
+            <state_progress x="57.00" y="5" width="54.00" height="8" horz="1" min="0" max="1" pos="0" segments="10">
+                <background stretch="1"><texture r="34" g="34" b="38">ui\modeix_inventory_segments</texture></background>
+                <progress stretch="1"><texture r="232" g="232" b="234">ui\modeix_inventory_segments</texture></progress>
+            </state_progress>
+        </explosion_sensor>
     </actor_state_info>
 </w>
