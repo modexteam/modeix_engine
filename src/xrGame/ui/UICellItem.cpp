@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "../../xrEngine/Render.h"
+#include "../../xrEngine/InventoryIconPolicy.h"
 #include "UICellItem.h"
 #include "../../xrUI/UICursor.h"
 #include "../inventory_item.h"
@@ -130,8 +131,8 @@ void CUICellItem::PrepareModelIcon(LPCSTR model)
     const float height = UI().ClientToScreenScaledY(GetHeight());
     if (width <= 0.f || height <= 0.f || Heading())
         return;
-    int aspectBucket = iFloor(8.f * height / width + .5f);
-    clamp(aspectBucket, 2, 24);
+    int aspectBucket = iFloor(InventoryIconPolicy::AspectScale * height / width + .5f);
+    clamp(aspectBucket, InventoryIconPolicy::MinAspect, InventoryIconPolicy::MaxAspect);
     const LPCSTR texture = ::Render->PrepareInventoryIcon(model, aspectBucket);
     if (!texture)
         return;
@@ -147,7 +148,7 @@ void CUICellItem::PrepareModelIcon(LPCSTR model)
     {
         m_modelIconTexture = texture;
         m_modelIcon->CreateShader(texture, "hud\\default");
-        m_modelIcon->SetTextureRect(Frect().set(0.f, 0.f, 128.f, 128.f));
+        m_modelIcon->SetTextureRect(Frect().set(0.f, 0.f, float(InventoryIconPolicy::TileSize), float(InventoryIconPolicy::TileSize)));
         m_modelIcon->SetStretchTexture(true);
         m_modelIcon->TextureOn();
     }

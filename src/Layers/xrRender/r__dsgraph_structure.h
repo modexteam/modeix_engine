@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../xrEngine/InventoryIconPolicy.h"
+
 #include "../../xrEngine/Render.h"
 #include "../../xrCore/Collision/ISpatial.h"
 #include "r__dsgraph_types.h"
@@ -103,7 +105,7 @@ public:
         bool unavailable = false;
         ref_rt color;
     };
-    InventoryIconTile inventoryIcons[96];
+    InventoryIconTile inventoryIcons[InventoryIconPolicy::TileCount];
     u32 inventoryIconBudgetFrame = u32(-1);
     u32 inventoryIconJobs = 0;
 #ifdef USE_DX11
@@ -119,7 +121,11 @@ public:
 #endif
 	void ReleaseItemPreviewDepth()
 	{
-        for (auto& tile : inventoryIcons) tile.ready = false;
+        for (auto& tile : inventoryIcons)
+        {
+            tile.ready = false;
+            tile.unavailable = false;
+        }
 #ifdef USE_DX11
         inventoryIconDepth.destroy();
 #else

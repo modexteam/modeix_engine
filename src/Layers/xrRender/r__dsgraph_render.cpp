@@ -608,7 +608,8 @@ bool R_dsgraph_structure::RenderItemPreview(IRenderVisual* model, const Fmatrix&
 
 LPCSTR R_dsgraph_structure::PrepareInventoryIcon(LPCSTR model, int aspectBucket)
 {
-    if (!model || !*model || aspectBucket < 2 || aspectBucket > 24)
+    using namespace InventoryIconPolicy;
+    if (!model || !*model || aspectBucket < MinAspect || aspectBucket > MaxAspect)
         return nullptr;
     InventoryIconTile* destination = nullptr;
     for (auto& tile : inventoryIcons)
@@ -622,19 +623,19 @@ LPCSTR R_dsgraph_structure::PrepareInventoryIcon(LPCSTR model, int aspectBucket)
             destination = &tile;
             break;
         }
-        if (!destination || !tile.model.size() || (destination->model.size() &&
-            Device.dwFrame - tile.lastUse > Device.dwFrame - destination->lastUse))
+        if (!destination || PreferCandidate(!tile.model.size(), tile.lastUse,
+            !destination->model.size(), destination->lastUse, Device.dwFrame))
             destination = &tile;
     }
     // Never overwrite a tile promised to another cell earlier in this frame.
-    if (!destination || (destination->model.size() && destination->ready && destination->lastUse == Device.dwFrame))
+    if (!destination || !CanReuse(destination->ready, destination->lastUse, Device.dwFrame))
         return nullptr;
     if (inventoryIconBudgetFrame != Device.dwFrame)
     {
         inventoryIconBudgetFrame = Device.dwFrame;
         inventoryIconJobs = 0;
     }
-    if (inventoryIconJobs >= 2)
+    if (inventoryIconJobs >= JobsPerFrame)
         return nullptr;
     ++inventoryIconJobs;
     destination->model = model;
@@ -653,14 +654,14 @@ LPCSTR R_dsgraph_structure::PrepareInventoryIcon(LPCSTR model, int aspectBucket)
         string64 name;
         xr_sprintf(name, "$user$inventory_icon_%u", u32(destination - inventoryIcons));
 #ifdef USE_DX11
-        destination->color.create(name, 128, 128, DxgiFormat::DXGI_FORMAT_R8G8B8A8_UNORM);
+        destination->color.create(name, TileSize, TileSize, DxgiFormat::DXGI_FORMAT_R8G8B8A8_UNORM);
 #else
-        destination->color.create(name, 128, 128, D3DFMT_A8R8G8B8);
+        destination->color.create(name, TileSize, TileSize, D3DFMT_A8R8G8B8);
 #endif
     }
     Fmatrix rotation;
     rotation.setHPB(-0.55f, 0.22f, -0.10f);
-    const float aspect = float(aspectBucket) / 8.f;
+    const float aspect = float(aspectBucket) / AspectScale;
     destination->ready = destination->color._get() && RenderItemPreviewTarget(visual, rotation,
         _min(.94f, .94f / aspect), aspect, nullptr, nullptr, ItemPreviewScene::Inspect, destination->color, true);
     destination->unavailable = !destination->ready;
@@ -679,7 +680,7 @@ bool R_dsgraph_structure::RenderItemPreviewTarget(IRenderVisual* model, const Fm
     const bool black = scene == ItemPreviewScene::Actor;
     if (!model)
         return false;
-    const u32 width = icon ? 128 : 720, height = icon ? 128 : 360;
+    const u32 width = icon ? InventoryIconPolicy::TileSize : 720, height = icon ? InventoryIconPolicy::TileSize : 360;
     auto& depth = icon ? inventoryIconDepth : itemPreviewDepth;
 #ifdef USE_DX11
     if (!color._get())
