@@ -12,6 +12,7 @@
 #include "xr_input.h"
 #include "XR_IOConsole.h"
 #include "x_ray.h"
+#include "defines.h"
 #include "GameFont.h"
 #include "LightAnimLibrary.h"
 #include "../xrCore/Collision/ISpatial.h"
@@ -211,6 +212,13 @@ ENGINE_API void EngineLoadStage4()
 	PROF_EVENT("EngineLoadStage4");
 	InitSound1();
 	execUserScript();
+	if (!g_dedicated_server)
+	{
+		if (Core.ParamsData.test(ECoreParams::windowed))
+			psDeviceFlags.set(rsFullscreen, FALSE);
+		else if (Core.ParamsData.test(ECoreParams::fullscreen))
+			psDeviceFlags.set(rsFullscreen, TRUE);
+	}
 	InitSound2();
 
 	// ...command line for auto start

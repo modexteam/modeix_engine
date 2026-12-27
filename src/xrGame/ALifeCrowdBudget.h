@@ -20,11 +20,11 @@ struct Budget
         used = demoted = 0;
     }
 
-    bool Promote(unsigned cost, unsigned limit, unsigned reserve, bool near, bool timeExpired)
+    bool Promote(unsigned cost, unsigned limit, unsigned reserve, bool withinPriorityRadius, bool timeExpired)
     {
         if (!cost || !limit) return false;
-        if (!near && timeExpired && used) return false;
-        const auto ceiling = near ? limit : limit - (reserve < limit ? reserve : limit - 1);
+        if (!withinPriorityRadius && timeExpired && used) return false;
+        const auto ceiling = withinPriorityRadius ? limit : limit - (reserve < limit ? reserve : limit - 1);
         // A group stays atomic. Even an oversized group must be able to make
         // progress, but it monopolizes the available budget for this frame.
         const auto charge = cost < ceiling ? cost : ceiling;

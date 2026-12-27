@@ -22,6 +22,9 @@ enum ECoreParams
 	r2					= 1 << 14, // Принудительно включить рендерер R2
 	r4					= 1 << 15, // Принудительно включить рендерер R4
 
+	fullscreen = 1 << 30, // Start in fullscreen after loading user settings
+	windowed   = 1 << 22, // Start windowed, including recovery from an unsupported mode
+
 	// Render
 	nocolormap = 1<<16,
 	skinw      = 1 << 17,
@@ -29,7 +32,6 @@ enum ECoreParams
 	nonvs      = 1 << 19, // No nvidia depthstencil (dx9 only)
 	tsh        = 1 << 20,
 	noshadows  = 1 << 21, // Отключить тени
-	//ss_tga     = 1<<22,
 	no_occq    = 1 << 23, // Отключить очередь окклюзии
 	nodistort  = 1 << 24, // Отключить искажения
 

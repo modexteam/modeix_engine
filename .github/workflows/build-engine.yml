@@ -7,6 +7,8 @@ on:
     branches:
       - '**'
     paths:
+      - 'tests/**'
+      - 'util/launch-modeix-*.cmd'
       - '.github/workflows/**'
       - 'gamedata/**'
       - 'sdk/**'
@@ -18,6 +20,8 @@ on:
     branches:
       - '**'
     paths:
+      - 'tests/**'
+      - 'util/launch-modeix-*.cmd'
       - '.github/workflows/**'
       - 'gamedata/**'
       - 'sdk/**'
@@ -31,7 +35,21 @@ defaults:
     shell: pwsh
 
 jobs:
+  engine-preflight:
+    name: 'Engine regression checks'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Test LOD policies and Windows macro compatibility
+        shell: bash
+        run: |
+          for test in alife_crowd_budget crowd_lod_policy ui_fade; do
+            c++ -std=c++17 -Wall -Wextra -Werror "tests/$test.cpp" -o "$RUNNER_TEMP/$test"
+            "$RUNNER_TEMP/$test"
+          done
+
   build-engine:
+    needs: engine-preflight
     name: 'Build engine'
 
     strategy:
@@ -188,6 +206,12 @@ jobs:
     runs-on: ${{ matrix.system }}
 
     steps:
+      - name: Checkout launchers
+        uses: actions/checkout@v6
+        with:
+          path: package-source
+          sparse-checkout: util
+
       - name: Get engine
         uses: actions/download-artifact@v8
         with:
@@ -208,12 +232,19 @@ jobs:
             ${{ github.workspace }}/build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }}/bin/${{ matrix.config }}/*.* `
             ${{ github.workspace }}/bin
 
+      - name: Stage and verify Windows launchers
+        run: |
+          if (!(Test-Path bin/xrEngine.exe -PathType Leaf)) { throw 'Missing bin/xrEngine.exe' }
+          Copy-Item -Path package-source/util/launch-modeix-fullscreen.cmd,package-source/util/launch-modeix-windowed.cmd -Destination .
+
       - name: Upload engine
         uses: actions/upload-artifact@v7
         with:
           name: engine-publish-${{ matrix.system }}-${{ matrix.platform }}-${{ matrix.config }}-${{ github.sha }}
           path: |
             bin/
+            launch-modeix-fullscreen.cmd
+            launch-modeix-windowed.cmd
             gamedata/
             .xrignore
             fsgame.ltx

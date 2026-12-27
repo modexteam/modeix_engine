@@ -1,6 +1,12 @@
-#include "../src/xrGame/ALifeCrowdBudget.h"
-#include <cassert>
 #include <cstdint>
+
+// Windows SDK compatibility macros expand these names even in declarations.
+#define near
+#define far
+#include "../src/xrGame/ALifeCrowdBudget.h"
+#undef near
+#undef far
+#include <cassert>
 
 int main()
 {

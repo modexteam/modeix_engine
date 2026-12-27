@@ -74,10 +74,10 @@ float CALifeSwitchManager::crowd_distance(bool online) const
 
 bool CALifeSwitchManager::crowd_promote(unsigned count, float distance)
 {
-    const bool near = distance <= m_crowdNear;
-    const bool expired = !near && double(CPU::QPC() - m_crowdStarted) * 1000000. >=
+    const bool withinPriorityRadius = distance <= m_crowdNear;
+    const bool expired = !withinPriorityRadius && double(CPU::QPC() - m_crowdStarted) * 1000000. >=
         double(CPU::qpc_freq) * m_crowdTimeUs;
-    return m_crowdBudget.Promote(count, m_crowdPromote, m_crowdReserve, near, expired);
+    return m_crowdBudget.Promote(count, m_crowdPromote, m_crowdReserve, withinPriorityRadius, expired);
 }
 
 bool CALifeSwitchManager::crowd_demote(unsigned count)
