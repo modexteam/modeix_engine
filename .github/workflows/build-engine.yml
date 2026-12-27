@@ -9,6 +9,7 @@ on:
     paths:
       - 'tests/**'
       - 'util/audit-field-layout.py'
+      - 'util/generate-inventory-ultrawide.py'
       - 'doc/field-ui-geometry.tsv'
       - 'util/launch-modeix-*.cmd'
       - '.github/workflows/**'
@@ -24,6 +25,7 @@ on:
     paths:
       - 'tests/**'
       - 'util/audit-field-layout.py'
+      - 'util/generate-inventory-ultrawide.py'
       - 'doc/field-ui-geometry.tsv'
       - 'util/launch-modeix-*.cmd'
       - '.github/workflows/**'
@@ -50,6 +52,7 @@ jobs:
           python3 tests/inventory_relative_includes.py
           python3 tests/field_ui_assets.py
           python3 tests/ui_inventory_pda_refresh.py
+          python3 util/generate-inventory-ultrawide.py
           python3 util/audit-field-layout.py
       - name: Test LOD policies and Windows macro compatibility
         shell: bash
@@ -213,6 +216,7 @@ jobs:
         config:
           - RelWithDebInfo
           - Debug
+          - Release
 
     runs-on: ${{ matrix.system }}
 

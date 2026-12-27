@@ -10,7 +10,7 @@ def texture(name):
     assert asset.read_bytes()[:4] == b'DDS ', asset
 
 
-for suffix, pda_origin in (('', 0), ('_16', 102)):
+for suffix, pda_origin in (('', 0), ('_16', 102), ('_21', 102)):
     inv = ET.parse(ui / f'actor_menu{suffix}.xml')
     for node in ('shell', 'equipment_back', 'bag_back'):
         texture(inv.findtext(f'./new_inventory_layout/{node}/texture'))
@@ -50,7 +50,8 @@ for suffix, pda_origin in (('', 0), ('_16', 102)):
     for tag in ('fire', 'shock', 'wound', 'acid', 'radia', 'psi', 'fire_wound', 'power'):
         texture(inv.findtext(f'actor_state_info/{tag}_sensor/state_progress/progress/texture'))
 
-    pda = ET.parse(ui / f'pda{suffix}.xml')
+    pda_suffix = '_16' if suffix == '_21' else suffix
+    pda = ET.parse(ui / f'pda{pda_suffix}.xml')
     assert pda.find('tab').get('auto_rearrange') == '0'
     texture(pda.findtext('studio_shell/texture'))
     assert int(pda.find('background_static').attrib['x']) == pda_origin

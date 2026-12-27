@@ -137,7 +137,8 @@ def validate_inventory(xml):
     inside(footer_bounds, drop_zone, 'inventory drop zone')
     separated({'exit': exit_position, 'drop zone': drop_zone})
     weight_widgets = ['weight_heading', 'weight_warning', 'weight_meter', 'weight_readout']
-    row(layout, weight_widgets, Rect(Decimal(0), Decimal(709), Decimal(334), Decimal(59)))
+    bag_area = panel['bag_back']
+    row(layout, weight_widgets, Rect(bag_area.x, Decimal(709), bag_area.width, Decimal(59)))
     cards = {str(index): box(plate) for index, plate in enumerate(
         xml.findall('inventory_slot_wnd/slot/slot_plate'))}
     assert len(cards) >= 8, 'inventory equipment slots must remain available'
@@ -221,8 +222,9 @@ def main():
     args = parser.parse_args()
     paths = sorted({path for pattern in PATTERNS for path in UI.glob(pattern)})
     trees = {path.name: ET.parse(path).getroot() for path in paths}
-    for suffix in ('', '_16'):
+    for suffix in ('', '_16', '_21'):
         validate_inventory(trees[f'actor_menu{suffix}.xml'])
+    for suffix in ('', '_16'):
         validate_pda(trees[f'pda{suffix}.xml'], trees[f'pda_tasks{suffix}.xml'])
         validate_readers(trees[f'pda_ranks{suffix}.xml'], trees[f'pda_progression{suffix}.xml'])
     rows = ['file\txml_path\tx\ty\twidth\theight\tlocal_right\tlocal_bottom']
