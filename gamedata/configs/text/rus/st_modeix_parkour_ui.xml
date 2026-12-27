@@ -56,4 +56,7 @@
     <string id="st_modeix_game_parkour"><text>Паркур</text></string>
     <string id="st_modeix_game_animation"><text>Анимация меню</text></string>
     <string id="st_modeix_r11_vignette"><text>Виньетка</text></string>
+    <string id="st_modeix_r11_dof_strength"><text>Глубина резкости</text></string>
+    <string id="st_modeix_r11_dof_focus"><text>Дистанция фокуса</text></string>
+    <string id="st_modeix_reverb_volume"><text>Реверберация</text></string>
 </string_table>

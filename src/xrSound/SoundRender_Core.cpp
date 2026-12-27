@@ -18,6 +18,7 @@ float	psSoundOcclusionScale	= 0.5f;
 float	psSoundCull				= 0.01f;
 float	psSoundRolloff			= 0.75f;
 u32		psSoundModel			= 0;
+float psSoundReverbVolume = 1.f;
 float	psSoundVEffects			= 1.0f;
 float	psSoundVFactor			= 1.0f;
 

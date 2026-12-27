@@ -28,6 +28,11 @@ private:
 	ref_shader	s_post;
 	IBlender*	b_post;
 	IDirect3DSurface9*	ZB;
+    ref_texture r11DepthTexture;
+    IDirect3DSurface9* r11DepthSurface = nullptr;
+    bool r11TriedDepth = false;
+    bool r11DofActive = false;
+    void EnsureDofDepth();
 	IBlender* b_fxaa;
 
 	//	Can't implement in a single pass of a shader since

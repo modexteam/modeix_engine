@@ -4,6 +4,24 @@ uniform sampler2D s_bloom;
 uniform float4 r11_step;   // xy = texel size of the scene
 uniform float4 r11_params; // x = bloom, y = sharpen, z = vignette
 
+#ifdef R11_DOF
+uniform sampler2D s_depth;
+uniform float4 r11_dof; // projection A/B, focus distance, blur strength
+
+float depth_at(float2 uv)
+{
+    const float raw = tex2D(s_depth, uv).r;
+    return abs(r11_dof.y) / max(r11_dof.x - raw, 0.00001f);
+}
+
+float3 dof_tap(float2 uv, float depth, inout float weightSum)
+{
+    float weight = saturate(1.0f - abs(depth_at(uv) - depth) / max(depth * 0.35f, 0.5f));
+    weightSum += weight;
+    return tex2D(s_image, uv).rgb * weight;
+}
+#endif
+
 float4 main(float2 tc : TEXCOORD0) : COLOR
 {
     // sharpening: difference with the 4 neighbours, limited to avoid halos
@@ -13,6 +31,21 @@ float4 main(float2 tc : TEXCOORD0) : COLOR
     n += tex2D(s_image, tc + float2(0, r11_step.y)).rgb;
     n += tex2D(s_image, tc - float2(0, r11_step.y)).rgb;
     c = saturate(c + clamp((c - n * 0.25f) * r11_params.y, -0.08f, 0.08f));
+
+#ifdef R11_DOF
+    float depth = depth_at(tc);
+    // Keep close first-person geometry sharp. Reject samples across depth edges.
+    float blur = saturate(abs(depth - r11_dof.z) / max(r11_dof.z * 0.8f, 1.0f));
+    blur *= r11_dof.w * smoothstep(1.1f, 2.0f, depth);
+    float2 stepUV = r11_step.xy * (4.0f * blur);
+    float weights = 1.0f;
+    float3 softened = c;
+    softened += dof_tap(tc + stepUV, depth, weights);
+    softened += dof_tap(tc - stepUV, depth, weights);
+    softened += dof_tap(tc + stepUV * float2(1, -1), depth, weights);
+    softened += dof_tap(tc + stepUV * float2(-1, 1), depth, weights);
+    c = lerp(c, softened / weights, blur);
+#endif
 
     // bloom is added with "screen" blending, so it cannot clip
     float3 bloom = saturate(tex2D(s_bloom, tc).rgb * r11_params.x);

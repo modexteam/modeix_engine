@@ -35,9 +35,12 @@ void CBlender_R11Post::Compile(CBlender_Compile& C)
 		C.r_End();
 		break;
 	case 3:
-		C.r_Pass("post_screen", "post_combine", false, FALSE, FALSE);
+    case 4:
+		C.r_Pass("post_screen", C.iElement == 4 ? "post_combine_dof" : "post_combine", false, FALSE, FALSE);
 		r11_sampler(C, "s_image", "$user$rendertarget");
 		r11_sampler(C, "s_bloom", "$user$r11_bloom_a");
+        if (C.iElement == 4)
+            C.r_Sampler("s_depth", "$user$r11_dof_depth", false, D3DTADDRESS_CLAMP, D3DTEXF_POINT, D3DTEXF_NONE, D3DTEXF_POINT);
 		C.r_End();
 		break;
 	}

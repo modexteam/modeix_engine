@@ -78,7 +78,7 @@ void CSoundRender_CoreA::commit()
     // Tell the effect slot to use the loaded effect object. Note that this
     // effectively copies the effect properties. You can modify or delete the
     // effect object afterward without affecting the effect slot.
-    A_CHK(alAuxiliaryEffectSlotf(slot, AL_EFFECTSLOT_GAIN, 1.f));
+    A_CHK(alAuxiliaryEffectSlotf(slot, AL_EFFECTSLOT_GAIN, psSoundReverbVolume));
     A_CHK(alAuxiliaryEffectSloti(slot, AL_EFFECTSLOT_AUXILIARY_SEND_AUTO, false));
     A_CHK(alAuxiliaryEffectSloti(slot, AL_EFFECTSLOT_EFFECT, effect));
 }
@@ -137,7 +137,7 @@ void CSoundRender_CoreA::set_listener(const CSoundRender_Environment& env)
 
     if (env.version == SNDENV_VER_IXR)
     {
-        A_CHK(alEffectf(effect, AL_EAXREVERB_GAINHF, env.RoomLF));
+        A_CHK(alEffectf(effect, AL_EAXREVERB_GAINLF, env.RoomLF));
         //A_CHK(alEffectf(effect, AL_EAXREVERB_REFLECTIONS_PAN, *env.ReflectionsPan));
         //A_CHK(alEffectf(effect, AL_EAXREVERB_LATE_REVERB_PAN, *env.ReverbPan));
         A_CHK(alEffecti(effect, AL_EAXREVERB_DECAY_HFLIMIT, env.DecayHFLimit));

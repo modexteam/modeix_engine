@@ -14,6 +14,27 @@ static LPCSTR		RTname_distort	= "$user$distort";
 float ps_r11_bloom		= 0.8f;
 float ps_r11_sharpen	= 0.35f;
 float ps_r11_vignette	= 0.3f;
+float ps_r11_dof_strength = 0.f;
+float ps_r11_dof_focus = 12.f;
+
+void CRenderTarget::EnsureDofDepth()
+{
+    if (r11TriedDepth) return;
+    r11TriedDepth = true;
+    const auto format = D3DFORMAT(MAKEFOURCC('I', 'N', 'T', 'Z'));
+    IDirect3DTexture9* texture = nullptr;
+    if (SUCCEEDED(RDevice->CreateTexture(rtWidth, rtHeight, 1, D3DUSAGE_DEPTHSTENCIL,
+        format, D3DPOOL_DEFAULT, &texture, nullptr)))
+    {
+        if (SUCCEEDED(texture->GetSurfaceLevel(0, &r11DepthSurface)))
+        {
+            r11DepthTexture.create("$user$r11_dof_depth");
+            r11DepthTexture->surface_set(texture);
+        }
+        texture->Release();
+    }
+    if (!r11DepthSurface) Msg("* R1.1 DOF: sampleable depth (INTZ) unsupported; using standard postprocessing");
+}
 
 CRenderTarget::CRenderTarget()
 {
@@ -169,6 +190,8 @@ void CRenderTarget::draw_fullscreen(u32 element, IDirect3DSurface9* target, u32 
 	RCache.set_c("screen_res", _w, _h, 1.0f / _w, 1.0f / _h);
 	RCache.set_c("r11_step", step_x, step_y, 0.0f, 0.0f);
 	RCache.set_c("r11_params", ps_r11_bloom, ps_r11_sharpen, ps_r11_vignette, 0.0f);
+    if (element == 4)
+        RCache.set_c("r11_dof", Device.mProject._33, Device.mProject._43, ps_r11_dof_focus, ps_r11_dof_strength);
 	RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 4, 0, 2);
 }
 
@@ -186,7 +209,7 @@ void CRenderTarget::phase_post(IDirect3DSurface9* target)
 		draw_fullscreen(2, RT_bloom[0]->pRT, bw, bh, 0.0f, 1.0f / float(bh));
 	}
 
-	draw_fullscreen(3, target, rtWidth, rtHeight, 1.0f / float(rtWidth), 1.0f / float(rtHeight));
+	draw_fullscreen(r11DofActive ? 4 : 3, target, rtWidth, rtHeight, 1.0f / float(rtWidth), 1.0f / float(rtHeight));
 }
 
 CRenderTarget::~CRenderTarget	()
@@ -198,6 +221,9 @@ CRenderTarget::~CRenderTarget	()
 	RT_bloom[1].destroy();
 	_RELEASE					(pFB);
 	_RELEASE					(pTempZB);
+    if (r11DepthTexture._get()) r11DepthTexture->surface_set(nullptr);
+    r11DepthTexture.destroy();
+    _RELEASE(r11DepthSurface);
 	_RELEASE					(ZB);
 	s_postprocess_D[1].destroy	();
 	s_postprocess[1].destroy	();
@@ -328,6 +354,7 @@ void CRenderTarget::Begin		()
 		CHK_DX(RDevice->Clear(0, nullptr, D3DCLEAR_TARGET, D3DCOLOR_XRGB(0, 0, 0), 1.f, 0));
 		g_hud->RenderPdaScreen();
 	}
+    r11DofActive = false;
 	if (!Perform())	
 	{
 		// Base RT
@@ -338,7 +365,18 @@ void CRenderTarget::Begin		()
 	} else {
 		// Our 
 		RCache.set_RT			(RT->pRT);
-		RCache.set_ZB			(ZB);
+        if (ps_r11_dof_strength > .001f && g_pGameLevel)
+        {
+            EnsureDofDepth();
+            r11DofActive = r11DepthSurface != nullptr;
+        }
+        // The depth texture may still be bound by last frame's DOF pass.
+        if (r11DofActive)
+        {
+            static STextureList none;
+            RCache.set_Textures(&none);
+        }
+        RCache.set_ZB(r11DofActive ? r11DepthSurface : ZB);
 		curWidth				= rtWidth;
 		curHeight				= rtHeight;
 	}
@@ -492,7 +530,7 @@ void	CRenderTarget::phase_distortion	()
 {
 	frame_distort								= Device.dwFrame;
 	RCache.set_RT								(RT_distort->pRT);
-	RCache.set_ZB								(ZB);
+	RCache.set_ZB(r11DofActive ? r11DepthSurface : ZB);
 	RCache.set_CullMode							(CULL_CCW);
 	RCache.set_ColorWriteEnable					( );
 	CHK_DX(RDevice->Clear					( 0L, nullptr, D3DCLEAR_TARGET, color_rgba(127,127,127,127), 1.0f, 0L));

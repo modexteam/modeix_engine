@@ -316,6 +316,10 @@
             <options_item entry="r2_steep_parallax" group="mm_opt_video_adv"/>
         </check_r2_steep_parallax>
 
+        <cap_r11_dof_strength x="26" y="3" width="135" height="24"><text font="letterica16" align="r" vert_align="c">st_modeix_r11_dof_strength</text></cap_r11_dof_strength>
+        <track_r11_dof_strength x="190" y="6" width="188" height="16" step="0.02" ><options_item entry="r11_dof_strength" group="mm_opt_video_adv"/></track_r11_dof_strength>
+        <cap_r11_dof_focus x="26" y="3" width="135" height="24"><text font="letterica16" align="r" vert_align="c">st_modeix_r11_dof_focus</text></cap_r11_dof_focus>
+        <track_r11_dof_focus x="190" y="6" width="188" height="16" step="1" show_value="1"><options_item entry="r11_dof_focus" group="mm_opt_video_adv"/></track_r11_dof_focus>
         <cap_r11_vignette x="26" y="3" width="135" height="24"><text font="letterica16" align="r" vert_align="c">st_modeix_r11_vignette</text></cap_r11_vignette>
         <track_r11_vignette x="190" y="6" width="188" height="16" step="0.02"><options_item entry="r11_vignette" group="mm_opt_video_adv"/></track_r11_vignette>
         <cap_item_inspect_resolution x="26" y="3" width="135" height="24"><text font="letterica16" align="r" vert_align="c">st_modeix_inspect_resolution</text></cap_item_inspect_resolution>
@@ -622,6 +626,8 @@
             </text_color>
         </list_snd_device>
 
+        <cap_reverb_volume x="26" y="3" width="135" height="24"><text font="letterica16" align="r" vert_align="c">st_modeix_reverb_volume</text></cap_reverb_volume>
+        <track_reverb_volume x="190" y="6" width="188" height="16" step="0.02" ><options_item entry="snd_reverb_volume" group="mm_opt_sound"/></track_reverb_volume>
         <cap_check_eax x="40" y="3" width="135" height="24">
             <text r="170" g="170" b="170" font="letterica16" align="r" vert_align="c">ui_mm_eax</text>
         </cap_check_eax>
