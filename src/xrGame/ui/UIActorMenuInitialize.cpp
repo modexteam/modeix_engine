@@ -361,7 +361,7 @@ void CUIActorMenu::Construct()
 
 	int counter = 1;
 
-	if (m_ArtefactSlotsHighlight[0])
+	if (m_ArtefactSlotsCount > 0 && uiXml.NavigateToNode("artefact_slot_highlight", 0))
 	{
 		for (u8 i = 0; i < rows; ++i)
 		{
@@ -428,6 +428,7 @@ void CUIActorMenu::Construct()
 	{
 		m_HelmetOver = UIHelper::CreateStatic(uiXml, "helmet_over", this);
 		m_HelmetOver->Show(false);
+        m_HelmetOver->Enable(false);
 	}
 
 	m_ActorMoney	= UIHelper::CreateTextWnd(uiXml, "actor_money_static", this);

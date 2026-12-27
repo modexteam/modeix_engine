@@ -17,6 +17,8 @@ for suffix, pda_origin in (('', 0), ('_16', 102)):
     assert inv.find('new_inventory_layout/shell').attrib['width'] == '1024'
     texture(inv.findtext('actor_preview/texture'))
     texture(inv.findtext('actor_preview/fallback/texture'))
+    texture(inv.findtext('helmet_over/texture'))
+    texture(inv.findtext('belt_list_over/texture'))
     for index in range(4):
         texture(inv.findtext(f'new_inventory_layout/quick_empty_{index}/texture'))
     assert not (assets / 'textures/ui/modeix_preview_studio.dds').exists()

@@ -198,3 +198,17 @@ draw.polygon([(127, 16), (113, 23), (104, 35), (104, 61), (81, 78),
               (155, 102), (165, 139), (184, 135), (175, 78), (152, 61),
               (152, 35), (143, 23)], fill=(43, 43, 48, 255))
 save('inventory_silhouette', silhouette)
+
+for name, fill, stroke in [('belt', (11, 11, 13, 255), (85, 85, 92, 255)),
+                           ('belt_locked', (6, 6, 8, 255), (39, 39, 44, 255))]:
+    image = Image.new('RGBA', (64, 64), fill)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, 63, 63), outline=(34, 34, 38, 255))
+    draw.line([(32, 18), (45, 30), (32, 47), (19, 30), (32, 18)], fill=stroke, width=2)
+    draw.line([(19, 30), (45, 30)], fill=stroke, width=2)
+    save(f'inventory_{name}', image)
+lock = Image.new('RGBA', (64, 64))
+draw = ImageDraw.Draw(lock)
+draw.arc((18, 8, 46, 41), 180, 360, fill=(141, 141, 147, 255), width=5)
+draw.rectangle((13, 28, 51, 52), outline=(141, 141, 147, 255), width=5)
+save('inventory_lock', lock)

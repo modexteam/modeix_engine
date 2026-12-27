@@ -286,6 +286,10 @@ void CUIActorMenu::UpdateInventoryDropTargets()
         if (m_slotPlates[index]) m_slotPlates[index]->SetTextureColor(tint);
         if (m_slotEmptyIcons[index]) m_slotEmptyIcons[index]->SetTextureColor(tint);
     }
+    const bool allowBelt = active && item->cast_artefact() && AllowItemDrops(GetListType(source), iActorBelt);
+    const size_t beltWidth = allowBelt ? m_pActorInvOwner->inventory().BeltWidth() : 0;
+    for (size_t index = 0; index < m_ArtefactSlotsHighlight.size(); ++index)
+        if (m_ArtefactSlotsHighlight[index]) m_ArtefactSlotsHighlight[index]->Show(index < beltWidth);
 }
 
 void CUIActorMenu::UpdateInventoryQuickCards()
@@ -624,11 +628,8 @@ void CUIActorMenu::clear_highlight_lists()
 		for (u8 i = 0; i < 4; i++)
 			m_QuickSlotsHighlight[i]->Show(false);
 	}
-	if (m_ArtefactSlotsHighlight[0])
-	{
-		for (u8 i = 0; i < m_ArtefactSlotsCount; i++)
-			m_ArtefactSlotsHighlight[i]->Show(false);
-	}
+    for (auto* highlight : m_ArtefactSlotsHighlight)
+        if (highlight) highlight->Show(false);
 
 	m_pInventoryBagList->clear_select_armament();
 
@@ -717,14 +718,9 @@ void CUIActorMenu::highlight_item_slot(CUICellItem* cell_item)
 			return;
 		}
 
-		Ivector2 cap = m_pInventoryBeltList->CellsCapacity();
-		if (m_ArtefactSlotsHighlight[0])
-		{
-			for (u8 i = 0; i < cap.x; i++)
-			{
-				m_ArtefactSlotsHighlight[i]->Show(true);
-			}
-		}
+        const auto available = m_pActorInvOwner ? m_pActorInvOwner->inventory().BeltWidth() : 0;
+        for (size_t i = 0; i < m_ArtefactSlotsHighlight.size(); ++i)
+            if (m_ArtefactSlotsHighlight[i]) m_ArtefactSlotsHighlight[i]->Show(i < size_t(available));
 		return;
 	}
 }

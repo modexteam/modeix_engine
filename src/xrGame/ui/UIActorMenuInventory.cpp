@@ -1772,17 +1772,15 @@ void CUIActorMenu::ProcessPropertiesBoxClicked(CUIWindow* w, void* d)
 
 void CUIActorMenu::UpdateOutfit()
 {
-	for ( u8 i = 0; i < m_ArtefactSlotsCount; ++i )
-	{
-		m_belt_list_over[i]->SetVisible( true );
-	}
-
-	u32 af_count = m_pActorInvOwner->inventory().BeltWidth();
+    if (!m_pActorInvOwner) return;
+    const size_t af_count = m_pActorInvOwner->inventory().BeltWidth();
+    for (size_t i = 0; i < m_belt_list_over.size(); ++i)
+        if (m_belt_list_over[i]) m_belt_list_over[i]->SetVisible(m_currMenuMode == mmInventory && i >= af_count);
 	//VERIFY( 0 <= af_count && af_count <= 5 );
 
 	VERIFY( m_pInventoryBeltList );
 	CCustomOutfit* outfit    = m_pActorInvOwner->GetOutfit();
-	if(outfit && !outfit->bIsHelmetAvaliable && m_HelmetOver)
+	if (m_currMenuMode == mmInventory && outfit && !outfit->bIsHelmetAvaliable && m_HelmetOver)
 		m_HelmetOver->Show(true);
 	else if (m_HelmetOver)
 		m_HelmetOver->Show(false);
@@ -1799,10 +1797,7 @@ void CUIActorMenu::UpdateOutfit()
 
 	m_pInventoryBeltList->SetCellsCapacity( afc );
 
-	for ( u8 i = 0; i < af_count; ++i )
-	{
-		m_belt_list_over[i]->SetVisible( false );
-	}
+
 }
 
 void CUIActorMenu::MoveArtefactsToBag()

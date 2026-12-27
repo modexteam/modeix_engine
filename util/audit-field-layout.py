@@ -142,6 +142,9 @@ def validate_inventory(xml):
         xml.findall('inventory_slot_wnd/slot/slot_plate'))}
     assert len(cards) >= 8, 'inventory equipment slots must remain available'
     separated(cards)
+    helmet = next(node for node in xml.findall('inventory_slot_wnd/slot')
+                  if node.findtext('slot_label/text') == 'st_modeix_slot_helmet')
+    inside(at(helmet, 'slot_plate'), at(xml, 'helmet_over'), 'helmet lock')
     cells = xml.find('dragdrop_belt')
     drop = box(cells)
     inside(panel['belt_back'], drop, 'belt hit area')

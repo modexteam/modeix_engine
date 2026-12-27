@@ -37,11 +37,11 @@
         <power x="440" y="480" width="173" height="8" horz="1" min="0" max="1" pos="0" expression="fltPlayerPower"><progress stretch="1"><texture r="232" g="232" b="234">ui\modeix_ui_meter</texture></progress><background stretch="1"><texture r="59" g="62" b="69">ui\modeix_ui_meter</texture></background></power>
         <drop_frame x="350" y="723" width="324" height="36" stretch="1"><texture>ui\modeix_inventory_card</texture></drop_frame>
         <drop_hint x="350" y="723" width="324" height="36"><text font="modeix_inv_13" align="c" vert_align="c" r="141" g="141" b="147">st_ui_inv_drop</text></drop_hint>
-        <belt_cell_0 x="385" y="109" width="40" height="49" stretch="1"><texture>ui\modeix_inventory_card</texture></belt_cell_0>
-        <belt_cell_1 x="438" y="109" width="40" height="49" stretch="1"><texture>ui\modeix_inventory_card</texture></belt_cell_1>
-        <belt_cell_2 x="491" y="109" width="40" height="49" stretch="1"><texture>ui\modeix_inventory_card</texture></belt_cell_2>
-        <belt_cell_3 x="544" y="109" width="40" height="49" stretch="1"><texture>ui\modeix_inventory_card</texture></belt_cell_3>
-        <belt_cell_4 x="597" y="109" width="40" height="49" stretch="1"><texture>ui\modeix_inventory_card</texture></belt_cell_4>
+        <belt_cell_0 x="385" y="109" width="40" height="49" stretch="1"><texture>ui\modeix_inventory_belt</texture></belt_cell_0>
+        <belt_cell_1 x="438" y="109" width="40" height="49" stretch="1"><texture>ui\modeix_inventory_belt</texture></belt_cell_1>
+        <belt_cell_2 x="491" y="109" width="40" height="49" stretch="1"><texture>ui\modeix_inventory_belt</texture></belt_cell_2>
+        <belt_cell_3 x="544" y="109" width="40" height="49" stretch="1"><texture>ui\modeix_inventory_belt</texture></belt_cell_3>
+        <belt_cell_4 x="597" y="109" width="40" height="49" stretch="1"><texture>ui\modeix_inventory_belt</texture></belt_cell_4>
         <operator_heading x="18" y="18" width="210" height="18"><text font="modeix_inv_20" r="232" g="232" b="234">st_modeix_inventory_title</text></operator_heading>
         <health_caption x="360" y="447" width="210" height="18"><text font="modeix_inv_13" r="232" g="232" b="234">st_ui_inv_hp</text></health_caption>
         <gear_heading x="700" y="344" width="210" height="18"><text font="modeix_inv_15" r="232" g="232" b="234">st_modeix_inventory_gear</text></gear_heading>
@@ -389,12 +389,12 @@
 	</right_delimiter>
 
 	<belt_list_over x="385" y="109" width="40" height="49" dx="53" stretch="1">
-		<texture>ui\modeix_inventory_card</texture>
+		<texture>ui\modeix_inventory_belt_locked</texture>
 	</belt_list_over>
 
-	<helmet_over x="811" y="305" width="145" height="66" stretch="1">
-		<texture>ui_inGame2_helmet_blocker</texture>
-	</helmet_over>
+	<helmet_over x="869" y="388" width="17" height="18" stretch="1">
+        <texture>ui\modeix_inventory_lock</texture>
+    </helmet_over>
 
   <dragdrop_trash x="350" y="723" width="324" height="36"
         cell_width="324" cell_height="36" rows_num="1" cols_num="1" a="0"/>
