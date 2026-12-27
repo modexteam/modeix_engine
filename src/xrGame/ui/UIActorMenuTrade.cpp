@@ -349,7 +349,7 @@ void CUIActorMenu::UpdateActor()
 	if ( IsGameTypeSingle() )
 	{
 		string64 buf;
-		xr_sprintf( buf, "%d RU", m_pActorInvOwner->get_money() );
+		xr_sprintf( buf, "%u %s", m_pActorInvOwner->get_money(), CStringTable().translate("st_modeix_coupon_symbol").c_str());
 		m_ActorMoney->SetText( buf );
 	}
 	else
@@ -410,11 +410,12 @@ void CUIActorMenu::UpdatePartnerBag()
 	}
 	else if ( m_pPartnerInvOwner->InfinitiveMoney() ) 
 	{
-		m_PartnerMoney->SetText( "∞ RU" );
+		xr_sprintf(buf, "∞ %s", CStringTable().translate("st_modeix_coupon_symbol").c_str());
+		m_PartnerMoney->SetText(buf);
 	}
 	else
 	{
-		xr_sprintf( buf, "%d RU", m_pPartnerInvOwner->get_money() );
+		xr_sprintf( buf, "%u %s", m_pPartnerInvOwner->get_money(), CStringTable().translate("st_modeix_coupon_symbol").c_str());
 		m_PartnerMoney->SetText( buf );
 	}	
 
@@ -441,8 +442,8 @@ void CUIActorMenu::UpdatePrices()
 	u32 partner_price = CalcItemsPrice( m_pTradePartnerList, m_partner_trade, false );
 
 	string64 buf;
-	xr_sprintf( buf, "%d RU", actor_price );		m_ActorTradePrice->SetText( buf );	m_ActorTradePrice->AdjustWidthToText();
-	xr_sprintf( buf, "%d RU", partner_price );	m_PartnerTradePrice->SetText( buf );	m_PartnerTradePrice->AdjustWidthToText();
+	xr_sprintf( buf, "%u %s", actor_price, CStringTable().translate("st_modeix_coupon_symbol").c_str());		m_ActorTradePrice->SetText( buf );	m_ActorTradePrice->AdjustWidthToText();
+	xr_sprintf( buf, "%u %s", partner_price, CStringTable().translate("st_modeix_coupon_symbol").c_str());	m_PartnerTradePrice->SetText( buf );	m_PartnerTradePrice->AdjustWidthToText();
 
 	float actor_weight   = CalcItemsWeight( m_pTradeActorList );
 	float partner_weight = CalcItemsWeight( m_pTradePartnerList );

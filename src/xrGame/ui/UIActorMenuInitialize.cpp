@@ -125,6 +125,8 @@ void CUIActorMenu::Construct()
         makeReadout("new_inventory_layout:protection_mark");
         makeReadout("new_inventory_layout:protection_rule");
         makeReadout("new_inventory_layout:portrait_frame");
+        makeReadout("new_inventory_layout:dossier_rule_1");
+        makeReadout("new_inventory_layout:dossier_rule_2");
         for (LPCSTR path : {"new_inventory_layout:quick_card_0", "new_inventory_layout:quick_card_1",
                              "new_inventory_layout:quick_card_2", "new_inventory_layout:quick_card_3"})
             makeReadout(path);

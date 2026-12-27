@@ -143,6 +143,13 @@ def validate_inventory(xml):
         xml.findall('inventory_slot_wnd/slot/slot_plate'))}
     assert len(cards) >= 8, 'inventory equipment slots must remain available'
     separated(cards)
+    slots = {int(node.get('id', str(index))): node for index, node in
+             enumerate(xml.findall('inventory_slot_wnd/slot'), 1)}
+    assert slots[1].findtext('slot_label/text') == 'st_modeix_slot_knife'
+    assert slots[24].findtext('slot_label/text') == 'st_modeix_slot_secondary'
+    assert at(slots[24], 'slot_plate').y < at(slots[1], 'slot_plate').y
+    for key in ('dossier_rule_1', 'dossier_rule_2'):
+        inside(panel['bag_back'], at(layout, key), key)
     helmet = next(node for node in xml.findall('inventory_slot_wnd/slot')
                   if node.findtext('slot_label/text') == 'st_modeix_slot_helmet')
     inside(at(helmet, 'slot_plate'), at(xml, 'helmet_over'), 'helmet lock')

@@ -668,8 +668,8 @@ CUICellItem* CUICellContainer::FindSimilar(CUICellItem* itm)
 
 Ivector2 CUICellContainer::PlacementSize(Ivector2 size) const
 {
-    // Clamp only the UI footprint. Stacking and other lists keep the source size.
-    const auto footprint = InventoryGridLayout::Footprint({size.x, size.y}, m_cellsCapacity.x,
+    // One card per stack; legacy lists and the icon atlas keep the source size.
+    const auto footprint = InventoryGridLayout::Footprint({size.x, size.y},
         m_pParentDragDropList->GetVerticalPlacement(), m_pParentDragDropList->UsesConceptGrid());
     return Ivector2().set(footprint.x, footprint.y);
 }
@@ -724,15 +724,19 @@ void CUICellContainer::PlaceItemAtPos(CUICellItem* itm, Ivector2& cell_pos)
             slotSize.x = _min(slotSize.x, m_pParentDragDropList->m_equipmentIconWidth);
         if (m_pParentDragDropList->m_fitEquipmentIcon)
         {
-            auto icon = itm->GetWndSize();
             const bool vertical = m_pParentDragDropList->GetVerticalPlacement();
-            const auto visualWidth = vertical ? icon.y : icon.x;
-            const auto visualHeight = vertical ? icon.x : icon.y;
-            const float scale = _min(1.f, _min((slotSize.x - 8.f) / visualWidth, (slotSize.y - 8.f) / visualHeight));
-            icon.mul(_max(0.05f, scale));
-            itm->SetWndSize(icon);
-            itm->SetWndPos(Fvector2().set((slotSize.x - visualWidth * scale) * .5f,
-                (slotSize.y - visualHeight * scale) * .5f));
+            const auto& source = itm->GetGridSize();
+            const float aspect = vertical ? float(source.y) / float(_max(1, source.x))
+                                          : float(source.x) / float(_max(1, source.y));
+            const auto fit = InventoryGridLayout::Fit(slotSize.x - 8.f, slotSize.y - 8.f,
+                aspect * UI().get_current_kx());
+            if (fit.width > 0.f && fit.height > 0.f)
+            {
+                itm->SetWndSize(Fvector2().set(vertical ? fit.height : fit.width,
+                    vertical ? fit.width : fit.height));
+                itm->SetWndPos(Fvector2().set((slotSize.x - fit.width) * .5f,
+                    (slotSize.y - fit.height) * .5f));
+            }
         }
         else
         {

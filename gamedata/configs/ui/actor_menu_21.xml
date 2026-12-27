@@ -75,7 +75,9 @@
         <quick_card_1 x="701.75" y="616" width="39.75" height="80" stretch="1"><texture>ui\modeix_inventory_card</texture></quick_card_1>
         <quick_card_2 x="750.50" y="616" width="39.75" height="80" stretch="1"><texture>ui\modeix_inventory_card</texture></quick_card_2>
         <quick_card_3 x="799.25" y="616" width="39.75" height="80" stretch="1"><texture>ui\modeix_inventory_card</texture></quick_card_3>
-        <portrait_frame x="141.50" y="68" width="33.00" height="58" stretch="1"><texture>ui\modeix_inventory_card</texture></portrait_frame>
+        <portrait_frame x="141.50" y="68" width="43.50" height="70" stretch="1"><texture>ui\modeix_inventory_card</texture></portrait_frame>
+        <dossier_rule_1 x="192.50" y="105" width="126.00" height="1" stretch="1"><texture>ui\modeix_inventory_rule</texture></dossier_rule_1>
+        <dossier_rule_2 x="192.50" y="121" width="126.00" height="1" stretch="1"><texture>ui\modeix_inventory_rule</texture></dossier_rule_2>
         <quick_key_0 x="656.00" y="619" width="33.75" height="16"><text font="modeix_inv_12" r="229" g="38" b="47" /></quick_key_0>
         <quick_name_0 x="655.25" y="681" width="35.25" height="14"><text font="modeix_inv_12" align="c" r="141" g="141" b="147" /></quick_name_0>
         <quick_empty_0 x="665.00" y="650" width="15.00" height="20" stretch="1"><texture>ui\modeix_inventory_icon_quick</texture></quick_empty_0>
@@ -99,28 +101,28 @@
     <!-- Player Information -->
     <!-- Start -->
     <actor_ch_info x="141.50" y="68" other_x="657" other_y="10" width="192.75" height="89">
-        <name_static inventory_x="40.50" inventory_y="0" inventory_width="136.50" inventory_height="20" x="5" y="1" width="145" height="16">
+        <name_static inventory_x="51.00" inventory_y="0" inventory_width="136.50" inventory_height="20" x="5" y="1" width="145" height="16">
             <text align="l" font="modeix_inv_18" color="ui_2" />
         </name_static>
-        <community_caption inventory_x="40.50" inventory_y="22" inventory_width="61.50" inventory_height="16" x="5" y="19" width="69" height="16">
+        <community_caption inventory_x="51.00" inventory_y="22" inventory_width="61.50" inventory_height="16" x="5" y="19" width="69" height="16">
             <text align="l" vert_align="c" font="modeix_inv_13" color="ui_3">ui_st_community</text>
         </community_caption>
-        <community_static inventory_x="105.00" inventory_y="22" inventory_width="72.00" inventory_height="16" x="78" y="19" width="72" height="16">
+        <community_static inventory_x="115.50" inventory_y="22" inventory_width="72.00" inventory_height="16" x="78" y="19" width="72" height="16">
             <text align="r" vert_align="c" font="modeix_inv_13" color="ui_3" />
         </community_static>
-        <rank_caption inventory_x="40.50" inventory_y="38" inventory_width="61.50" inventory_height="16" x="5" y="36" width="69" height="16">
+        <rank_caption inventory_x="51.00" inventory_y="38" inventory_width="61.50" inventory_height="16" x="5" y="36" width="69" height="16">
             <text align="l" vert_align="c" font="modeix_inv_13" color="ui_3">ui_st_rank</text>
         </rank_caption>
-        <rank_static inventory_x="105.00" inventory_y="38" inventory_width="72.00" inventory_height="16" x="78" y="36" width="72" height="16">
+        <rank_static inventory_x="115.50" inventory_y="38" inventory_width="72.00" inventory_height="16" x="78" y="36" width="72" height="16">
             <text align="r" vert_align="c" font="modeix_inv_13" color="ui_3" />
         </rank_static>
-        <reputation_caption inventory_x="40.50" inventory_y="54" inventory_width="61.50" inventory_height="16" x="5" y="53" width="69" height="16">
+        <reputation_caption inventory_x="51.00" inventory_y="54" inventory_width="61.50" inventory_height="16" x="5" y="53" width="69" height="16">
             <text align="l" vert_align="c" font="modeix_inv_13" color="ui_3">ui_st_reputation</text>
         </reputation_caption>
-        <reputation_static inventory_x="105.00" inventory_y="54" inventory_width="72.00" inventory_height="16" x="78" y="53" width="72" height="16">
+        <reputation_static inventory_x="115.50" inventory_y="54" inventory_width="72.00" inventory_height="16" x="78" y="53" width="72" height="16">
             <text align="r" vert_align="c" font="modeix_inv_13" color="ui_3" />
         </reputation_static>
-        <icon inventory_x="0.75" inventory_y="1" inventory_width="31.50" inventory_height="56" x="158" y="1" width="99" height="87" stretch="1">
+        <icon inventory_x="0.75" inventory_y="1" inventory_width="42.00" inventory_height="68" x="158" y="1" width="99" height="87" stretch="1">
             <deadbody r="255" g="160" b="160" a="205" />
         </icon>
     </actor_ch_info>
@@ -172,14 +174,13 @@
 
     <inventory_slot_wnd>
         <slot> <!-- knife -->
-            <slot_plate x="645.50" y="108" width="237.00" height="70" stretch="1">
+            <slot_plate x="725.75" y="474" width="72.75" height="86" stretch="1">
                 <texture>ui\modeix_inventory_card</texture>
             </slot_plate>
-            <slot_label x="713.00" y="117" width="164.25" height="18"><text font="modeix_inv_12" r="141" g="141" b="147">st_modeix_slot_knife</text></slot_label>
-            <slot_empty_icon stretch="1" x="662.00" y="125" width="27.00" height="36"><texture>ui\modeix_inventory_icon_knife</texture></slot_empty_icon>
-            <slot_item_name x="713.00" y="135" width="144.75" height="22"><text font="modeix_inv_16" r="232" g="232" b="234" /></slot_item_name>
-            <slot_dragdrop inventory_icon_width="61.50" x="647.00" y="110" width="234.00" height="60" cell_width="28" cell_height="34" rows_num="7" cols_num="12" custom_placement="0" a="0" virtual_cells="1" fit_icon="1" vc_vert_align="c" vc_horiz_align="c" />
-            <slot_highlight x="645.50" y="108" width="237.00" height="70" stretch="1">
+            <slot_label x="731.00" y="536" width="62.25" height="18"><text font="modeix_inv_12" r="141" g="141" b="147">st_modeix_slot_knife</text></slot_label>
+            <slot_empty_icon stretch="1" x="748.25" y="493" width="27.00" height="36"><texture>ui\modeix_inventory_icon_knife</texture></slot_empty_icon>
+            <slot_dragdrop x="727.25" y="476" width="69.75" height="76" cell_width="28" cell_height="34" rows_num="7" cols_num="12" custom_placement="0" a="0" virtual_cells="1" fit_icon="1" vc_vert_align="c" vc_horiz_align="c" />
+            <slot_highlight x="725.75" y="474" width="72.75" height="86" stretch="1">
                 <texture>ui\modeix_inventory_focus</texture>
             </slot_highlight>
         </slot>
@@ -284,16 +285,18 @@
         </slot>
         <slot />
         <slot id="24"> <!-- secondary -->
-            <slot_plate x="725.75" y="474" width="72.75" height="86" stretch="1">
+            <slot_plate x="645.50" y="108" width="237.00" height="70" stretch="1">
                 <texture>ui\modeix_inventory_card</texture>
             </slot_plate>
-            <slot_label x="731.00" y="536" width="62.25" height="18"><text font="modeix_inv_12" r="141" g="141" b="147">st_modeix_slot_secondary</text></slot_label>
-            <slot_empty_icon stretch="1" x="748.25" y="493" width="27.00" height="36"><texture>ui\modeix_inventory_icon_secondary</texture></slot_empty_icon>
-            <slot_dragdrop x="727.25" y="476" width="69.75" height="76" cell_width="28" cell_height="34" rows_num="7" cols_num="12" custom_placement="0" a="0" virtual_cells="1" fit_icon="1" vc_vert_align="c" vc_horiz_align="c" />
-            <slot_highlight x="725.75" y="474" width="72.75" height="86" stretch="1">
+            <slot_label x="713.00" y="117" width="164.25" height="18"><text font="modeix_inv_12" r="141" g="141" b="147">st_modeix_slot_secondary</text></slot_label>
+            <slot_empty_icon stretch="1" x="662.00" y="125" width="27.00" height="36"><texture>ui\modeix_inventory_icon_secondary</texture></slot_empty_icon>
+            <slot_item_name x="713.00" y="135" width="144.75" height="22"><text font="modeix_inv_16" r="232" g="232" b="234" /></slot_item_name>
+            <slot_dragdrop inventory_icon_width="61.50" x="647.00" y="110" width="234.00" height="60" cell_width="28" cell_height="34" rows_num="7" cols_num="12" custom_placement="0" a="0" virtual_cells="1" fit_icon="1" vc_vert_align="c" vc_horiz_align="c" />
+            <slot_highlight x="645.50" y="108" width="237.00" height="70" stretch="1">
                 <texture>ui\modeix_inventory_focus</texture>
             </slot_highlight>
-            <slot_progress x="734.75" y="554" width="54.75" height="3" horz="1" min="0" max="1" pos="0">
+            <slot_condition_warning x="862.25" y="136" width="12.00" height="20"><text font="modeix_inv_16" align="c" r="229" g="38" b="47">!</text></slot_condition_warning>
+            <slot_progress x="713.00" y="172" width="160.50" height="3" horz="1" min="0" max="1" pos="0">
                 <progress stretch="1"><texture>ui\modeix_ui_meter</texture></progress>
                 <min_color r="229" g="38" b="47" />
                 <middle_color r="229" g="38" b="47" />
@@ -611,7 +614,7 @@
         </strike_sensor>
         <explosion_sensor x="126.00" y="143" width="111.00" height="20">
             <hint_text delay="800">st_modeix_protection_explosion</hint_text>
-            <caption x="0.00" y="0" width="54.00" height="18"><text font="modeix_inv_12" r="141" g="141" b="147">st_modeix_protection_psy</text></caption>
+            <caption x="0.00" y="0" width="54.00" height="18"><text font="modeix_inv_12" r="141" g="141" b="147">st_modeix_protection_explosion</text></caption>
             <state_progress x="57.00" y="5" width="54.00" height="8" horz="1" min="0" max="1" pos="0" segments="10">
                 <background stretch="1"><texture r="34" g="34" b="38">ui\modeix_inventory_segments</texture></background>
                 <progress stretch="1"><texture r="232" g="232" b="234">ui\modeix_inventory_segments</texture></progress>

@@ -5,11 +5,10 @@ namespace InventoryGridLayout
 struct Extent { int x, y; };
 struct Size { float width, height; };
 
-constexpr Extent Footprint(Extent original, int columns, bool vertical, bool compact)
+constexpr Extent Footprint(Extent original, bool vertical, bool compact)
 {
-    Extent result = vertical ? Extent{original.y, original.x} : original;
-    if (compact && columns > 0 && result.x > columns) result.x = columns;
-    return result;
+    if (compact) return {1, 1};
+    return vertical ? Extent{original.y, original.x} : original;
 }
 
 constexpr Size Fit(float availableWidth, float availableHeight, float aspect)

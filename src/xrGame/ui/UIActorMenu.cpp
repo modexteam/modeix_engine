@@ -1280,7 +1280,7 @@ void CUIActorMenu::PrepareActorPreview()
         m_actorPreviewYaw = m_actorPreviewGoalYaw;
     rotation.setHPB(PI + m_actorPreviewYaw, 0.f, 0.f);
     const float aspect = PreviewAspect(*m_actorPreviewViewport);
-    const bool rendered = ::Render->RenderItemPreview(visual, rotation, _min(0.91f, 1.25f * aspect), aspect,
+    const bool rendered = ::Render->RenderItemPreview(visual, rotation, _min(1.40f, 1.35f * aspect), aspect,
         weaponVisual, weaponVisual ? &weaponTransform : nullptr, ItemPreviewScene::Actor);
     if (rendered && !m_actorPreviewTextureReady)
     {
