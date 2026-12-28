@@ -6,12 +6,14 @@ uniform float4 r11_params; // x = bloom, y = sharpen, z = vignette
 
 #ifdef R11_DOF
 uniform sampler2D s_depth;
-uniform float4 r11_dof; // projection A/B, focus distance, blur strength
+uniform float4 r11_dof_params; // near, focus, far, sky distance (view-space metres)
+uniform float4 r11_dof_depth; // projection A/B and kernel radius in pixels
 
 float depth_at(float2 uv)
 {
     const float raw = tex2D(s_depth, uv).r;
-    return abs(r11_dof.y) / max(r11_dof.x - raw, 0.00001f);
+    return raw >= 0.999999f ? r11_dof_params.w :
+        abs(r11_dof_depth.y) / max(r11_dof_depth.x - raw, 0.00001f);
 }
 
 float3 dof_tap(float2 uv, float depth, inout float weightSum)
@@ -34,10 +36,12 @@ float4 main(float2 tc : TEXCOORD0) : COLOR
 
 #ifdef R11_DOF
     float depth = depth_at(tc);
-    // Keep close first-person geometry sharp. Reject samples across depth edges.
-    float blur = saturate(abs(depth - r11_dof.z) / max(r11_dof.z * 0.8f, 1.0f));
-    blur *= r11_dof.w * smoothstep(1.1f, 2.0f, depth);
-    float2 stepUV = r11_step.xy * (4.0f * blur);
+    float delta = depth - r11_dof_params.y;
+    float nearBlur = saturate(-delta / max(r11_dof_params.y - r11_dof_params.x, 0.001f));
+    float farBlur = saturate(delta / max(r11_dof_params.z - r11_dof_params.y, 0.001f));
+    float blur = max(nearBlur, farBlur);
+    blur *= blur;
+    float2 stepUV = r11_step.xy * (0.5f * r11_dof_depth.z * blur);
     float weights = 1.0f;
     float3 softened = c;
     softened += dof_tap(tc + stepUV, depth, weights);

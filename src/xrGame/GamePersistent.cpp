@@ -886,10 +886,11 @@ void CGamePersistent::SetPickableEffectorDOF(bool bSet)
 
 void CGamePersistent::GetCurrentDof(Fvector3& dof)
 {
-	if (m_inventoryDof > 0.f)
-		dof.lerp(m_dof[1], Fvector().set(-1.0f, 0.30f, 1.8f), m_inventoryDof);
-	else
-		dof = m_dof[1];
+    // Aiming and camera effectors keep priority over locomotion.
+    Fvector3 gameplay = m_dof[1];
+    if (m_movementDof > 0.f && !m_bPickableDOF && m_dof[0].similar(m_dof[3]))
+        gameplay.lerp(m_dof[1], Fvector().set(0.3f, 8.f, 45.f), m_movementDof);
+    dof.lerp(gameplay, Fvector().set(-1.f, 0.30f, 1.8f), m_inventoryDof);
 }
 
 void CGamePersistent::SetBaseDof(const Fvector3& dof)
@@ -916,6 +917,22 @@ void CGamePersistent::UpdateDof()
     const auto* ui = g_pGameLevel ? CurrentGameUI() : nullptr;
     const float step = _min(Device.fTimeDelta, .1f) * 7.f;
     m_inventoryDof = ui && ui->IsInventoryOpen() ? _min(1.f, m_inventoryDof + step) : _max(0.f, m_inventoryDof - step);
+
+    auto* entity = g_pGameLevel ? Level().CurrentControlEntity() : nullptr;
+    const auto* actor = entity ? entity->cast_actor() : nullptr;
+    float movementBlend = 0.f;
+    if (actor && actor->g_Alive())
+    {
+        const u32 movement = actor->GetMovementState(ACTOR_DEFS::eReal);
+        if (movement & ACTOR_DEFS::mcSprint)
+            movementBlend = 1.f;
+        else if ((movement & ACTOR_DEFS::mcAnyMove) &&
+            !(movement & (ACTOR_DEFS::mcCrouch | ACTOR_DEFS::mcClimb | ACTOR_DEFS::mcJump | ACTOR_DEFS::mcFall)) &&
+            isActorAccelerated(movement, actor->IsZoomAimingMode()))
+            movementBlend = 0.35f;
+    }
+    m_movementDof = m_movementDof < movementBlend ?
+        _min(movementBlend, m_movementDof + step) : _max(movementBlend, m_movementDof - step);
 
 	static float diff_far = pSettings->r_float("zone_pick_dof", "far");//70.0f;
 	static float diff_near = pSettings->r_float("zone_pick_dof", "near");//-70.0f;

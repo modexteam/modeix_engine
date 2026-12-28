@@ -15,7 +15,16 @@ float ps_r11_bloom		= 0.8f;
 float ps_r11_sharpen	= 0.35f;
 float ps_r11_vignette	= 0.3f;
 float ps_r11_dof_strength = 0.f;
-float ps_r11_dof_focus = 12.f;
+
+static float R11DofKernel()
+{
+    if (!g_pGameLevel || !g_pGamePersistent)
+        return 0.f;
+
+    const float legacyKernel = 5.f * ps_r11_dof_strength;
+    const float gameplayKernel = ps_r2_ls_flags.test(R2FLAG_DOF) ? ps_r2_dof_kernel_size : 0.f;
+    return _max(_max(gameplayKernel, legacyKernel), 8.f * g_pGamePersistent->GetInventoryDofBlend());
+}
 
 void CRenderTarget::EnsureDofDepth()
 {
@@ -191,7 +200,12 @@ void CRenderTarget::draw_fullscreen(u32 element, IDirect3DSurface9* target, u32 
 	RCache.set_c("r11_step", step_x, step_y, 0.0f, 0.0f);
 	RCache.set_c("r11_params", ps_r11_bloom, ps_r11_sharpen, ps_r11_vignette, 0.0f);
     if (element == 4)
-        RCache.set_c("r11_dof", Device.mProject._33, Device.mProject._43, ps_r11_dof_focus, ps_r11_dof_strength);
+    {
+        Fvector3 dof;
+        g_pGamePersistent->GetCurrentDof(dof);
+        RCache.set_c("r11_dof_params", dof.x, dof.y, dof.z, ps_r2_dof_sky);
+        RCache.set_c("r11_dof_depth", Device.mProject._33, Device.mProject._43, R11DofKernel(), 0.f);
+    }
 	RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 4, 0, 2);
 }
 
@@ -365,7 +379,7 @@ void CRenderTarget::Begin		()
 	} else {
 		// Our 
 		RCache.set_RT			(RT->pRT);
-        if (ps_r11_dof_strength > .001f && g_pGameLevel)
+        if (R11DofKernel() > .001f)
         {
             EnsureDofDepth();
             r11DofActive = r11DepthSurface != nullptr;

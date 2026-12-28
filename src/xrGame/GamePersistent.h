@@ -29,6 +29,7 @@ class CGamePersistent:
 
 	bool				m_bPickableDOF;
 	float m_inventoryDof = 0.f;
+	float m_movementDof = 0.f;
 
 	CUISequencer*		m_intro;
 	EVENT				eQuickLoad;

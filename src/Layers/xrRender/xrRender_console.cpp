@@ -663,9 +663,8 @@ void		xrRender_initconsole	()
 	CMD4(CCC_Float,		"r1_ssa_lod_b",			&ps_r1_ssaLOD_B,			16,		64		);
 	CMD4(CCC_Float,		"r1_lmodel_lerp",		&ps_r1_lmodel_lerp,			0,		0.333f	);
 #ifdef XRRENDER_R1_1
-	extern float ps_r11_bloom, ps_r11_sharpen, ps_r11_vignette, ps_r11_dof_strength, ps_r11_dof_focus;
+	extern float ps_r11_bloom, ps_r11_sharpen, ps_r11_vignette, ps_r11_dof_strength;
     CMD4(CCC_Float, "r11_dof_strength", &ps_r11_dof_strength, 0.f, 1.f);
-    CMD4(CCC_Float, "r11_dof_focus", &ps_r11_dof_focus, 2.f, 150.f);
 	CMD4(CCC_Float,		"r11_bloom",			&ps_r11_bloom,				0.f, 2.f);
 	CMD4(CCC_Float,		"r11_sharpen",			&ps_r11_sharpen,			0.f, 1.f);
 	CMD4(CCC_Float,		"r11_vignette",			&ps_r11_vignette,			0.f, 1.f);
