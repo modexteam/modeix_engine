@@ -17,6 +17,10 @@ function mode_2(id)
 	return id ~= "renderer_r1" and id ~= "renderer_r1.1"
 end
 
+local function mode_gameplay_dof(id)
+    return id ~= "renderer_r1"
+end
+
 function mode_4(id)
 	return id == "renderer_r4"
 end
@@ -66,7 +70,7 @@ function opt_video_adv:InitControls(x, y, xml, handler)
         table.insert(handler.m_preconditions, {func=all_modes, control=_st})
     end
 
-    for _, option in ipairs({"r11_vignette", "r11_dof_strength", "r11_dof_focus"}) do
+    for _, option in ipairs({"r11_vignette", "r11_dof_strength"}) do
         _st = xml:InitStatic("video_adv:templ_item", nil)
         xml:InitStatic("video_adv:cap_" .. option, _st)
         xml:InitTrackBar("video_adv:track_" .. option, _st)
@@ -396,7 +400,7 @@ function opt_video_adv:InitControls(x, y, xml, handler)
     handler:Register(ctl, "enableDof")
     handler.enableDof = ctl
 	
-	table.insert(handler.m_preconditions, {func=mode_2, control=_st})
+	table.insert(handler.m_preconditions, {func=mode_gameplay_dof, control=_st})
     handler:AddCallback("enableDof", ui_events.BUTTON_CLICKED, reloadControls, nil)
 
     _st = xml:InitStatic("video_adv:templ_item", nil)
@@ -405,9 +409,8 @@ function opt_video_adv:InitControls(x, y, xml, handler)
     handler.reloadDof = ctl
     
     local enableReloadDofFunc = function(id)
-		if mode_2(id) then
+		if mode_gameplay_dof(id) then
 			handler.reloadDof:Enable(handler.enableDof:GetCheck())
-			handler.reloadDof:SetCheck(handler.reloadDof:GetCheck() and handler.enableDof:GetCheck())
 			return true
 		end
 		return false
@@ -421,9 +424,8 @@ function opt_video_adv:InitControls(x, y, xml, handler)
     handler.talkDof = ctl
     
     local enableTalkDofFunc = function(id)
-		if mode_2(id) then
+		if mode_gameplay_dof(id) then
 			handler.talkDof:Enable(handler.enableDof:GetCheck())
-			handler.talkDof:SetCheck(handler.talkDof:GetCheck() and handler.enableDof:GetCheck())
 			return true
 		end
 		return false

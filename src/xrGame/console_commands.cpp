@@ -2526,11 +2526,11 @@ void CCC_RegisterCommands()
 	// game
 	CMD3(CCC_Mask, "g_crouch_toggle", &psActorFlags, AF_CROUCH_TOGGLE);
 	CMD1(CCC_GameDifficulty, "g_game_difficulty");
-	CMD3(CCC_Token, "g_ui_newgen_animation", &g_ui_newgen_animation, ui_animation_tokens);
+	CMD3(CCC_BoolToken, "g_ui_newgen_animation", &g_ui_newgen_animation, ui_animation_tokens);
     extern u32 g_inventory_3d_icons;
-    CMD3(CCC_Token, "ui3d_cell_icons", &g_inventory_3d_icons, ui_animation_tokens);
-	CMD3(CCC_Token, "g_3d_pda", &g_3d_pda, game_bool_tokens);
-	CMD3(CCC_Token, "g_ledge_grab", &g_ledge_grab, game_bool_tokens);
+    CMD3(CCC_BoolToken, "ui3d_cell_icons", &g_inventory_3d_icons, ui_animation_tokens);
+	CMD3(CCC_BoolToken, "g_3d_pda", &g_3d_pda, ui_animation_tokens);
+	CMD3(CCC_BoolToken, "g_ledge_grab", &g_ledge_grab, ui_animation_tokens);
 	CMD3(CCC_Token, "g_ledge_grab_debug", &g_ledge_grab_debug, game_bool_tokens);
 
 	CMD3(CCC_Mask, "g_backrun", &psActorFlags, AF_RUN_BACKWARD);

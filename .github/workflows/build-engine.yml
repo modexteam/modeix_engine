@@ -52,6 +52,7 @@ jobs:
           python3 tests/inventory_relative_includes.py
           python3 tests/field_ui_assets.py
           python3 tests/ui_inventory_pda_refresh.py
+          python3 tests/options_layout.py
           python3 util/generate-inventory-ultrawide.py
           python3 util/audit-field-layout.py
       - name: Test LOD policies and Windows macro compatibility

@@ -29,24 +29,26 @@ function opt_gameplay:InitControls(x, y, xml, handler)
         advanced:Show(show)
         advanced:Enable(show)
     end
-    local function addNavigation(scroll, id, show)
-        local row = xml:InitStatic("video_adv:templ_item", nil)
-        local button = xml:Init3tButton("tab_gameplay:" .. id, row)
-        handler:Register(button, id)
-        handler:AddCallback(id, ui_events.BUTTON_CLICKED, function() selectAdvanced(show) end, nil)
-        scroll:AddWindow(row, true)
-        row:SetAutoDelete(false)
+    local open = xml:Init3tButton("tab_gameplay:gameplay_advanced", self)
+    local back = xml:Init3tButton("tab_gameplay:gameplay_basic", self)
+    local function showAdvanced(show)
+        selectAdvanced(show)
+        open:Show(not show)
+        open:Enable(not show)
+        back:Show(show)
+        back:Enable(show)
+        self.advancedShown = show
     end
-    addNavigation(self.scroll_v, "gameplay_advanced", true)
-    addNavigation(advanced, "gameplay_basic", false)
+    self.selectAdvanced = showAdvanced
+    showAdvanced(false)
+    handler:Register(open, "gameplay_advanced")
+    handler:Register(back, "gameplay_basic")
+    handler:AddCallback("gameplay_advanced", ui_events.BUTTON_CLICKED, function() showAdvanced(true) end, nil)
+    handler:AddCallback("gameplay_basic", ui_events.BUTTON_CLICKED, function() showAdvanced(false) end, nil)
     for _, name in ipairs({"icons", "pda", "parkour", "animation", "scopes"}) do
         local row = xml:InitStatic("video_adv:templ_item", nil)
         xml:InitStatic("tab_gameplay:cap_adv_" .. name, row)
-        if name == "scopes" then
-            xml:InitCheck("tab_gameplay:opt_adv_" .. name, row)
-        else
-            xml:InitComboBox("tab_gameplay:opt_adv_" .. name, row)
-        end
+        xml:InitCheck("tab_gameplay:opt_adv_" .. name, row)
         advanced:AddWindow(row, true)
         row:SetAutoDelete(false)
     end

@@ -395,6 +395,14 @@ public		:
 
 };
 
+// A 0/1 token command that also supports native checkbox readback.
+class ENGINE_API CCC_BoolToken : public CCC_Token
+{
+public:
+    CCC_BoolToken(LPCSTR name, u32* target, xr_token* options) : CCC_Token(name, target, options) {}
+    bool GetValue() const { return *value != 0; }
+};
+
 class ENGINE_API CCC_Boolean : public IConsole_Command
 {
 protected	:

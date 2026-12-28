@@ -21,6 +21,9 @@ bool CConsole::GetBool(LPCSTR cmd) const {
 		return ( ci->GetValue() != 0 );
 	}
 
+	if (const auto* token = dynamic_cast<CCC_BoolToken*>(cc))
+		return token->GetValue();
+
 	CCC_Boolean* cb			= dynamic_cast<CCC_Boolean*>(cc);
 	if (cb) {
 		return ( cb->GetValue() != 0 );
