@@ -581,7 +581,9 @@ CRenderTarget::CRenderTarget()
 		s_cas.create(b_cas);
 	}
 
-	//Ground-truth based ambient occlusion
+	// Packed half conversion and integer gather require the SM5 path.
+	b_gtao = nullptr;
+	if (RFeatureLevel >= D3D_FEATURE_LEVEL_11_0)
 	{
 		b_gtao = new CBlender_gtao();
 		s_gtao.create(b_gtao);

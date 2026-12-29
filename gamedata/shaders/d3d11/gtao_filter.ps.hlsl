@@ -7,8 +7,9 @@
         Author:
         - LVutner
 
-        This is a classic guided box filter, accelerated with GatherRed.
-        Because we read from (packed) UINT buffer, we can fetch occ&depth with single gather + some bitwise magic.
+        The packed depth/visibility gathers are retained. The reconstruction
+        rejects taps across depth edges rather than fitting one model through
+        foreground, background and sky.
 
         ---IX-Ray Engine---
 */
@@ -23,47 +24,38 @@ struct PSInput
 
 Texture2D<uint> t_gtao_packed;
 
+float4 gtao_filter_params; // inverse buffer size, world radius, intensity
+
 float main(PSInput I) : SV_Target
 {
-    int kernel = 7;
-    int half_kernel = kernel / 2;
+    const int2 pixel = int2(I.hpos.xy);
+    const uint center = t_gtao_packed.Load(int3(pixel, 0));
+    const float centerDepth = f16tof32(center & 0x0000ffff);
+    if (centerDepth <= 0.0f || centerDepth >= 60.0f)
+        return 1.0f;
 
-    // We only need a depth tap, no reason to unpack occ
-    float center_tap = f16tof32(t_gtao_packed[I.hpos.xy] & 0x0000ffff);
-
-    // Texture coordinates used for Gather4
-    float2 gather_texcoord = (floor(I.texcoord.xy * pos_decompression_params2.xy - 0.5f) + 1.0f) * pos_decompression_params2.zw;
-
-    // Accumulated moments
-    float4 x_x2_y_xy = (float4)0.0;
+    const float centerAO = f16tof32(center >> 16);
+    const float2 gatherUV = (float2(pixel) + 1.0f) * gtao_filter_params.xy;
+    const float depthWindow = 0.25f * gtao_filter_params.z + min(centerDepth * 0.0125f, 0.35f);
+    const float invWindow = rcp(depthWindow);
+    float weightSum = 4.0f;
+    float aoSum = centerAO * weightSum;
 
     [loop]
-    for (int i = -half_kernel; i <= half_kernel; i += 2)
+    for (int i = -3; i <= 3; i += 2)
     {
         [loop]
-        for (int j = -half_kernel; j <= half_kernel; j += 2)
+        for (int j = -3; j <= 3; j += 2)
         {
-            // This is why I used UINT rendertarget ;)
-            uint4 tap = t_gtao_packed.Gather(smp_nofilter, gather_texcoord, int2(i, j));
-
-            // Unpack view-z and occlusion values
-            float4 depth_tap = f16tof32(tap & 0x0000ffff);
-            float4 occ_tap = f16tof32(tap >> 16);
-
-            // Accumulate moments
-            x_x2_y_xy += float4(dot(depth_tap, (1.0).xxxx), dot(depth_tap, depth_tap), dot(occ_tap, (1.0).xxxx), dot(occ_tap, depth_tap));
+            const uint4 tap = t_gtao_packed.Gather(smp_nofilter, gatherUV, int2(i, j));
+            const float4 depth = f16tof32(tap & 0x0000ffff);
+            const float4 ao = f16tof32(tap >> 16);
+            float4 weight = saturate(1.0f - abs(depth - centerDepth) * invWindow);
+            weight *= weight * step(0.0001f, depth);
+            aoSum += dot(ao, weight);
+            weightSum += dot(weight, (1.0f).xxxx);
         }
     }
 
-    // Weight the samples
-    x_x2_y_xy *= rcp((kernel + 1) * (kernel + 1));
-
-    float cyx = (x_x2_y_xy.w - x_x2_y_xy.x * x_x2_y_xy.z);
-    float vx = (x_x2_y_xy.y - x_x2_y_xy.x * x_x2_y_xy.x) + 1e-4; // Avoid NaNs
-
-    float beta = cyx * rcp(vx);
-    float alpha = x_x2_y_xy.z - beta * x_x2_y_xy.x;
-
-    // Final, filtered value
-    return saturate(beta * center_tap + alpha);
+    return lerp(1.0f, saturate(aoSum / weightSum), gtao_filter_params.w);
 }

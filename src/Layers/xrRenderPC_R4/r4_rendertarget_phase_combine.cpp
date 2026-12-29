@@ -75,7 +75,18 @@ void CRenderTarget::phase_combine()
 			}
 			case 2:
 			{
-				phase_gtao();
+                if (RFeatureLevel >= D3D_FEATURE_LEVEL_11_0)
+                {
+                    if (ps_r4_gtao_strength > 0.001f)
+                        phase_gtao();
+                    else
+                    {
+                        const float neutralAO[4] = {1.f, 1.f, 1.f, 1.f};
+                        RContext->ClearRenderTargetView(rt_ssao_temp->pRT, neutralAO);
+                    }
+                }
+                else
+                    phase_ssao();
 				break;
 			}
 		}

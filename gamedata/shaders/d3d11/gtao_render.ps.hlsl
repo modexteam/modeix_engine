@@ -25,7 +25,7 @@ struct PSInput
 	float2 texcoord : TEXCOORD0;
 };
 
-float gtao_parameters; //Factor used to transform world space radius into screen space
+float4 gtao_parameters; // x: projection scale, y: radius in world units
 
 float example_how_to_not_implement_gtao(float3 view_position, float3 view_normal, float2 texcoord, float2 jitter)
 {
@@ -40,7 +40,7 @@ float example_how_to_not_implement_gtao(float3 view_position, float3 view_normal
 	//Settings
 	int GTAO_DIRECTIONS = 3; //Direction count (3 is sufficient for low radii)
 	int GTAO_STEPS = 4; //Step count
-	float GTAO_RADIUS = 0.85; //World space radius (Keep it low. Cache-trasher. I am not joking.)
+	float GTAO_RADIUS = gtao_parameters.y;
 	float GTAO_NEG_1_OVER_RADIUSQR = -1.0 / (GTAO_RADIUS * GTAO_RADIUS); //Just for falloff. Hardcode it if you need to
 
 	//Bias the position to avoid numerical issues
@@ -51,7 +51,7 @@ float example_how_to_not_implement_gtao(float3 view_position, float3 view_normal
 	float3 view_direction = -normalize(view_position);
 
 	//Screen-space radius (clamped)
-	float screen_radius = min((GTAO_RADIUS * gtao_parameters) / view_position.z, 256.0);
+	float screen_radius = min((GTAO_RADIUS * gtao_parameters.x) / view_position.z, 256.0);
 
 	//Slice scale
 	//Y flipped as in original GTAO paper, DirectX hello
@@ -175,7 +175,12 @@ uint main(PSInput I) : SV_Target
 
 	//Init. Don't render GTAO past 60 units. It will become a noisy mess...
 	//View-pos is shifted towards view normal; this eliminates self-occlusion
-	float occlusion = Point.z > 60.0 ? 1.0 : example_how_to_not_implement_gtao(Point + Normal * 0.0035, Normal, I.texcoord.xy, jitter_tex.xy);
+	float occlusion = 1.0f;
+    if (Point.z > 0.0f && Point.z < 60.0f)
+    {
+        const float visibility = example_how_to_not_implement_gtao(Point + Normal * 0.0035, Normal, I.texcoord.xy, jitter_tex.xy);
+        occlusion = lerp(visibility, 1.0f, smoothstep(48.0f, 60.0f, Point.z));
+    }
 
 	//Pack the data into R32_UINT (16 bits for depth, and 16 for occlusion)
 	return asuint(f32tof16(Point.z)) | (asuint(f32tof16(occlusion)) << 16);

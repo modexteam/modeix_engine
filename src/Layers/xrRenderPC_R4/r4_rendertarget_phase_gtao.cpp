@@ -10,8 +10,7 @@ void CRenderTarget::phase_gtao()
     constexpr u32 vertex_color = color_rgba(0, 0, 0, 255);
 
 	//Calculate projection factor, to transform world radius to screen space
-	float p_scale = RCache.get_height() / (tan(deg2rad(Device.fFOV) * 0.5f) * 2.0f);
-	p_scale *= 0.5;
+    const float p_scale = rt_gtao_0->dwHeight * Device.mProject._22 * 0.25f;
 	FVF::TL* pv = nullptr;
 
 	{
@@ -32,7 +31,7 @@ void CRenderTarget::phase_gtao()
 
 		//Go go power rangers
 		RCache.set_Element(s_gtao->E[0]);
-		RCache.set_c("gtao_parameters", p_scale);
+		RCache.set_c("gtao_parameters", p_scale, ps_r4_gtao_radius, 0.f, 0.f);
 		RCache.set_Geometry(g_combine);
 		RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 3, 0, 1);
 	}
@@ -55,6 +54,8 @@ void CRenderTarget::phase_gtao()
 
 		//Go go power rangers
 		RCache.set_Element(s_gtao->E[1]);
+        RCache.set_c("gtao_filter_params", 1.f / rt_gtao_0->dwWidth,
+            1.f / rt_gtao_0->dwHeight, ps_r4_gtao_radius, ps_r4_gtao_strength);
 		RCache.set_Geometry(g_combine);
 		RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 3, 0, 1);
 	}
