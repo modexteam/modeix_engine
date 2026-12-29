@@ -4,6 +4,9 @@
 
 #include "FBasicVisual.h"
 #include "R_sun_support.h"
+#ifdef USE_DX11
+#include "SunCascadeSnap.h"
+#endif
 
 #include <DirectXMath.h>
 
@@ -172,6 +175,7 @@ void CRender::render_sun_cascade(u32 cascade_ind)
 			mdir_Project.OrthographicOffCenterLH(-map_size * 0.5f, map_size * 0.5f, -map_size * 0.5f, map_size * 0.5f, 0.1, dist + 1.41421f * map_size);
 #endif // USE_DX11
 
+#ifndef USE_DX11
 			// build viewport xform
 			float	view_dim = float(RImplementation.o.smapsize);
 			Fmatrix	m_viewport = {
@@ -183,7 +187,8 @@ void CRender::render_sun_cascade(u32 cascade_ind)
 			Fmatrix m_viewport_inv{};
 			m_viewport_inv.invert44(m_viewport);
 
-			// snap view-position to pixel
+#endif
+			// Initial light-space bounds for the caster model.
 			cull_xform.mul(mdir_Project, mdir_View);
 			Fmatrix	cull_xform_inv; cull_xform_inv.invert(cull_xform);
 
@@ -205,12 +210,8 @@ void CRender::render_sun_cascade(u32 cascade_ind)
 
 			Fvector lightXZshift;
 			light_cuboid.compute_caster_model_fixed(cull_planes, lightXZshift, m_sun_cascades[cascade_ind].size, m_sun_cascades[cascade_ind].reset_chain);
-			Fvector proj_view = Device.vCameraDirection;
-			proj_view.y = 0;
-			proj_view.normalize();
-			//			lightXZshift.mad(proj_view, 20);
 
-						// Initialize rays for the next cascade
+			// Initialize rays for the next cascade.
 			if (cascade_ind < m_sun_cascades.size() - 1)
 				m_sun_cascades[cascade_ind + 1].rays = light_cuboid.view_frustum_rays;
 
@@ -229,7 +230,9 @@ void CRender::render_sun_cascade(u32 cascade_ind)
 			mdir_View.build_camera_dir(cam_shifted, L_dir, L_up);
 			cull_xform.identity();
 			cull_xform.mul(mdir_Project, mdir_View);
+#ifndef USE_DX11
 			cull_xform_inv.invert(cull_xform);
+#endif
 
 
 			// Create frustum for query
@@ -237,6 +240,13 @@ void CRender::render_sun_cascade(u32 cascade_ind)
 			for (u32 p = 0; p < cull_planes.size(); p++)
 				cull_frustum._add(cull_planes[p]);
 
+#ifdef USE_DX11
+            // Keep the world-space texel grid fixed when the camera moves.
+            // The orthographic X/Y translation can be snapped directly;
+            // depth, cascade dimensions and the caster model stay unchanged.
+            cull_xform._41 = ModeIX::SnapSunClipTranslation(cull_xform._41, RImplementation.o.smapsize);
+            cull_xform._42 = ModeIX::SnapSunClipTranslation(cull_xform._42, RImplementation.o.smapsize);
+#else
 			{
 				Fvector cam_proj = Device.vCameraPosition;
 				constexpr float		align_aim_step_coef = 4.f;
@@ -269,6 +279,7 @@ void CRender::render_sun_cascade(u32 cascade_ind)
 				Fmatrix adjust;		adjust.translate(diff);
 				cull_xform.mulB_44(adjust);
 			}
+#endif
 
 			m_sun_cascades[cascade_ind].xform = cull_xform;
 
