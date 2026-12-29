@@ -115,6 +115,8 @@ extern ECORE_API int			ps_r2_wait_sleep;
 
 //	x - min (0), y - focus (1.4), z - max (100)
 extern ECORE_API Fvector3		ps_r2_dof;
+extern ECORE_API bool ps_r4_neutral_filmic;
+extern ECORE_API float ps_r4_exposure_ev;
 extern ECORE_API float			ps_r2_dof_sky;				//	distance to sky
 extern ECORE_API float			ps_r2_dof_kernel_size;		//	7.0f
 extern ECORE_API float			ps_r2_def_aref_quality;

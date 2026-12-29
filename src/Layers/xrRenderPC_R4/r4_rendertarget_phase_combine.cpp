@@ -359,7 +359,9 @@ void CRenderTarget::phase_combine()
 		vDofKernel.mul(kernel);
 
 		// Draw COLOR
-		RCache.set_Element(s_combine->E[2]);	// look at blender_combine.cpp
+		RCache.set_Element(s_combine->E[2]);
+        RCache.set_c("modeix_hdr_options", !_menu_pp ? ps_r4_exposure_ev : 0.f,
+            !_menu_pp && ps_r4_neutral_filmic ? 1.f : 0.f, 0.f, 0.f);	// look at blender_combine.cpp
 
 		Fvector3 dof;
 		g_pGamePersistent->GetCurrentDof(dof);

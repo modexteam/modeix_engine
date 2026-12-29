@@ -615,6 +615,19 @@
                 <d r="70" g="70" b="70" />
             </text_color>
         </list_r_actor_preview_lighting>
+        <cap_neutral_filmic x="12" y="3" width="236" height="24">
+            <text font="letterica16" align="l" vert_align="c">st_modeix_neutral_filmic</text>
+        </cap_neutral_filmic>
+        <check_neutral_filmic x="262" y="0.5" width="44" height="29">
+            <texture>ui_inGame2_checkbox</texture>
+            <options_item entry="r4_neutral_filmic" group="mm_opt_video_adv" />
+        </check_neutral_filmic>
+        <cap_exposure_ev x="12" y="3" width="236" height="24">
+            <text font="letterica16" align="l" vert_align="c">st_modeix_exposure_ev</text>
+        </cap_exposure_ev>
+        <track_exposure_ev x="262" y="6" width="188" height="16" step="0.1" show_value="1">
+            <options_item entry="r4_exposure_ev" group="mm_opt_video_adv" />
+        </track_exposure_ev>
     </video_adv>
     <tab_sound>
         <cap_mastervolume x="12" y="3" width="236" height="24">

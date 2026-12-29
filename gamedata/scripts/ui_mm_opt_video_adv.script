@@ -61,6 +61,17 @@ function opt_video_adv:InitControls(x, y, xml, handler)
 	-----------------------------------------------------------------------------
 	-----------------------------------------------------------------------------
 	
+    lineFrame(mode_4, "st_modeix_hdr")
+    _st = xml:InitStatic("video_adv:templ_item", nil)
+    xml:InitStatic("video_adv:cap_neutral_filmic", _st)
+    xml:InitCheck("video_adv:check_neutral_filmic", _st)
+    table.insert(handler.m_preconditions, {func=mode_4, control=_st})
+
+    _st = xml:InitStatic("video_adv:templ_item", nil)
+    xml:InitStatic("video_adv:cap_exposure_ev", _st)
+    xml:InitTrackBar("video_adv:track_exposure_ev", _st)
+    table.insert(handler.m_preconditions, {func=mode_4, control=_st})
+
 	lineFrame(all_modes, "st_common_settings")
 
     for _, name in ipairs({"r_actor_preview_lighting", "r_item_inspect_lighting"}) do

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_modeix_hdr"><text>HDR resolve</text></string>
+    <string id="st_modeix_neutral_filmic"><text>Neutral filmic tone mapping</text></string>
+    <string id="st_modeix_exposure_ev"><text>Exposure compensation (EV)</text></string>
+</string_table>
