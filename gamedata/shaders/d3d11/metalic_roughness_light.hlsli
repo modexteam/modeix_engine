@@ -39,25 +39,36 @@ float3 FresnelSchlick(float3 F, float NdotV)
 
 float3 DirectLight(float4 Radiance, float3 Light, float3 Normal, float3 View, float3 Color, float Metalness, float Roughness, float3 F0 = 0.04f)
 {
-    float3 Half = normalize(Light + View);
+#ifndef USE_LEGACY_LIGHT
+    const float3 Sum = Light + View;
+    const float3 Half = Sum * rsqrt(max(dot(Sum, Sum), 1.0e-8f));
+    const float NdotL = saturate(-dot(Normal, Light));
+    const float NdotH = saturate(-dot(Normal, Half));
 
+    const float NdotV = saturate(-dot(Normal, View));
+    const float HdotV = saturate(dot(Half, View));
+    const float rough = clamp(Roughness, 0.08f, 1.0f);
+    const float alpha = rough * rough;
+    const float a2 = alpha * alpha;
+    const float metal = saturate(Metalness);
+    const float3 albedo = saturate(Color);
+
+    // Stable GGX denominator near NdotH == 1. The shared 1/pi factor
+    // is folded into the existing sun/light calibration, as before.
+    const float n2 = NdotH * NdotH;
+    const float d = (1.0f - n2) + n2 * a2;
+    const float D = a2 / (d * d);
+    // Height-correlated Smith visibility (G / (4 * NdotL * NdotV)).
+    const float gv = NdotL * sqrt(a2 + (1.0f - a2) * NdotV * NdotV);
+    const float gl = NdotV * sqrt(a2 + (1.0f - a2) * NdotL * NdotL);
+    const float visibility = 0.5f / max(gv + gl, 1.0e-5f);
+    const float3 F = FresnelSchlick(lerp(saturate(F0), albedo, metal), HdotV);
+    const float3 diffuse = albedo * (1.0f - metal) * (1.0f - F);
+    return PushGamma(Radiance.xyz) * NdotL * (diffuse + D * visibility * F);
+#else
+    float3 Half = normalize(Light + View);
     float NdotL = max(0.0f, -dot(Normal, Light));
     float NdotH = max(0.0f, -dot(Normal, Half));
-
-#ifndef USE_LEGACY_LIGHT
-    float NdotV = max(0.0f, -dot(Normal, View));
-    float HdotV = max(0.0f, dot(Half, View));
-
-    float3 D = DistributionGGX(NdotH, Roughness);
-    float3 G = GeometrySmithD(NdotL, NdotV, Roughness);
-    float3 F = FresnelSchlick(lerp(F0, Color, Metalness), HdotV);
-
-    float3 Specular = D * G;
-    float3 Diffuse = Color * (1.0f - Metalness);
-
-    float3 BRDF = lerp(Diffuse, Specular, F);
-    return PushGamma(Radiance.xyz) * NdotL * BRDF;
-#else
     float2 Material = s_material.SampleLevel(smp_material, float3(NdotL, NdotH, Metalness), 0).xy;
     return Radiance.xyz * (Material.x * Color.xyz + Material.y * Roughness.x * Radiance.w);
 #endif
