@@ -1,5 +1,6 @@
 #include "../xrRender/Debug/dxGPUEvents.h"
 #include <wrl/client.h>
+#include <chrono>
 
 using Microsoft::WRL::ComPtr;
 
@@ -17,12 +18,15 @@ struct Frame
     ComPtr<ID3D11Query> disjoint;
     xr_vector<Event> events;
     u32 count = 0;
+    double intervalMs = 0;
     u64 sequence = 0; // Nonzero while submitted and not yet resolved.
 };
 
 Frame frames[4];
 Frame* active = nullptr;
 u64 sequence = 0;
+using Clock = std::chrono::steady_clock;
+Clock::time_point previousBegin{};
 u32 depth = 0;
 bool unavailable = false;
 gpu_events_perf published{}, scratch{};
@@ -81,6 +85,8 @@ void PollOldest()
         for (u64 i = 0; i < scratch.count; ++i)
             published.events[i] = scratch.events[i];
         published.count = scratch.count;
+        published.sequence = oldest->sequence;
+        published.frame_interval_ms = oldest->intervalMs;
     }
     if (FAILED(status) && !unavailable)
     {
@@ -93,6 +99,10 @@ void PollOldest()
 
 void GPUEvents_BeginRendering()
 {
+    const auto now = Clock::now();
+    const double interval = previousBegin == Clock::time_point{} ? 0.0 :
+        std::chrono::duration<double, std::milli>(now - previousBegin).count();
+    previousBegin = now;
     PollOldest();
     if (active || unavailable)
         return;
@@ -104,6 +114,7 @@ void GPUEvents_BeginRendering()
             return;
         active = &slot;
         active->count = 0;
+        active->intervalMs = interval;
         depth = 0;
         RContext->Begin(active->disjoint.Get());
         GPUEvents_PushEvent("Frame");
@@ -155,6 +166,7 @@ void GPUEvents_Reset()
     active = nullptr;
     depth = 0;
     sequence = 0;
+    previousBegin = {};
     unavailable = false;
     for (auto& slot : frames)
         slot = Frame{};

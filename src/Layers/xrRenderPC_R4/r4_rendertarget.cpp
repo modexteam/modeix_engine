@@ -448,6 +448,47 @@ CRenderTarget::CRenderTarget()
 		ImGui::SliderInt("Stack Levels", &stack_levels, 0, 8);
 
 		const auto& perf = GPUEvents_Statistics();
+        struct BaselineSample { u64 sequence; double interval; double gpu; };
+        static BaselineSample baseline[600];
+        static unsigned sampleCount = 0;
+        static u64 lastSequence = 0, skippedAtStart = 0;
+        static bool collecting = false;
+        if (ImGui::Button("Start 600-frame baseline"))
+        {
+            sampleCount = 0;
+            lastSequence = perf.sequence;
+            skippedAtStart = perf.skipped;
+            collecting = true;
+        }
+        if (collecting && perf.sequence != lastSequence && perf.count)
+        {
+            lastSequence = perf.sequence;
+            const auto& frame = perf.events[0];
+            if (perf.frame_interval_ms > 0.0 && frame.freq &&
+                xr_strcmp(frame.name.c_str(), "Frame") == 0)
+            {
+                baseline[sampleCount++] = {perf.sequence, perf.frame_interval_ms,
+                    1000.0 * double(frame.end - frame.begin) / double(frame.freq)};
+                collecting = sampleCount < 600;
+            }
+        }
+        ImGui::Text("Baseline: %u / 600", sampleCount);
+        if (sampleCount && ImGui::Button("Copy baseline TSV"))
+        {
+            xr_string text;
+            string128 line;
+            xr_sprintf(line, "# feature_level=0x%x skipped=%llu\n", unsigned(RFeatureLevel),
+                static_cast<unsigned long long>(perf.skipped >= skippedAtStart ? perf.skipped - skippedAtStart : 0));
+            text += line;
+            text += "capture\tframe_interval_ms\tgpu_frame_ms\n";
+            for (unsigned i = 0; i < sampleCount; ++i)
+            {
+                const auto& sample = baseline[i];
+                xr_sprintf(line, "%llu\t%.6f\t%.6f\n", static_cast<unsigned long long>(sample.sequence), sample.interval, sample.gpu);
+                text += line;
+            }
+            ImGui::SetClipboardText(text.c_str());
+        }
 		ImGui::Text("GPU captures skipped: %llu", static_cast<unsigned long long>(perf.skipped));
 		for (size_t i = 0; i < perf.count; i++) {
 			auto& event = perf.events[i];

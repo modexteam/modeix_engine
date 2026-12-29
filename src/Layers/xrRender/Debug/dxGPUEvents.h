@@ -16,6 +16,8 @@ struct gpu_event_stats
 struct gpu_events_perf
 {
     u64 count;
+    u64 sequence;
+    double frame_interval_ms;
     u64 skipped; // Frames not captured because all query slots were pending.
     xr_array<gpu_event_stats, QUERY_MAX_COUNT> events;
 };
