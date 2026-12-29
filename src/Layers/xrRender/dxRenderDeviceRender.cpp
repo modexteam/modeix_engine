@@ -4,6 +4,9 @@
 
 #ifdef DEBUG_DRAW
 #include "dxDebugRender.h"
+#ifdef USE_DX11
+#include "Debug/dxGPUEvents.h"
+#endif
 #endif
 
 #include "ResourceManager.h"
@@ -82,6 +85,7 @@ void dxRenderDeviceRender::OnDeviceDestroy( BOOL bKeepTextures)
 #ifndef _EDITOR
 #ifdef USE_DX11
 #ifdef DEBUG_DRAW
+	GPUEvents_Reset();
 	DebugRenderImpl.Shutdown();
 #endif // #ifdef DEBUG_DRAW
 #endif // USE_DX11
@@ -473,10 +477,7 @@ void dxRenderDeviceRender::End()
 
 		DebugRenderImpl.m_lines.resize(0);
 #if defined(USE_DX11) && defined(DEBUG_DRAW)
-		if (Engine.External.EditorStates[static_cast<std::uint8_t>(EditorUI::Shaders)])
-		{
-			GPUEvents_EndRendering();
-		}
+		GPUEvents_EndRendering();
 #endif
 	}
 #else

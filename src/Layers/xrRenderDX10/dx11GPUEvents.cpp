@@ -3,148 +3,166 @@
 
 using Microsoft::WRL::ComPtr;
 
-#define MAX_STACK_COUNT 64
-
-static bool RenderingAtFrame = false;
-
-struct gpu_event_item
+namespace
 {
-    u32 begin_offset;
-    u32 end_offset;
-};
-
-struct gpu_event_state
+struct Event
 {
-    u32 parent;
-    u32 stack_idx;
+    ComPtr<ID3D11Query> begin, end;
     shared_str name;
+    u32 depth = 0;
+};
+
+struct Frame
+{
     ComPtr<ID3D11Query> disjoint;
-    ComPtr<ID3D11Query> begin;
-    ComPtr<ID3D11Query> end;
+    xr_vector<Event> events;
+    u32 count = 0;
+    u64 sequence = 0; // Nonzero while submitted and not yet resolved.
 };
 
-struct gpu_frame_state 
+Frame frames[4];
+Frame* active = nullptr;
+u64 sequence = 0;
+u32 depth = 0;
+bool unavailable = false;
+gpu_events_perf published{}, scratch{};
+
+bool CreateQuery(D3D11_QUERY kind, ComPtr<ID3D11Query>& query)
 {
-    u32 counter;
-    xr_vector<gpu_event_state> events;
-};
+    if (query.Get())
+        return true;
+    const D3D11_QUERY_DESC desc{kind, 0};
+    const HRESULT result = RDevice->CreateQuery(&desc, query.GetAddressOf());
+    if (SUCCEEDED(result))
+        return true;
+    if (!unavailable)
+        Msg("! GPU timestamps unavailable: CreateQuery returned 0x%08x", static_cast<unsigned>(result));
+    unavailable = true;
+    return false;
+}
 
-struct gpu_events_state
+void PollOldest()
 {
-    u64 frame;
-    u64 stack_idx;
-    xr_array<u32, MAX_STACK_COUNT> stack;
-    gpu_frame_state states[2];
-    gpu_events_perf perf;
-};
+    Frame* oldest = nullptr;
+    for (auto& slot : frames)
+        if (slot.sequence && (!oldest || slot.sequence < oldest->sequence))
+            oldest = &slot;
+    if (!oldest)
+        return;
 
-static gpu_events_state events_state;
-
-static void
-InvalidateQueries()
-{
-    for (auto& state : events_state.states) {
-        if (state.events.size() < QUERY_MAX_COUNT) {
-            state.events.clear();
-            state.events.resize(QUERY_MAX_COUNT);
-
-            for (size_t i = 0; i < QUERY_MAX_COUNT; i++) {
-                auto& event = state.events[i];
-
-                D3D11_QUERY_DESC desc = { D3D11_QUERY_TIMESTAMP_DISJOINT };
-                ID3D11Query* query = nullptr;
-
-                R_CHK(RDevice->CreateQuery(&desc, event.disjoint.GetAddressOf()));
-                desc.Query = D3D11_QUERY_TIMESTAMP;
-                R_CHK(RDevice->CreateQuery(&desc, event.begin.GetAddressOf()));
-                R_CHK(RDevice->CreateQuery(&desc, event.end.GetAddressOf()));
+    constexpr UINT flags = D3D11_ASYNC_GETDATA_DONOTFLUSH;
+    D3D11_QUERY_DATA_TIMESTAMP_DISJOINT timing{};
+    const HRESULT status = RContext->GetData(oldest->disjoint.Get(), &timing, sizeof(timing), flags);
+    if (status == S_FALSE)
+        return;
+    if (status == S_OK && !timing.Disjoint && timing.Frequency)
+    {
+        scratch.count = 0;
+        for (u32 i = 0; i < oldest->count; ++i)
+        {
+            const auto& event = oldest->events[i];
+            u64 begin = 0, end = 0;
+            const HRESULT beginStatus = RContext->GetData(event.begin.Get(), &begin, sizeof(begin), flags);
+            const HRESULT endStatus = RContext->GetData(event.end.Get(), &end, sizeof(end), flags);
+            if (FAILED(beginStatus) || FAILED(endStatus))
+            {
+                oldest->sequence = 0;
+                return;
+            }
+            if (beginStatus != S_OK || endStatus != S_OK)
+                return;
+            if (end >= begin)
+            {
+                auto& sample = scratch.events[scratch.count++];
+                sample = {timing.Frequency, begin, end, event.depth, event.name};
             }
         }
+        // Publish a complete frame, never a partial set of timings.
+        for (u64 i = 0; i < scratch.count; ++i)
+            published.events[i] = scratch.events[i];
+        published.count = scratch.count;
     }
-}
-
-void 
-GPUEvents_BeginRendering()
-{
-    InvalidateQueries();
-
-    events_state.frame++;
-    auto& curr_state = events_state.states[events_state.frame % 2];
-
-    if (events_state.frame >= 2) {
-        events_state.perf.count = 0;
-
-        for (size_t i = 0; i < curr_state.counter; i++) {
-            u64 begin = 0, end = 0;
-            D3D11_QUERY_DATA_TIMESTAMP_DISJOINT disjoint_data = {};
-            auto& event = curr_state.events[i];
-
-            while (RContext->GetData(event.begin.Get(), &begin, sizeof(begin), 0) != S_OK);
-            while (RContext->GetData(event.end.Get(), &end, sizeof(end), 0) != S_OK);
-            while (RContext->GetData(event.disjoint.Get(), &disjoint_data, sizeof(disjoint_data), 0) != S_OK);
-
-            auto& perf_event = events_state.perf.events[events_state.perf.count];
-            perf_event.begin = begin;
-            perf_event.end = end;
-            perf_event.freq = disjoint_data.Frequency;
-            perf_event.stack = event.stack_idx;
-            perf_event.name = event.name;
-
-            events_state.perf.count++;
-        }
-    }
-
-    curr_state.counter = 0;
-
-    GPUEvents_PushEvent("Frame");
-    RenderingAtFrame = true;
-}
-
-int
-GPUEvents_PushEvent(const char* name)
-{
-    auto& curr_state = events_state.states[events_state.frame % 2];
-    u32 index = curr_state.counter; R_ASSERT(curr_state.counter < QUERY_MAX_COUNT);
-    auto& event = curr_state.events[index];
-
-    event.name = name;
-    event.stack_idx = events_state.stack_idx;
-    event.parent = events_state.stack[events_state.stack_idx++];
-    events_state.stack[events_state.stack_idx] = index;
-
-    RContext->Begin(event.disjoint.Get());
-    RContext->End(event.begin.Get());
-
-    curr_state.counter++;
-    return index;
-}
-
-void
-GPUEvents_PopEvent(int index)
-{
-    auto& curr_state = events_state.states[events_state.frame % 2];
-    R_ASSERT(index < QUERY_MAX_COUNT);
-    auto& event = curr_state.events[index];
-
-    RContext->End(event.end.Get());
-    RContext->End(event.disjoint.Get());
-
-    R_ASSERT(events_state.stack_idx > 0);
-    events_state.stack_idx--;
-}
-
-void 
-GPUEvents_EndRendering()
-{
-    if (RenderingAtFrame)
+    if (FAILED(status) && !unavailable)
     {
-        GPUEvents_PopEvent(0);
-        RenderingAtFrame = false;
+        Msg("! GPU timestamp readback failed: 0x%08x", static_cast<unsigned>(status));
+        unavailable = true;
     }
+    oldest->sequence = 0;
+}
 }
 
-const gpu_events_perf&
-GPUEvents_Statistics()
+void GPUEvents_BeginRendering()
 {
-    return events_state.perf;
+    PollOldest();
+    if (active || unavailable)
+        return;
+    for (auto& slot : frames)
+    {
+        if (slot.sequence)
+            continue;
+        if (!CreateQuery(D3D11_QUERY_TIMESTAMP_DISJOINT, slot.disjoint))
+            return;
+        active = &slot;
+        active->count = 0;
+        depth = 0;
+        RContext->Begin(active->disjoint.Get());
+        GPUEvents_PushEvent("Frame");
+        return;
+    }
+    // All slots are still queued on the GPU; skip this capture, not the frame.
+    ++published.skipped;
+}
+
+int GPUEvents_PushEvent(const char* name)
+{
+    if (!active || unavailable || active->count >= QUERY_MAX_COUNT)
+        return -1;
+    const u32 index = active->count;
+    if (index == active->events.size())
+        active->events.emplace_back();
+    auto& event = active->events[index];
+    if (!CreateQuery(D3D11_QUERY_TIMESTAMP, event.begin) ||
+        !CreateQuery(D3D11_QUERY_TIMESTAMP, event.end))
+        return -1;
+    event.name = name;
+    event.depth = depth++;
+    RContext->End(event.begin.Get());
+    ++active->count;
+    return static_cast<int>(index);
+}
+
+void GPUEvents_PopEvent(int index)
+{
+    if (!active || index < 0 || static_cast<u32>(index) >= active->count || !depth)
+        return;
+    RContext->End(active->events[index].end.Get());
+    --depth;
+}
+
+void GPUEvents_EndRendering()
+{
+    if (!active)
+        return;
+    GPUEvents_PopEvent(0);
+    RContext->End(active->disjoint.Get());
+    active->sequence = active->count ? ++sequence : 0;
+    active = nullptr;
+    depth = 0;
+}
+
+void GPUEvents_Reset()
+{
+    active = nullptr;
+    depth = 0;
+    sequence = 0;
+    unavailable = false;
+    for (auto& slot : frames)
+        slot = Frame{};
+    published = {};
+    scratch = {};
+}
+
+const gpu_events_perf& GPUEvents_Statistics()
+{
+    return published;
 }

@@ -31,7 +31,7 @@ GPUEventWrapper::~GPUEventWrapper()
     }
 
 #ifdef USE_DX11
-    if (Engine.External.EditorStates[static_cast<std::uint8_t>(EditorUI::Shaders)] && _index != -1)
+    if (_index != -1)
     {
         GPUEvents_PopEvent(_index);
     }
