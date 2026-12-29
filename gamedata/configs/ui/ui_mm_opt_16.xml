@@ -916,4 +916,354 @@
         </text_color>
         <texture>ui_button_ordinary</texture>
     </btn_cancel_download>
+    <option_help>
+        <check_aberration x="484" y="5" width="22" height="20" hint="st_opt_help_check_aberration">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_aberration>
+        <check_crosshair x="484" y="5" width="22" height="20" hint="st_opt_help_check_crosshair">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_crosshair>
+        <check_crouch_toggle x="484" y="5" width="22" height="20" hint="st_opt_help_check_crouch_toggle">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_crouch_toggle>
+        <check_dist x="484" y="5" width="22" height="20" hint="st_opt_help_check_dist">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_dist>
+        <check_dof x="484" y="5" width="22" height="20" hint="st_opt_help_check_dof">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_dof>
+        <check_dof_reload x="484" y="5" width="22" height="20" hint="st_opt_help_check_dof_reload">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_dof_reload>
+        <check_dof_talk x="484" y="5" width="22" height="20" hint="st_opt_help_check_dof_talk">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_dof_talk>
+        <check_dyn_crosshair x="484" y="5" width="22" height="20" hint="st_opt_help_check_dyn_crosshair">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_dyn_crosshair>
+        <check_dynamic_music x="484" y="5" width="22" height="20" hint="st_opt_help_check_dynamic_music">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_dynamic_music>
+        <check_eax x="484" y="5" width="22" height="20" hint="st_opt_help_check_eax">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_eax>
+        <check_fullscreen x="484" y="5" width="22" height="20" hint="st_opt_help_check_fullscreen">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_fullscreen>
+        <check_hit_slowmo x="484" y="5" width="22" height="20" hint="st_opt_help_check_hit_slowmo">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_hit_slowmo>
+        <check_hud_draw x="484" y="5" width="22" height="20" hint="st_opt_help_check_hud_draw">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_hud_draw>
+        <check_important_save x="484" y="5" width="22" height="20" hint="st_opt_help_check_important_save">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_important_save>
+        <check_mouseinvert x="484" y="61.5" width="22" height="20" hint="st_opt_help_check_mouseinvert">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_mouseinvert>
+        <check_neutral_filmic x="484" y="5" width="22" height="20" hint="st_opt_help_check_neutral_filmic">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_neutral_filmic>
+        <check_npc_torch x="484" y="5" width="22" height="20" hint="st_opt_help_check_npc_torch">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_npc_torch>
+        <check_r1_detail_textures x="484" y="5" width="22" height="20" hint="st_opt_help_check_r1_detail_textures">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_r1_detail_textures>
+        <check_r2_cloud_shadows x="484" y="5" width="22" height="20" hint="st_opt_help_check_r2_cloud_shadows">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_r2_cloud_shadows>
+        <check_r2_detail_bump x="484" y="5" width="22" height="20" hint="st_opt_help_check_r2_detail_bump">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_r2_detail_bump>
+        <check_r2_lights_details x="484" y="5" width="22" height="20" hint="st_opt_help_check_r2_lights_details">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_r2_lights_details>
+        <check_r2_steep_parallax x="484" y="5" width="22" height="20" hint="st_opt_help_check_r2_steep_parallax">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_r2_steep_parallax>
+        <check_r2_sun x="484" y="5" width="22" height="20" hint="st_opt_help_check_r2_sun">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_r2_sun>
+        <check_r2_sun_details x="484" y="5" width="22" height="20" hint="st_opt_help_check_r2_sun_details">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_r2_sun_details>
+        <check_r3_dynamic_wet_surfaces x="484" y="5" width="22" height="20" hint="st_opt_help_check_r3_dynamic_wet_surfaces">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_r3_dynamic_wet_surfaces>
+        <check_r3_volumetric_smoke x="484" y="5" width="22" height="20" hint="st_opt_help_check_r3_volumetric_smoke">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_r3_volumetric_smoke>
+        <check_r4_hashed_aref x="484" y="5" width="22" height="20" hint="st_opt_help_check_r4_hashed_aref">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_r4_hashed_aref>
+        <check_r4_hud_shadows x="484" y="5" width="22" height="20" hint="st_opt_help_check_r4_hud_shadows">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_r4_hud_shadows>
+        <check_r4_puddles x="484" y="5" width="22" height="20" hint="st_opt_help_check_r4_puddles">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_r4_puddles>
+        <check_r4_tessellation x="484" y="5" width="22" height="20" hint="st_opt_help_check_r4_tessellation">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_r4_tessellation>
+        <check_r_actor_shadow x="484" y="5" width="22" height="20" hint="st_opt_help_check_r_actor_shadow">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_r_actor_shadow>
+        <check_rs_device_active x="484" y="5" width="22" height="20" hint="st_opt_help_check_rs_device_active">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_rs_device_active>
+        <check_rs_fps_show x="484" y="5" width="22" height="20" hint="st_opt_help_check_rs_fps_show">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_rs_fps_show>
+        <check_saturation x="484" y="5" width="22" height="20" hint="st_opt_help_check_saturation">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_saturation>
+        <check_show_weapon x="484" y="5" width="22" height="20" hint="st_opt_help_check_show_weapon">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_show_weapon>
+        <check_soft_particles x="484" y="5" width="22" height="20" hint="st_opt_help_check_soft_particles">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_soft_particles>
+        <check_soft_water x="484" y="5" width="22" height="20" hint="st_opt_help_check_soft_water">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_soft_water>
+        <check_sslr_water x="484" y="5" width="22" height="20" hint="st_opt_help_check_sslr_water">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_sslr_water>
+        <check_tips x="484" y="5" width="22" height="20" hint="st_opt_help_check_tips">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_tips>
+        <check_vignette x="484" y="5" width="22" height="20" hint="st_opt_help_check_vignette">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_vignette>
+        <check_volumetric_light x="484" y="5" width="22" height="20" hint="st_opt_help_check_volumetric_light">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_volumetric_light>
+        <check_vsync x="484" y="5" width="22" height="20" hint="st_opt_help_check_vsync">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_vsync>
+        <check_wpn_aim_toggle x="484" y="5" width="22" height="20" hint="st_opt_help_check_wpn_aim_toggle">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </check_wpn_aim_toggle>
+        <combo_ao_options x="484" y="5" width="22" height="20" hint="st_opt_help_combo_ao_options">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </combo_ao_options>
+        <combo_smap_size x="484" y="5" width="22" height="20" hint="st_opt_help_combo_smap_size">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </combo_smap_size>
+        <combo_sun_shafts x="484" y="5" width="22" height="20" hint="st_opt_help_combo_sun_shafts">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </combo_sun_shafts>
+        <edit_item_inspect_resolution x="484" y="5" width="22" height="20" hint="st_opt_help_edit_item_inspect_resolution">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </edit_item_inspect_resolution>
+        <list_difficulty x="484" y="5" width="22" height="20" hint="st_opt_help_list_difficulty">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </list_difficulty>
+        <list_lang x="484" y="5" width="22" height="20" hint="st_opt_help_list_lang">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </list_lang>
+        <list_presets x="484" y="5" width="22" height="20" hint="st_opt_help_list_presets">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </list_presets>
+        <list_r2_sun_quality x="484" y="5" width="22" height="20" hint="st_opt_help_list_r2_sun_quality">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </list_r2_sun_quality>
+        <list_r_actor_preview_lighting x="484" y="5" width="22" height="20" hint="st_opt_help_list_r_actor_preview_lighting">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </list_r_actor_preview_lighting>
+        <list_r_item_inspect_lighting x="484" y="5" width="22" height="20" hint="st_opt_help_list_r_item_inspect_lighting">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </list_r_item_inspect_lighting>
+        <list_r_scale_mode x="484" y="5" width="22" height="20" hint="st_opt_help_list_r_scale_mode">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </list_r_scale_mode>
+        <list_r_scale_preset x="484" y="5" width="22" height="20" hint="st_opt_help_list_r_scale_preset">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </list_r_scale_preset>
+        <list_r_type_aa x="484" y="5" width="22" height="20" hint="st_opt_help_list_r_type_aa">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </list_r_type_aa>
+        <list_renderer x="484" y="5" width="22" height="20" hint="st_opt_help_list_renderer">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </list_renderer>
+        <list_resolution x="484" y="5" width="22" height="20" hint="st_opt_help_list_resolution">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </list_resolution>
+        <list_screenshot_format x="484" y="5" width="22" height="20" hint="st_opt_help_list_screenshot_format">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </list_screenshot_format>
+        <list_snd_device x="484" y="5" width="22" height="20" hint="st_opt_help_list_snd_device">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </list_snd_device>
+        <opt_adv_animation x="484" y="5" width="22" height="20" hint="st_opt_help_opt_adv_animation">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </opt_adv_animation>
+        <opt_adv_icons x="484" y="5" width="22" height="20" hint="st_opt_help_opt_adv_icons">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </opt_adv_icons>
+        <opt_adv_parkour x="484" y="5" width="22" height="20" hint="st_opt_help_opt_adv_parkour">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </opt_adv_parkour>
+        <opt_adv_pda x="484" y="5" width="22" height="20" hint="st_opt_help_opt_adv_pda">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </opt_adv_pda>
+        <opt_adv_scopes x="484" y="5" width="22" height="20" hint="st_opt_help_opt_adv_scopes">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </opt_adv_scopes>
+        <track_aniso x="484" y="5" width="22" height="20" hint="st_opt_help_track_aniso">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_aniso>
+        <track_bobbing_factor x="484" y="5" width="22" height="20" hint="st_opt_help_track_bobbing_factor">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_bobbing_factor>
+        <track_brightness x="484" y="5" width="22" height="20" hint="st_opt_help_track_brightness">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_brightness>
+        <track_cas_sharpening x="484" y="5" width="22" height="20" hint="st_opt_help_track_cas_sharpening">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_cas_sharpening>
+        <track_contrast x="484" y="5" width="22" height="20" hint="st_opt_help_track_contrast">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_contrast>
+        <track_detail_density x="484" y="5" width="22" height="20" hint="st_opt_help_track_detail_density">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_detail_density>
+        <track_detail_radius x="484" y="5" width="22" height="20" hint="st_opt_help_track_detail_radius">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_detail_radius>
+        <track_exposure_ev x="484" y="5" width="22" height="20" hint="st_opt_help_track_exposure_ev">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_exposure_ev>
+        <track_gamma x="484" y="5" width="22" height="20" hint="st_opt_help_track_gamma">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_gamma>
+        <track_geometry_lod x="484" y="5" width="22" height="20" hint="st_opt_help_track_geometry_lod">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_geometry_lod>
+        <track_light_distance x="484" y="5" width="22" height="20" hint="st_opt_help_track_light_distance">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_light_distance>
+        <track_mastervolume x="484" y="5" width="22" height="20" hint="st_opt_help_track_mastervolume">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_mastervolume>
+        <track_mousesens x="484" y="4" width="22" height="20" hint="st_opt_help_track_mousesens">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_mousesens>
+        <track_mousesens_ui x="484" y="31" width="22" height="20" hint="st_opt_help_track_mousesens_ui">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_mousesens_ui>
+        <track_musicvolume x="484" y="5" width="22" height="20" hint="st_opt_help_track_musicvolume">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_musicvolume>
+        <track_particles_distance x="484" y="5" width="22" height="20" hint="st_opt_help_track_particles_distance">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_particles_distance>
+        <track_r11_dof_strength x="484" y="5" width="22" height="20" hint="st_opt_help_track_r11_dof_strength">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_r11_dof_strength>
+        <track_r11_vignette x="484" y="5" width="22" height="20" hint="st_opt_help_track_r11_vignette">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_r11_vignette>
+        <track_reverb_volume x="484" y="5" width="22" height="20" hint="st_opt_help_track_reverb_volume">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_reverb_volume>
+        <track_texture_lod x="484" y="5" width="22" height="20" hint="st_opt_help_track_texture_lod">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_texture_lod>
+        <track_vid_scale x="484" y="5" width="22" height="20" hint="st_opt_help_track_vid_scale">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_vid_scale>
+        <track_vis_dist x="484" y="5" width="22" height="20" hint="st_opt_help_track_vis_dist">
+            <texture>ui_inGame2_button</texture>
+            <text font="letterica16" align="c" vert_align="c">&#161;</text>
+        </track_vis_dist>
+    </option_help>
 </w>

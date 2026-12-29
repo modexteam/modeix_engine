@@ -34,4 +34,20 @@ for filename in ('ui_mm_opt.xml', 'ui_mm_opt_16.xml'):
         assert option.find('options_item').attrib == dict(entry=entry, group='mm_opt_gameplay')
         assert option.find('list_font') is None
 
+    hints = root.find('option_help')
+    assert len(hints) >= 85
+    for lang in ('eng', 'rus'):
+        strings = ET.parse(DATA / 'configs/text' / lang / 'st_options_help.xml').getroot()
+        assert {item.get('hint') for item in hints} == {item.get('id') for item in strings}
+        assert all((item.findtext('text') or '').strip() for item in strings)
+    for hint in hints:
+        widgets = [root.find(f'{tab}/{hint.tag}') for tab in
+                   ('tab_video', 'video_adv', 'tab_sound', 'tab_gameplay', 'tab_controls')]
+        matches = [widget for widget in widgets if widget is not None]
+        assert len(matches) == 1, (filename, hint.tag)
+        widget = matches[0]
+        assert float(widget.get('x')) + float(widget.get('width')) <= float(hint.get('x'))
+        assert float(hint.get('x')) + float(hint.get('width')) <= float(root.find('video_adv/templ_item').get('width'))
+        assert hint.findtext('text') == '¡'
+
 print('Options layouts and checkbox bindings OK')
