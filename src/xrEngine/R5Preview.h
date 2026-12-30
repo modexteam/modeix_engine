@@ -2,6 +2,7 @@
 
 #ifdef _WIN32
 #include "R5Acceleration.h"
+#include "R5RasterPipeline.h"
 #include <array>
 
 namespace R5
@@ -15,6 +16,7 @@ class Preview final : public pureFrame, public pureAppEnd
     static constexpr UINT Buffers = 2;
     SystemLibrary d3d12{L"d3d12.dll"}, dxgi{L"dxgi.dll"};
     StaticAccelerationScene dxrScene;
+    RasterPipeline raster;
     UINT64 dxrPending = 0;
     HWND window = nullptr;
     HANDLE event = nullptr;
@@ -114,12 +116,9 @@ class Preview final : public pureFrame, public pureAppEnd
         transition.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
         list->ResourceBarrier(1, &transition);
         const float background[] = {.02f, .04f, .065f, 1.f};
-        const float accent[] = {.09f, .62f, .57f, 1.f};
-        const LONG cursor = LONG((SDL_GetTicks() % 2400) * width / 2400);
-        const D3D12_RECT bar{0, LONG(height / 2), cursor, LONG(height / 2 + 8)};
         const auto handle = Handle(index);
         list->ClearRenderTargetView(handle, background, 0, nullptr);
-        if (bar.right > 0 && bar.bottom <= LONG(height)) list->ClearRenderTargetView(handle, accent, 1, &bar);
+        raster.Draw(list.Get(), handle, width, height);
         transition.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
         transition.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
         list->ResourceBarrier(1, &transition);
@@ -211,7 +210,7 @@ public:
         if (!device || FAILED(device->CreateCommandQueue(&desc, IID_PPV_ARGS(queue.GetAddressOf()))) ||
             !CreateWindowAndSwapchain(factory.Get()) || FAILED(device->CreateDescriptorHeap(&heap, IID_PPV_ARGS(rtv.GetAddressOf())))) return false;
         stride = device->GetDescriptorHandleIncrementSize(heap.Type);
-        if (!BuildTargets()) return false;
+        if (!BuildTargets() || !raster.Create(device.Get(), d3d12)) return false;
         for (auto& allocator : allocators)
             if (FAILED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(allocator.GetAddressOf())))) return false;
         if (FAILED(device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, allocators[0].Get(), nullptr, IID_PPV_ARGS(list.GetAddressOf()))) ||
@@ -239,6 +238,7 @@ public:
         list.Reset();
         dxrScene = {};
         dxrPending = 0;
+        raster = {};
         rtv.Reset();
         swap.Reset();
         queue.Reset();
@@ -256,6 +256,7 @@ public:
         if (dxrPending && fence->GetCompletedValue() >= dxrPending && SUCCEEDED(device->GetDeviceRemovedReason()))
         {
             Msg("* R5 DXR: BLAS/TLAS build fence completed (no rays dispatched)");
+            dxrScene.ReleaseBuildInputs();
             dxrPending = 0;
         }
         if (IsIconic(window)) return;

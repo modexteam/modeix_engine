@@ -116,6 +116,17 @@ public:
         return true;
     }
 
+    // The acceleration structures own their built data. Only release these
+    // inputs after the submission fence has completed successfully.
+    void ReleaseBuildInputs()
+    {
+        vertices.Reset();
+        indices.Reset();
+        instances.Reset();
+        bottomScratch.Reset();
+        topScratch.Reset();
+    }
+
     D3D12_GPU_VIRTUAL_ADDRESS TopAddress() const noexcept
     {
         return top ? top->GetGPUVirtualAddress() : 0;
