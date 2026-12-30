@@ -9,6 +9,7 @@
 #include "reflections.hlsli"
 
 Texture2D<float> s_occ;
+float4 modeix_fog_options;
 
 struct _input
 {
@@ -44,6 +45,21 @@ float4 main(_input I) : SV_Target
 #endif
 
     float3 Color = Occ * Ambient + Light;
+
+    if (modeix_fog_options.x > 0.5f)
+    {
+        // Fog is a scalar coverage, not an sRGB colour. Fade geometry into
+        // weather fog once, then match the sky/clouds already in the RT.
+        const float span = max(fog_params.z - fog_params.y, 0.001f);
+        const float distanceFog = saturate((O.ViewDist - fog_params.y) / span);
+        const float coverage = distanceFog * distanceFog * (3.0f - 2.0f * distanceFog);
+        const float skyBlend = smoothstep(0.65f, 1.0f, distanceFog);
+        // Fixed-function blending is (1-srcAlpha)*src + srcAlpha*dst.
+        // Normalize the weather contribution so total scene transmission
+        // stays 1-coverage, instead of applying both fog fades to it.
+        const float weatherWeight = (coverage - skyBlend) / max(1.0f - skyBlend, 1e-7f);
+        return float4(lerp(Color, PushGamma(fog_color.xyz), saturate(weatherWeight)), skyBlend);
+    }
 
     float Fog = PushGamma(saturate(O.ViewDist * fog_params.w + fog_params.x));
     Color = lerp(Color, PushGamma(fog_color.xyz), Fog);

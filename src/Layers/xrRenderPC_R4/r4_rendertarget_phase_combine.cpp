@@ -187,6 +187,8 @@ void CRenderTarget::phase_combine()
 
 		RCache.set_c				("env_color",		envclr	);
 		RCache.set_c				("fog_color",		fogclr	);
+        RCache.set_c("modeix_fog_options",
+            RFeatureLevel < D3D_FEATURE_LEVEL_11_0 && ps_r4_atmosphere_fog ? 1.f : 0.f, 0.f, 0.f, 0.f);
 
 		RCache.set_c				("ssao_noise_tile_factor",	fSSAONoise	);
 		RCache.set_c				("ssao_kernel_size",		fSSAOKernelSize	);
