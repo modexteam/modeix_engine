@@ -99,6 +99,8 @@ public:
     explicit CCC_R5Preview(LPCSTR name) : IConsole_Command(name) { bEmptyArgsHandled = true; }
     void Execute(LPCSTR args) override
     {
+        if (xr_strcmp(args, "level") == 0) { preview.LoadStaticLevel(false); return; }
+        if (xr_strcmp(args, "dxr_level") == 0) { preview.LoadStaticLevel(true); return; }
         if (xr_strcmp(args, "dxr") == 0) { preview.BuildDxrSmokeScene(); return; }
         if (xr_strcmp(args, "dxr_level_collision") == 0)
         {
@@ -135,7 +137,7 @@ public:
             preview.BuildDxrMesh(positions.data(), UINT(vertices), indices.data(), UINT(indices.size()));
             return;
         }
-        if (*args) { Msg("* Usage: r5_preview [dxr|dxr_level_collision]"); return; }
+        if (*args) { Msg("* Usage: r5_preview [level|dxr_level|dxr|dxr_level_collision]"); return; }
         if (preview.Active()) { preview.Stop(); return; }
         if (!preview.Start())
         {

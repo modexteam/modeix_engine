@@ -31,6 +31,7 @@ class StaticAccelerationScene
             &desc, state, nullptr, IID_PPV_ARGS(buffer.ReleaseAndGetAddressOf())));
     }
 
+public:
     static bool Upload(ID3D12Device* device, const void* data, SIZE_T bytes, Buffer& buffer)
     {
         if (!Allocate(device, bytes, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ,
@@ -44,6 +45,7 @@ class StaticAccelerationScene
         return true;
     }
 
+private:
     static bool PrepareBuild(ID3D12Device5* device, D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC& build,
         Buffer& result, Buffer& scratch)
     {

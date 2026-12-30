@@ -7,8 +7,8 @@
 
 namespace R5
 {
-// Native raster pipeline used to exercise device, root signature and PSO
-// ownership before connecting the game geometry and material streams.
+// Static level position/depth pass. Derivative normals deliberately do not
+// stand in for the legacy material and texture binding path.
 class RasterPipeline
 {
     Microsoft::WRL::ComPtr<ID3D12RootSignature> root;
@@ -27,17 +27,20 @@ public:
             return false;
         }
         constexpr char source[] = R"(
-struct Vertex { float4 position : SV_Position; float3 color : COLOR0; };
-Vertex vertex_main(uint id : SV_VertexID)
+cbuffer Camera : register(b0) { row_major float4x4 viewProjection; };
+struct Vertex { float4 position : SV_Position; float3 world : TEXCOORD0; };
+Vertex vertex_main(float3 position : POSITION)
 {
-    const float2 positions[3] = {float2(-0.65, -0.55), float2(0, 0.72), float2(0.65, -0.55)};
-    const float3 colors[3] = {float3(0.12, 0.42, 0.93), float3(0.21, 0.85, 0.64), float3(0.93, 0.32, 0.16)};
     Vertex result;
-    result.position = float4(positions[id], 0.5, 1);
-    result.color = colors[id];
+    result.position = mul(float4(position, 1), viewProjection);
+    result.world = position;
     return result;
 }
-float4 pixel_main(Vertex input) : SV_Target { return float4(input.color, 1); }
+float4 pixel_main(Vertex input) : SV_Target
+{
+    float3 normal = normalize(cross(ddx(input.world), ddy(input.world)));
+    return float4(float3(0.55, 0.64, 0.73) * (0.25 + 0.75 * abs(dot(normal, float3(0.36, 0.8, 0.48)))), 1);
+}
 )";
         const auto build = [&](const char* entry, const char* profile, ComPtr<ID3DBlob>& shader)
         {
@@ -51,7 +54,12 @@ float4 pixel_main(Vertex input) : SV_Target { return float4(input.color, 1); }
         };
         ComPtr<ID3DBlob> vs, ps, signature;
         if (!build("vertex_main", "vs_5_0", vs) || !build("pixel_main", "ps_5_0", ps)) return false;
-        const D3D12_ROOT_SIGNATURE_DESC rootDesc{};
+        D3D12_ROOT_PARAMETER camera{};
+        camera.ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
+        camera.Constants.Num32BitValues = 16;
+        camera.ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
+        const D3D12_ROOT_SIGNATURE_DESC rootDesc{1, &camera, 0, nullptr,
+            D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT};
         HRESULT hr = serialize(&rootDesc, D3D_ROOT_SIGNATURE_VERSION_1, signature.GetAddressOf(), nullptr);
         if (SUCCEEDED(hr))
             hr = device->CreateRootSignature(0, signature->GetBufferPointer(), signature->GetBufferSize(),
@@ -75,7 +83,13 @@ float4 pixel_main(Vertex input) : SV_Target { return float4(input.color, 1); }
         desc.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID;
         desc.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
         desc.RasterizerState.DepthClipEnable = TRUE;
-        desc.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC_ALWAYS;
+        desc.DepthStencilState.DepthEnable = TRUE;
+        desc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
+        desc.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+        desc.DSVFormat = DXGI_FORMAT_D32_FLOAT;
+        const D3D12_INPUT_ELEMENT_DESC input{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0,
+            D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0};
+        desc.InputLayout = {&input, 1};
         const D3D12_DEPTH_STENCILOP_DESC stencil{D3D12_STENCIL_OP_KEEP, D3D12_STENCIL_OP_KEEP,
             D3D12_STENCIL_OP_KEEP, D3D12_COMPARISON_FUNC_ALWAYS};
         desc.DepthStencilState.FrontFace = desc.DepthStencilState.BackFace = stencil;
@@ -88,7 +102,9 @@ float4 pixel_main(Vertex input) : SV_Target { return float4(input.color, 1); }
         return SUCCEEDED(hr);
     }
 
-    void Draw(ID3D12GraphicsCommandList* commands, D3D12_CPU_DESCRIPTOR_HANDLE target, UINT width, UINT height) const
+    void Draw(ID3D12GraphicsCommandList* commands, D3D12_CPU_DESCRIPTOR_HANDLE target, UINT width, UINT height,
+        D3D12_CPU_DESCRIPTOR_HANDLE depth, const Fmatrix& camera, const D3D12_VERTEX_BUFFER_VIEW& vertices,
+        const D3D12_INDEX_BUFFER_VIEW& indices) const
     {
         const D3D12_VIEWPORT viewport{0.f, 0.f, float(width), float(height), 0.f, 1.f};
         const D3D12_RECT scissor{0, 0, LONG(width), LONG(height)};
@@ -96,9 +112,12 @@ float4 pixel_main(Vertex input) : SV_Target { return float4(input.color, 1); }
         commands->SetPipelineState(pipeline.Get());
         commands->RSSetViewports(1, &viewport);
         commands->RSSetScissorRects(1, &scissor);
-        commands->OMSetRenderTargets(1, &target, FALSE, nullptr);
+        commands->OMSetRenderTargets(1, &target, FALSE, &depth);
+        commands->SetGraphicsRoot32BitConstants(0, 16, &camera, 0);
+        commands->IASetVertexBuffers(0, 1, &vertices);
+        commands->IASetIndexBuffer(&indices);
         commands->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-        commands->DrawInstanced(3, 1, 0, 0);
+        commands->DrawIndexedInstanced(indices.SizeInBytes / sizeof(UINT), 1, 0, 0, 0);
     }
 };
 }

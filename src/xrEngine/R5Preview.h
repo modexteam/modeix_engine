@@ -3,6 +3,7 @@
 #ifdef _WIN32
 #include "R5Acceleration.h"
 #include "R5RasterPipeline.h"
+#include "R5LevelGeometry.h"
 #include <array>
 
 namespace R5
@@ -17,6 +18,37 @@ class Preview final : public pureFrame, public pureAppEnd
     SystemLibrary d3d12{L"d3d12.dll"}, dxgi{L"dxgi.dll"};
     StaticAccelerationScene dxrScene;
     RasterPipeline raster;
+    ComPtr<ID3D12Resource> vertices, indices, depth;
+    ComPtr<ID3D12DescriptorHeap> dsv;
+    const IGame_Level* sceneLevel = nullptr;
+    xr_vector<LevelGeometry::Part> submeshes;
+    D3D12_VERTEX_BUFFER_VIEW vertexView{};
+    D3D12_INDEX_BUFFER_VIEW indexView{};
+
+    bool CreateDepth(UINT w, UINT h)
+    {
+        D3D12_DESCRIPTOR_HEAP_DESC view{};
+        view.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
+        view.NumDescriptors = 1;
+        if (!dsv && FAILED(device->CreateDescriptorHeap(&view, IID_PPV_ARGS(dsv.GetAddressOf())))) return false;
+        D3D12_HEAP_PROPERTIES heap{};
+        heap.Type = D3D12_HEAP_TYPE_DEFAULT;
+        heap.CreationNodeMask = heap.VisibleNodeMask = 1;
+        D3D12_RESOURCE_DESC desc{};
+        desc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+        desc.Width = w;
+        desc.Height = h;
+        desc.DepthOrArraySize = desc.MipLevels = desc.SampleDesc.Count = 1;
+        desc.Format = DXGI_FORMAT_D32_FLOAT;
+        desc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
+        D3D12_CLEAR_VALUE clear{};
+        clear.Format = desc.Format;
+        clear.DepthStencil.Depth = 1.f;
+        if (FAILED(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
+            D3D12_RESOURCE_STATE_DEPTH_WRITE, &clear, IID_PPV_ARGS(depth.ReleaseAndGetAddressOf())))) return false;
+        device->CreateDepthStencilView(depth.Get(), nullptr, dsv->GetCPUDescriptorHandleForHeapStart());
+        return true;
+    }
     UINT64 dxrPending = 0;
     HWND window = nullptr;
     HANDLE event = nullptr;
@@ -84,23 +116,31 @@ class Preview final : public pureFrame, public pureAppEnd
         return true;
     }
 
-    bool WaitIdle()
+    bool WaitIdle(DWORD timeout = 1500)
     {
         if (!queue || !fence || !event) return true;
         const UINT64 value = ++serial;
         if (FAILED(queue->Signal(fence.Get(), value))) return false;
         if (fence->GetCompletedValue() >= value) return SUCCEEDED(device->GetDeviceRemovedReason());
-        return SUCCEEDED(fence->SetEventOnCompletion(value, event)) && WaitForSingleObject(event, 1500) == WAIT_OBJECT_0;
+        if (FAILED(fence->SetEventOnCompletion(value, event))) return false;
+        do
+        {
+            if (WaitForSingleObject(event, timeout) != WAIT_OBJECT_0) return false;
+            if (fence->GetCompletedValue() >= value) return SUCCEEDED(device->GetDeviceRemovedReason());
+            // An earlier timed-out wait may have signaled this shared event.
+        } while (timeout == INFINITE);
+        return false;
     }
 
     bool Draw(UINT w, UINT h)
     {
         if (FAILED(device->GetDeviceRemovedReason())) return false;
-        if (width != w || height != h)
+        if (!depth || width != w || height != h)
         {
             if (!WaitIdle()) return false;
             for (auto& target : targets) target.Reset();
             if (FAILED(swap->ResizeBuffers(Buffers, w, h, DXGI_FORMAT_R8G8B8A8_UNORM, 0)) || !BuildTargets()) return false;
+            if (!CreateDepth(w, h)) return false;
             width = w;
             height = h;
             inFlight.fill(0);
@@ -118,7 +158,12 @@ class Preview final : public pureFrame, public pureAppEnd
         const float background[] = {.02f, .04f, .065f, 1.f};
         const auto handle = Handle(index);
         list->ClearRenderTargetView(handle, background, 0, nullptr);
-        raster.Draw(list.Get(), handle, width, height);
+        if (vertices && indices)
+        {
+            const auto depthHandle = dsv->GetCPUDescriptorHandleForHeapStart();
+            list->ClearDepthStencilView(depthHandle, D3D12_CLEAR_FLAG_DEPTH, 1.f, 0, 0, nullptr);
+            raster.Draw(list.Get(), handle, width, height, depthHandle, Device.mFullTransform, vertexView, indexView);
+        }
         transition.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
         transition.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
         list->ResourceBarrier(1, &transition);
@@ -133,6 +178,31 @@ class Preview final : public pureFrame, public pureAppEnd
 
 public:
     bool Active() const { return subscribed; }
+
+    void LoadStaticLevel(bool buildAcceleration)
+    {
+        if (!Active() || !g_pGameLevel) { Msg("! R5: open the preview with a level loaded first"); return; }
+        LevelGeometry mesh;
+        if (!mesh.Load()) { Msg("! R5: no supported static visuals, or level geometry exceeds validation limits"); return; }
+        ComPtr<ID3D12Resource> vb, ib;
+        const UINT vbBytes = UINT(mesh.positions.size() * sizeof(float));
+        const UINT ibBytes = UINT(mesh.indices.size() * sizeof(UINT));
+        if (!StaticAccelerationScene::Upload(device.Get(), mesh.positions.data(), vbBytes, vb) ||
+            !StaticAccelerationScene::Upload(device.Get(), mesh.indices.data(), ibBytes, ib) || !WaitIdle())
+        {
+            Msg("! R5: static geometry upload or previous-frame fence failed");
+            return;
+        }
+        vertexView = {vb->GetGPUVirtualAddress(), vbBytes, 3 * sizeof(float)};
+        indexView = {ib->GetGPUVirtualAddress(), ibBytes, DXGI_FORMAT_R32_UINT};
+        vertices = std::move(vb);
+        indices = std::move(ib);
+        sceneLevel = g_pGameLevel;
+        Msg("* R5: uploaded %u visual submeshes, %u triangles", UINT(mesh.parts.size()), UINT(mesh.indices.size()/3));
+        submeshes = std::move(mesh.parts);
+        if (buildAcceleration)
+            BuildDxrMesh(mesh.positions.data(), UINT(mesh.positions.size()/3), mesh.indices.data(), UINT(mesh.indices.size()));
+    }
 
     void BuildDxrSmokeScene()
     {
@@ -232,7 +302,13 @@ public:
             Device.seqAppEnd.Remove(this);
             subscribed = false;
         }
-        WaitIdle();
+        if (!WaitIdle(INFINITE)) Msg("! R5: queue drain failed during teardown");
+        sceneLevel = nullptr;
+        submeshes.clear();
+        vertices.Reset();
+        indices.Reset();
+        depth.Reset();
+        dsv.Reset();
         for (auto& target : targets) target.Reset();
         for (auto& allocator : allocators) allocator.Reset();
         list.Reset();
@@ -252,7 +328,7 @@ public:
 
     void OnFrame() override
     {
-        if (!IsWindowVisible(window)) { Stop(); return; }
+        if ((sceneLevel && sceneLevel != g_pGameLevel) || !IsWindowVisible(window)) { Stop(); return; }
         if (dxrPending && fence->GetCompletedValue() >= dxrPending && SUCCEEDED(device->GetDeviceRemovedReason()))
         {
             Msg("* R5 DXR: BLAS/TLAS build fence completed (no rays dispatched)");
