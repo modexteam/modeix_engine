@@ -100,7 +100,42 @@ public:
     void Execute(LPCSTR args) override
     {
         if (xr_strcmp(args, "dxr") == 0) { preview.BuildDxrSmokeScene(); return; }
-        if (*args) { Msg("* Usage: r5_preview [dxr]"); return; }
+        if (xr_strcmp(args, "dxr_level_collision") == 0)
+        {
+            if (!preview.Active() || !g_pGameLevel)
+            {
+                Msg("! R5 DXR: load a level and open r5_preview first");
+                return;
+            }
+            const auto* model = g_pGameLevel->ObjectSpace.GetStaticModel();
+            const int vertices = model->get_verts_count();
+            const int triangles = model->get_tris_count();
+            constexpr int limit = 500000;
+            if (vertices < 3 || triangles < 1 || vertices > limit || triangles > limit)
+            {
+                Msg("! R5 DXR: collision mesh missing or outside diagnostic budget (%d vertices, %d triangles)", vertices, triangles);
+                return;
+            }
+            const auto* verts = g_pGameLevel->ObjectSpace.GetStaticVerts();
+            const auto* tris = g_pGameLevel->ObjectSpace.GetStaticTris();
+            if (!verts || !tris) return;
+            xr_vector<float> positions;
+            xr_vector<UINT> indices;
+            positions.reserve(size_t(vertices) * 3);
+            indices.reserve(size_t(triangles) * 3);
+            for (int i = 0; i < vertices; ++i)
+            {
+                positions.push_back(verts[i].x);
+                positions.push_back(verts[i].y);
+                positions.push_back(verts[i].z);
+            }
+            for (int i = 0; i < triangles; ++i)
+                for (const auto index : tris[i].verts)
+                    indices.push_back(index);
+            preview.BuildDxrMesh(positions.data(), UINT(vertices), indices.data(), UINT(indices.size()));
+            return;
+        }
+        if (*args) { Msg("* Usage: r5_preview [dxr|dxr_level_collision]"); return; }
         if (preview.Active()) { preview.Stop(); return; }
         if (!preview.Start())
         {

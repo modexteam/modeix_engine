@@ -137,6 +137,14 @@ public:
 
     void BuildDxrSmokeScene()
     {
+        constexpr float positions[] = {-.75f, -.5f, 0.f, -.75f, .5f, 0.f,
+            .75f, .5f, 0.f, .75f, -.5f, 0.f};
+        constexpr UINT indices[] = {0, 1, 2, 0, 2, 3};
+        BuildDxrMesh(positions, 4, indices, 6);
+    }
+
+    void BuildDxrMesh(const float* positions, UINT vertexCount, const UINT* indices, UINT indexCount)
+    {
         if (!Active() || dxrPending)
         {
             Msg("! R5 DXR: start r5_preview first; a build must not already be pending");
@@ -157,10 +165,9 @@ public:
             Stop();
             return;
         }
-        constexpr float positions[] = {-.75f, -.5f, 0.f, -.75f, .5f, 0.f,
-            .75f, .5f, 0.f, .75f, -.5f, 0.f};
-        constexpr UINT indices[] = {0, 1, 2, 0, 2, 3};
-        const bool recorded = dxrScene.RecordMesh(dxrDevice.Get(), dxrList.Get(), positions, 4, indices, 6);
+        // WaitIdle completed before replacing the previous acceleration resources.
+        dxrScene = {};
+        const bool recorded = dxrScene.RecordMesh(dxrDevice.Get(), dxrList.Get(), positions, vertexCount, indices, indexCount);
         if (FAILED(list->Close()) || !recorded)
         {
             Msg("! R5 DXR: could not record acceleration structures");
@@ -178,7 +185,7 @@ public:
         }
         inFlight[0] = value;
         dxrPending = value;
-        Msg("* R5 DXR: submitted triangle BLAS and single-instance TLAS");
+        Msg("* R5 DXR: submitted %u triangles and single-instance TLAS", (indexCount ? indexCount : vertexCount) / 3);
     }
 
 
