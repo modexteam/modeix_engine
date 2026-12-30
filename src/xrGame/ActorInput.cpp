@@ -247,6 +247,7 @@ void CActor::IR_OnKeyboardPress(int cmd)
 	case kQUICK_USE_3:
 	case kQUICK_USE_4:
 		{
+			++m_quickHudActivity;
 			if (HudAnimator() && HudAnimator()->IsActive())
 			{
 				return;

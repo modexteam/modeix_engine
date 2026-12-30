@@ -1,4 +1,5 @@
 #pragma once
+#include "DynamicHudFade.h"
 #include "UIGameLog.h"
 
 #include "../HudSound.h"
@@ -78,10 +79,10 @@ public:
 	void				OnSectorChanged			(int sector);
 
 	xr_vector<CUIStatic* > m_quick_slots_icons;
-	CUITextWnd*			m_QuickSlotText1;
-	CUITextWnd*			m_QuickSlotText2;
-	CUITextWnd*			m_QuickSlotText3;
-	CUITextWnd*			m_QuickSlotText4;
+	CUITextWnd*			m_QuickSlotText1 = nullptr;
+	CUITextWnd*			m_QuickSlotText2 = nullptr;
+	CUITextWnd*			m_QuickSlotText3 = nullptr;
+	CUITextWnd*			m_QuickSlotText4 = nullptr;
 
 protected:
 
@@ -153,7 +154,15 @@ public:
 	void				SetVoiceDistance				(u8 distance);
 
 protected:
-	void				UpdateQuickSlots				();
+    DynamicHudFade m_quickFade;
+    unsigned m_quickActor = ~0u, m_quickActivity = 0;
+    float m_quickHealth = 0.f;
+    u8 m_quickIconAlpha[4]{};
+    u32 m_quickLabelColor[4]{};
+    bool m_quickLabelsCaptured = false;
+    void UpdateDynamicQuickSlots();
+    void ApplyQuickSlotOpacity(float opacity);
+    void				UpdateQuickSlots				();
 	void				SetWarningIconColorUI			(CUIStatic* s, const u32 cl);
 	void				InitFlashingIcons				(CUIXml* node);
 	void				DestroyFlashingIcons			();

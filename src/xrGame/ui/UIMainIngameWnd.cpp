@@ -6,6 +6,8 @@
 
 
 #include "../Actor.h"
+#include "../HUDManager.h"
+#include "../relation_registry.h"
 #include "../ActorCondition.h"
 #include "../EntityCondition.h"
 #include "../CustomOutfit.h"
@@ -469,6 +471,7 @@ void CUIMainIngameWnd::Update()
 	UIMotionIcon->SetPower		(pActor->conditions().GetPower()*100.0f);
 	
 	UpdatePickUpItem			();
+	UpdateDynamicQuickSlots();
 
 	if( Device.dwFrame % 10 )
 		return;
@@ -784,6 +787,8 @@ void CUIMainIngameWnd::OnSectorChanged(int sector)
 
 void CUIMainIngameWnd::reset_ui()
 {
+	m_quickFade = {};
+	m_quickActor = ~0u;
 	m_pPickUpItem					= nullptr;
 	UIMotionIcon->ResetVisibility	();
 	if ( m_ui_hud_states )
@@ -1033,6 +1038,68 @@ void CUIMainIngameWnd::UpdateMainIndicators()
 	}
 }
 
+static bool DynamicQuickSlotsEnabled()
+{
+    static const bool enabled = READ_IF_EXISTS(pSettings, r_bool, "dynamic_hud", "quick_slots", false);
+    return enabled && IsGameTypeSingleCompatible();
+}
+
+void CUIMainIngameWnd::ApplyQuickSlotOpacity(float opacity)
+{
+    CUITextWnd* labels[] = {m_QuickSlotText1, m_QuickSlotText2, m_QuickSlotText3, m_QuickSlotText4};
+    for (unsigned i = 0; i < 4; ++i)
+    {
+        if (!labels[i]) continue;
+        if (!m_quickLabelsCaptured) m_quickLabelColor[i] = labels[i]->GetTextColor();
+        labels[i]->SetTextColor(subst_alpha(m_quickLabelColor[i], u8(color_get_A(m_quickLabelColor[i]) * opacity)));
+        labels[i]->Show(opacity > 0.f);
+    }
+    m_quickLabelsCaptured = true;
+    for (unsigned i = 0; i < m_quick_slots_icons.size() && i < 4; ++i)
+    {
+        auto* slot = m_quick_slots_icons[i];
+        slot->Show(opacity > 0.f);
+        slot->SetTextureColor(color_rgba(255, 255, 255, u8(m_quickIconAlpha[i] * opacity)));
+        auto* child = slot->FindChild("counter");
+        if (auto* counter = child ? child->ui_cast_static() : nullptr)
+        {
+            const u32 color = color_rgba(255, 255, 255, m_quickIconAlpha[i] == 255 ? u8(255 * opacity) : 0);
+            counter->SetTextureColor(color);
+            counter->TextItemControl()->SetTextColor(color);
+        }
+    }
+}
+
+void CUIMainIngameWnd::UpdateDynamicQuickSlots()
+{
+    if (!DynamicQuickSlotsEnabled()) return;
+    auto* actor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
+    if (!actor) return;
+    const float health = actor->GetfHealth();
+    const unsigned activity = actor->QuickHudActivity();
+    const bool sameActor = m_quickActor == actor->ID();
+    if (!sameActor) m_quickFade = {};
+    bool reveal = sameActor && (health < m_quickHealth || activity != m_quickActivity);
+    m_quickActor = actor->ID();
+    m_quickHealth = health;
+    m_quickActivity = activity;
+    const auto& hit = HUD().GetCurrentRayQuery();
+    static const float radius = READ_IF_EXISTS(pSettings, r_float, "dynamic_hud", "threat_radius", 25.f);
+    if (hit.O && hit.range <= radius && hit.O->getVisible())
+    {
+        auto* enemy = smart_cast<CEntityAlive*>(hit.O);
+        if (enemy && enemy->g_Alive())
+        {
+            auto* owner = smart_cast<CInventoryOwner*>(enemy);
+            reveal |= enemy->cast_base_monster() || (owner && RELATION_REGISTRY().GetRelationType(owner, actor) == ALife::eRelationTypeEnemy);
+        }
+    }
+    static const float hold = READ_IF_EXISTS(pSettings, r_float, "dynamic_hud", "hold_seconds", 3.f);
+    static const float fadeIn = READ_IF_EXISTS(pSettings, r_float, "dynamic_hud", "fade_in_seconds", .20f);
+    static const float fadeOut = READ_IF_EXISTS(pSettings, r_float, "dynamic_hud", "fade_out_seconds", .45f);
+    ApplyQuickSlotOpacity(m_quickFade.Update(reveal, std::clamp(Device.fTimeDelta, 0.f, .1f), hold, fadeIn, fadeOut));
+}
+
 void CUIMainIngameWnd::UpdateQuickSlots()
 {
 	string32 tmp;
@@ -1100,6 +1167,7 @@ void CUIMainIngameWnd::UpdateQuickSlots()
 				slot->SetTextureRect(texture_rect);
 				slot->TextureOn();
 				slot->SetStretchTexture(true);
+				m_quickIconAlpha[i] = count ? 255 : 100;
 				if (!count)
 				{
 					wnd->SetTextureColor(color_rgba(255, 255, 255, 0));
@@ -1115,12 +1183,14 @@ void CUIMainIngameWnd::UpdateQuickSlots()
 			}
 			else
 			{
+				m_quickIconAlpha[i] = 0;
 				wnd->Show(false);
 				slot->SetTextureColor(color_rgba(255, 255, 255, 0));
 				//slot->Show(false);
 			}
 		}
 	}
+	if (DynamicQuickSlotsEnabled()) ApplyQuickSlotOpacity(m_quickFade.opacity);
 }
 
 void CUIMainIngameWnd::DrawMainIndicatorsForInventory()
@@ -1132,6 +1202,7 @@ void CUIMainIngameWnd::DrawMainIndicatorsForInventory()
 	}
 
 	UpdateQuickSlots();
+	if (DynamicQuickSlotsEnabled()) ApplyQuickSlotOpacity(1.f);
 	UpdateBoosterIndicators(pActor->conditions().GetCurBoosterInfluences());
 
 	for (const auto& slot : m_quick_slots_icons)

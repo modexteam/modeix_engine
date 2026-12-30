@@ -82,6 +82,9 @@ class CActor:
 #endif
 {
 	friend class CActorCondition;
+	unsigned m_quickHudActivity = 0;
+public:
+	unsigned QuickHudActivity() const { return m_quickHudActivity; }
 private:
 	typedef CEntityAlive	inherited;
 	CPickUpManager* pPickup = nullptr;
