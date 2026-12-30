@@ -299,7 +299,10 @@ void CRenderDevice::on_idle		()
 				if (psDeviceFlags.test(rsCameraPos) || psDeviceFlags.test(rsStatistic) || Statistic->errors.size())
 					Statistic->Show();
 
+                const bool worldFrame = g_pGameLevel && g_pGameLevel->bReady && !dwPrecacheFrame &&
+                    !load_screen_renderer.IsActive() && !main_menu_active;
 				End();
+                if (worldFrame) pApp->ProfileLoadMilestone(CApplication::LoadMilestone::FirstWorldFrame);
 			}
 		}
 		Statistic->RenderTOTAL_Real.End();

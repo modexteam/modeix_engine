@@ -150,13 +150,16 @@ BOOL IGame_Level::Load			(u32 dwNum)
 	Render->level_Load			(LL_Stream);
 
 	// Objects
+    pApp->ProfileLoadStage("level_environment_modifiers");
 	g_pGamePersistent->Environment().mods_load	();
 	R_ASSERT					(Load_GameSpecific_Before());
+    pApp->ProfileLoadStage("level_objects");
 	Objects.Load				();
 
 	// Done
 	FS.r_close					( LL_Stream );
 	bReady						= true;
+    pApp->ProfileLoadMilestone(CApplication::LoadMilestone::DataReady);
 
 	if (!g_dedicated_server) {
 		IR_Capture();

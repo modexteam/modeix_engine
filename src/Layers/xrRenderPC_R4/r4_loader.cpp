@@ -73,6 +73,7 @@ void CRender::level_Load(IReader* fs)
 			FS.r_close				(geom);
 		}
 
+        pApp->ProfileLoadStage("r4_fast_geometry");
 		//...and alternate/fast geometry
 		{
 			CStreamReader			*geom = FS.rs_open("$level$","level.geomx");
@@ -102,11 +103,13 @@ void CRender::level_Load(IReader* fs)
 	// 3D Fluid
 	Load3DFluid					();
 
+    pApp->ProfileLoadStage("r4_hom");
 	// HOM
 	HOM.Load					();
 
 	// Lights
 	// pApp->LoadTitle			("Loading lights...");
+    pApp->ProfileLoadStage("r4_lights_and_puddles");
 	LoadLights					(fs);
 	LoadPuddles					();
 

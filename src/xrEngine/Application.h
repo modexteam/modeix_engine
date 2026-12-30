@@ -36,6 +36,9 @@ public:
 	virtual CInifile* GetArchiveHeader(LPCSTR name, LPCSTR ver);
 
 	// Loading
+	enum class LoadMilestone : unsigned { DataReady, ClientReady, FirstWorldFrame, FirstMovement };
+    void ProfileLoadMilestone(LoadMilestone milestone);
+    void ProfileLoadStage(pcstr stage);
 	virtual void					LoadBegin();
 	virtual void					LoadEnd();
 	virtual void					LoadTitleInt(LPCSTR str1, LPCSTR str2, LPCSTR str3);

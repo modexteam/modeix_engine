@@ -172,7 +172,31 @@ void CApplication::OnEvent(EVENT E, u64 P1, u64 P2)
 	}
 }
 
-static	CTimer	phase_timer;
+static CTimer phase_timer;
+static bool profile_level_load = false;
+static unsigned load_milestones = 0;
+static u32 last_load_mark = 0;
+
+void CApplication::ProfileLoadStage(pcstr stage)
+{
+    if (!profile_level_load || !ll_dwReference) return;
+    const u32 now = phase_timer.GetElapsed_ms();
+    Msg("* level-load: %s begin=%u ms previous_interval=%u ms", stage, now, now - last_load_mark);
+    last_load_mark = now;
+}
+
+void CApplication::ProfileLoadMilestone(LoadMilestone milestone)
+{
+    if (!profile_level_load) return;
+    const unsigned id = unsigned(milestone);
+    const unsigned bit = 1u << id;
+    if (load_milestones & bit) return;
+    // A generic application LoadEnd can also be a failed connection.
+    if (id >= unsigned(LoadMilestone::FirstWorldFrame) && !(load_milestones & (1u << unsigned(LoadMilestone::ClientReady)))) return;
+    static constexpr pcstr names[] = {"level_data_ready", "client_configured", "first_world_frame_submitted", "first_movement_accepted"};
+    load_milestones |= bit;
+    Msg("* level-load: %s total=%u ms", names[id], phase_timer.GetElapsed_ms());
+}
 extern	ENGINE_API BOOL			g_appLoaded = FALSE;
 
 void CApplication::LoadBegin()
@@ -183,12 +207,16 @@ void CApplication::LoadBegin()
 		g_appLoaded = FALSE;
 
 		phase_timer.Start();
+        profile_level_load = strstr(Core.Params, "-profile_level_load") != nullptr;
+        load_milestones = 0;
+        last_load_mark = 0;
 		load_stage = 0;
 	}
 }
 
 void CApplication::LoadEnd()
 {
+    if (ll_dwReference == 1) ProfileLoadStage("outer_load_end");
 	ll_dwReference--;
 	if (0 == ll_dwReference) {
 		//Msg("* phase time: %d ms", phase_timer.GetElapsed_ms());
@@ -233,6 +261,7 @@ void CApplication::LoadForceFinish() {
 
 void CApplication::SetLoadStageTitle(pcstr _ls_title)
 {
+    ProfileLoadStage(_ls_title);
 	const static bool isLoadingStagesEnabled = EngineExternal()[EEngineExternalUI::ShowLoadingStages];
 	if (loadingScreen && isLoadingStagesEnabled)
 		loadingScreen->SetStageTitle(_ls_title);

@@ -244,6 +244,7 @@ bool	CLevel::net_start_client6				()
 		g_pGamePersistent->LoadTitle		();
 		Device.PreCache						(60, true, true);
 		net_start_result_total				= TRUE;
+        pApp->ProfileLoadMilestone(CApplication::LoadMilestone::ClientReady);
 
 	}else{
 		net_start_result_total				= FALSE;

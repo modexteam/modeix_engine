@@ -5,6 +5,7 @@
 #include "Torch.h"
 #include "trade.h"
 #include "../xrEngine/CameraBase.h"
+#include "../xrEngine/Application.h"
 
 #ifdef DEBUG
 #	include "PHDebug.h"
@@ -408,6 +409,8 @@ void CActor::IR_OnKeyboardHold(int cmd)
 		return;
 	}
 
+    if (!load_screen_renderer.IsActive() && (cmd == kFWD || cmd == kBACK || cmd == kL_STRAFE || cmd == kR_STRAFE))
+        pApp->ProfileLoadMilestone(CApplication::LoadMilestone::FirstMovement);
 	float LookFactor = GetLookFactor();
 	switch(cmd)
 	{
