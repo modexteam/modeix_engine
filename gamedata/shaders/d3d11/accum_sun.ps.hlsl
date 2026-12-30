@@ -7,6 +7,9 @@
 #include "shadow.hlsli"
 #include "metalic_roughness_light.hlsli"
 #include "ScreenSpaceContactShadows.hlsl"
+#include "world_contact_shadow.hlsli"
+
+uniform float4 modeix_contact_params;
 
 float4 main(v2p_volume I) : SV_Target
 {
@@ -57,6 +60,15 @@ float4 main(v2p_volume I) : SV_Target
 #endif
 
     Shadow *= sunmask(Point);
+#ifndef USE_FAR_ATTENTION
+    [branch]
+    if (modeix_contact_params.x > 0.0f && Shadow > 0.02f && O.Depth >= 0.02f && O.Depth < 1.0f && O.SSS <= 0.0f)
+    {
+        const float contact = modeix_world_contact(O.Point, O.Normal, -Ldynamic_dir.xyz,
+                                                   modeix_contact_params.y, modeix_contact_params.z);
+        Shadow *= 1.0f - modeix_contact_params.x * contact;
+    }
+#endif
 	Shadow = PushGamma(Shadow);
 	
     return float4(Light * Shadow, Shadow);

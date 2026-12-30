@@ -197,6 +197,7 @@ void CRenderTarget::accum_direct_cascade	( u32 sub_phase, Fmatrix& xform, Fmatri
 
 		// setup
 		RCache.set_Element			(s_accum_direct->E[uiElementIndex]);
+    RCache.set_c("modeix_contact_params", ps_r4_contact_strength, ps_r4_contact_length, 25.f, 0.f);
 		RCache.set_c				("m_texgen",			m_Texgen);
 		RCache.set_c				("Ldynamic_dir",		L_dir.x,L_dir.y,L_dir.z,0		);
 		RCache.set_c				("Ldynamic_color",		L_clr.x,L_clr.y,L_clr.z,L_spec	);
@@ -331,6 +332,7 @@ void CRenderTarget::accum_direct_volumetric	(u32 sub_phase, const u32, const u32
 		L_dir.normalize();
 
 		RCache.set_Element(Element);
+    RCache.set_c("modeix_contact_params", ps_r4_contact_strength, ps_r4_contact_length, 25.f, 0.f);
 		RCache.set_CullMode(CULL_CCW);
 		RCache.set_c("Ldynamic_dir", L_dir.x, L_dir.y, L_dir.z, 0);
 		RCache.set_c("Ldynamic_color", L_clr.x, L_clr.y, L_clr.z, 0);

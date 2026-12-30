@@ -22,6 +22,8 @@ xr_token qsmapsize_token[] = {
 	{ nullptr, 0   }
 };
 
+float ps_r4_contact_strength = 0.f;
+float ps_r4_contact_length = 0.35f;
 float ps_r4_gtao_radius = 0.85f;
 float ps_r4_gtao_strength = 1.f;
 u32			ps_r_ssao_mode			=	1;
@@ -764,6 +766,8 @@ void		xrRender_initconsole	()
 
 	CMD3(CCC_Mask,		"r2_volumetric_lights",			&ps_r2_ls_flags,			R2FLAG_VOLUMETRIC_LIGHTS);
 	CMD3(CCC_Token,		"r2_sun_shafts",				&ps_r_sun_shafts,			qsun_shafts_token);
+    CMD4(CCC_Float, "r4_contact_strength", &ps_r4_contact_strength, 0.f, 1.f);
+    CMD4(CCC_Float, "r4_contact_length", &ps_r4_contact_length, 0.1f, 0.8f);
     CMD4(CCC_Float, "r4_gtao_radius", &ps_r4_gtao_radius, 0.15f, 2.f);
     CMD4(CCC_Float, "r4_gtao_strength", &ps_r4_gtao_strength, 0.f, 1.f);
 	CMD3(CCC_Token,		"r2_ssao_mode",					&ps_r_ssao_mode,			qssao_mode_token);
