@@ -100,6 +100,22 @@ jobs:
           path: |
             ~/.nuget/packages
 
+      - name: Compile R5 raster shaders
+        if: matrix.config == 'Release'
+        run: |
+          $sdk = "${env:ProgramFiles(x86)}\Windows Kits\10\bin"
+          $fxc = Get-ChildItem "$sdk\*\x64\fxc.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$fxc) { throw 'Windows SDK fxc.exe not found' }
+          $source = Get-Content src/xrEngine/R5RasterPipeline.h -Raw
+          $shader = [regex]::Match($source, '(?s)constexpr char source\[\] = R"\((.*?)\)";')
+          if (!$shader.Success) { throw 'R5 raster HLSL source not found' }
+          $input = Join-Path $env:RUNNER_TEMP 'r5-raster.hlsl'
+          $shader.Groups[1].Value | Set-Content -Encoding ascii $input
+          & $fxc.FullName /nologo /O3 /T vs_5_0 /E vertex_main /Fo "$input.vs.cso" $input
+          if ($LASTEXITCODE -ne 0) { throw 'R5 vertex shader compilation failed' }
+          & $fxc.FullName /nologo /O3 /T ps_5_0 /E pixel_main /Fo "$input.ps.cso" $input
+          if ($LASTEXITCODE -ne 0) { throw 'R5 pixel shader compilation failed' }
+
       - name: Configure engine
         run: |
           cmake `
