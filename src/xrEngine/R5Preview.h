@@ -14,7 +14,7 @@ class Preview final : public pureFrame, public pureAppEnd
 {
     static constexpr UINT Buffers = 2;
     SystemLibrary d3d12{L"d3d12.dll"}, dxgi{L"dxgi.dll"};
-    AccelerationSmokeScene dxrScene;
+    StaticAccelerationScene dxrScene;
     UINT64 dxrPending = 0;
     HWND window = nullptr;
     HANDLE event = nullptr;
@@ -157,7 +157,10 @@ public:
             Stop();
             return;
         }
-        const bool recorded = dxrScene.Record(dxrDevice.Get(), dxrList.Get());
+        constexpr float positions[] = {-.75f, -.5f, 0.f, -.75f, .5f, 0.f,
+            .75f, .5f, 0.f, .75f, -.5f, 0.f};
+        constexpr UINT indices[] = {0, 1, 2, 0, 2, 3};
+        const bool recorded = dxrScene.RecordMesh(dxrDevice.Get(), dxrList.Get(), positions, 4, indices, 6);
         if (FAILED(list->Close()) || !recorded)
         {
             Msg("! R5 DXR: could not record acceleration structures");

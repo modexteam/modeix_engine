@@ -3,14 +3,15 @@
 #ifdef _WIN32
 #include "R5Capabilities.h"
 #include <cstring>
+#include <limits>
 
 namespace R5
 {
 // First native R5 scene primitive. Resources must outlive GPU submission.
-class AccelerationSmokeScene
+class StaticAccelerationScene
 {
     using Buffer = Microsoft::WRL::ComPtr<ID3D12Resource>;
-    Buffer vertices, instances, bottom, top, bottomScratch, topScratch;
+    Buffer vertices, indices, instances, bottom, top, bottomScratch, topScratch;
 
     static bool Allocate(ID3D12Device* device, UINT64 size, D3D12_HEAP_TYPE type,
         D3D12_RESOURCE_STATES state, D3D12_RESOURCE_FLAGS flags, Buffer& buffer)
@@ -59,16 +60,32 @@ class AccelerationSmokeScene
     }
 
 public:
-    bool Record(ID3D12Device5* device, ID3D12GraphicsCommandList4* commands)
+    // Positions are tightly packed float3; the mesh owns one identity instance.
+    // Create a fresh object for each build and retain it until the fence completes.
+    bool RecordMesh(ID3D12Device5* device, ID3D12GraphicsCommandList4* commands,
+        const float* positions, UINT vertexCount, const UINT* triangleIndices, UINT indexCount)
     {
-        const float points[3][3] = {{-.75f, -.5f, 0.f}, {0.f, .75f, 0.f}, {.75f, -.5f, 0.f}};
-        if (!Upload(device, points, sizeof(points), vertices)) return false;
+        if (!device || !commands || !positions || vertexCount < 3 || top ||
+            vertexCount > (std::numeric_limits<SIZE_T>::max)() / (3 * sizeof(float)) ||
+            indexCount > (std::numeric_limits<SIZE_T>::max)() / sizeof(UINT) ||
+            (indexCount ? (!triangleIndices || indexCount % 3 != 0) : vertexCount % 3 != 0))
+            return false;
+        for (UINT i = 0; i < indexCount; ++i)
+            if (triangleIndices[i] >= vertexCount) return false;
+        if (!Upload(device, positions, SIZE_T(vertexCount) * 3 * sizeof(float), vertices)) return false;
+        if (indexCount && !Upload(device, triangleIndices, SIZE_T(indexCount) * sizeof(UINT), indices)) return false;
         D3D12_RAYTRACING_GEOMETRY_DESC geometry{};
         geometry.Type = D3D12_RAYTRACING_GEOMETRY_TYPE_TRIANGLES;
         geometry.Flags = D3D12_RAYTRACING_GEOMETRY_FLAG_OPAQUE;
         geometry.Triangles.VertexFormat = DXGI_FORMAT_R32G32B32_FLOAT;
-        geometry.Triangles.VertexCount = 3;
-        geometry.Triangles.VertexBuffer = {vertices->GetGPUVirtualAddress(), sizeof(points[0])};
+        geometry.Triangles.VertexCount = vertexCount;
+        geometry.Triangles.VertexBuffer = {vertices->GetGPUVirtualAddress(), 3 * sizeof(float)};
+        if (indexCount)
+        {
+            geometry.Triangles.IndexFormat = DXGI_FORMAT_R32_UINT;
+            geometry.Triangles.IndexCount = indexCount;
+            geometry.Triangles.IndexBuffer = indices->GetGPUVirtualAddress();
+        }
         D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC blas{};
         blas.Inputs.Type = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL;
         blas.Inputs.DescsLayout = D3D12_ELEMENTS_LAYOUT_ARRAY;
@@ -97,6 +114,11 @@ public:
         barrier.UAV.pResource = top.Get();
         commands->ResourceBarrier(1, &barrier);
         return true;
+    }
+
+    D3D12_GPU_VIRTUAL_ADDRESS TopAddress() const noexcept
+    {
+        return top ? top->GetGPUVirtualAddress() : 0;
     }
 };
 }
