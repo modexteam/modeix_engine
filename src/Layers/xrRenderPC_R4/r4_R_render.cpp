@@ -2,6 +2,7 @@
 
 #include "../../xrEngine/IGame_Persistent.h"
 #include "../xrRender/FBasicVisual.h"
+#include "../xrRenderDX10/StateManager/dx10ShaderResourceStateCache.h"
 #include "../../xrEngine/CustomHUD.h"
 #include "../../xrEngine/xr_object.h"
 
@@ -495,6 +496,10 @@ void CRender::Render()
 	if (g_hud && g_hud->RenderPdaScreenQuery())
 	{
 		GPU_EVENT(PDA_SCREEN);
+        // Avoid automatic SRV unbinding by D3D11 leaving the backend cache stale.
+        static STextureList noTextures;
+        RCache.set_Textures(&noTextures);
+        SRVSManager.Apply();
 		Target->u_setrt(Target->rt_ui_pda, ref_rt(), ref_rt(), nullptr);
 		rmNormal();
 		RCache.set_CullMode(CULL_NONE);

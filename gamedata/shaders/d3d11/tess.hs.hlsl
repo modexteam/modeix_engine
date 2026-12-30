@@ -3,7 +3,10 @@
 
 void PatchConstantsHS(in InputPatch<p_bumped_new, 3> ip, in uint PatchID : SV_PrimitiveID, out HS_CONSTANT_DATA_OUTPUT Output)
 {
-    ComputeTessFactor(Output.Edges, Output.Inside);
+    Output.Edges[0] = AdaptiveEdgeFactor(ip[1].hpos, ip[2].hpos);
+    Output.Edges[1] = AdaptiveEdgeFactor(ip[2].hpos, ip[0].hpos);
+    Output.Edges[2] = AdaptiveEdgeFactor(ip[0].hpos, ip[1].hpos);
+    Output.Inside = max(Output.Edges[0], max(Output.Edges[1], Output.Edges[2]));
 
 #ifdef TESS_PN
     float3 N[3] =

@@ -138,6 +138,7 @@ void CRenderTarget::accum_spot(light* L) {
 			m_Shadow = m_Lmap;
 		}
 		RCache.set_Element(shader->E[_id]);
+        RCache.set_c("modeix_local_contact", ps_r4_contact_strength * 0.5f, ps_r4_contact_length, 0.f, 0.f);
 
 		RCache.set_CullMode(CULL_CW);		// back
 

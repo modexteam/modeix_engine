@@ -88,6 +88,7 @@ void CRenderTarget::accum_point		(light* L)
 			//m_Shadow				= m_Lmap;
 		}
 		RCache.set_Element				(shader->E[ _id ]	);
+        RCache.set_c("modeix_local_contact", ps_r4_contact_strength * 0.5f, ps_r4_contact_length, 0.f, 0.f);
 
 		// Constants
 		RCache.set_c					("Ldynamic_pos",	L_pos.x,L_pos.y,L_pos.z,1/(L_R*L_R));

@@ -252,7 +252,7 @@ jobs:
       - name: Stage and verify Windows launchers
         run: |
           if (!(Test-Path bin/xrEngine.exe -PathType Leaf)) { throw 'Missing bin/xrEngine.exe' }
-          Copy-Item -Path package-source/util/launch-modeix-fullscreen.cmd,package-source/util/launch-modeix-windowed.cmd -Destination .
+          Copy-Item -Path package-source/util/launch-modeix-fullscreen.cmd,package-source/util/launch-modeix-windowed.cmd,package-source/util/launch-modeix-fluctuation.cmd -Destination .
 
       - name: Upload engine
         uses: actions/upload-artifact@v7
@@ -262,6 +262,7 @@ jobs:
             bin/
             launch-modeix-fullscreen.cmd
             launch-modeix-windowed.cmd
+            launch-modeix-fluctuation.cmd
             gamedata/
             .xrignore
             fsgame.ltx

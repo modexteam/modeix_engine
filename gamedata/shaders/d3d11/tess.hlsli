@@ -30,10 +30,14 @@ struct HS_CONSTANT_DATA_OUTPUT
 
 float triLOD;
 
-void ComputeTessFactor(out float Edges[3] : SV_TessFactor, out float Inside : SV_InsideTessFactor)
+float AdaptiveEdgeFactor(float4 a, float4 b)
 {
-    Edges[0] = Edges[1] = Edges[2] = triLOD;
-    Inside = triLOD;
+    const float limit = clamp(triLOD, 1.0f, 32.0f);
+    if (min(a.w, b.w) <= 0.01f)
+        return limit;
+    // Depend only on shared endpoints, so adjacent patches agree.
+    const float2 delta = (a.xy / a.w - b.xy / b.w) * pos_decompression_params2.xy;
+    return clamp(length(delta) / 48.0f, 1.0f, limit);
 }
 
 void ComputePNPatch(float3 P[3], float3 N[3], out PNPatch patch)

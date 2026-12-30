@@ -6,6 +6,8 @@
 
 uniform float4 m_lmap[2];
 uniform int Ldynamic_hud;
+uniform float4 modeix_local_contact;
+#include "world_contact_shadow.hlsli"
 
 //LVutner: Force early-z
 [earlydepthstencil]
@@ -33,6 +35,16 @@ float4 main(p_volume I, float4 pos2d : SV_POSITION) : SV_Target
 
 #ifdef USE_SHADOW
     Lightmap *= max(Ldynamic_hud, shadow(PS));
+    [branch]
+    if (modeix_local_contact.x > 0.0f && Ldynamic_hud == 0 && O.Depth >= 0.02f && O.Depth < 1.0f &&
+        O.SSS <= 0.0f && Lightmap.x > 0.02f)
+    {
+        const float distanceToLight = length(O.PointReal - Ldynamic_pos.xyz);
+        const float reach = min(modeix_local_contact.y, distanceToLight * 0.8f);
+        if (reach >= 0.05f)
+            Lightmap *= 1.0f - modeix_local_contact.x *
+                modeix_world_contact(O.PointReal, O.Normal, -LightDirection, reach, 15.0f);
+    }
 
     #ifdef USE_HUD_SHADOWS
 		if (O.Depth < 0.02f && dot(Lightmap.xyz, Light.xyz) > 0.0001f)
