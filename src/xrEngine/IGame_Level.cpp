@@ -35,8 +35,15 @@ IGame_Level::IGame_Level	()
 #endif // DEBUG
 }
 
+#ifdef _WIN32
+void R5OnLevelUnloading(const IGame_Level* level);
+#endif
+
 IGame_Level::~IGame_Level()
 {
+#ifdef _WIN32
+	R5OnLevelUnloading(this);
+#endif
 	if (Core.ParamsData.test(ECoreParams::nes_texture_storing))
 		Device.m_pRender->ResourcesStoreNecessaryTextures();
 

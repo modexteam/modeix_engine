@@ -113,7 +113,7 @@ float4 pixel_main(Vertex input) : SV_Target
         commands->RSSetViewports(1, &viewport);
         commands->RSSetScissorRects(1, &scissor);
         commands->OMSetRenderTargets(1, &target, FALSE, &depth);
-        commands->SetGraphicsRoot32BitConstants(0, 16, &camera, 0);
+        commands->SetGraphicsRoot32BitConstants(0, 16, camera.m, 0);
         commands->IASetVertexBuffers(0, 1, &vertices);
         commands->IASetIndexBuffer(&indices);
         commands->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

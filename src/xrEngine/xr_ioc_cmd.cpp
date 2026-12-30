@@ -86,6 +86,8 @@ void  IConsole_Command::add_LRU_to_tips(vecTips& tips) {
 // =======================================================
 
 #ifdef _WIN32
+void R5OnLevelUnloading(const IGame_Level* level) { R5::Preview::OnLevelUnloading(level); }
+
 class CCC_R5Probe final : public IConsole_Command
 {
 public:

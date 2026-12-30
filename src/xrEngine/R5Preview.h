@@ -15,6 +15,29 @@ using Microsoft::WRL::ComPtr;
 class Preview final : public pureFrame, public pureAppEnd
 {
     static constexpr UINT Buffers = 2;
+    inline static Preview* activePreview = nullptr;
+    DXGI_ADAPTER_DESC1 adapterDesc{};
+
+    void LogAdapter() const
+    {
+        char name[512]{};
+        WideCharToMultiByte(CP_UTF8, 0, adapterDesc.Description, -1, name, sizeof(name), nullptr, nullptr);
+        const D3D_FEATURE_LEVEL levels[] = {D3D_FEATURE_LEVEL_12_2, D3D_FEATURE_LEVEL_12_1,
+            D3D_FEATURE_LEVEL_12_0, D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0};
+        D3D12_FEATURE_DATA_FEATURE_LEVELS feature{UINT(std::size(levels)), levels, D3D_FEATURE_LEVEL_11_0};
+        const HRESULT fl = device->CheckFeatureSupport(D3D12_FEATURE_FEATURE_LEVELS, &feature, sizeof(feature));
+        D3D12_FEATURE_DATA_D3D12_OPTIONS5 options{};
+        const HRESULT dxr = device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS5, &options, sizeof(options));
+        Msg("* R5 GPU: %s [%04X:%04X], LUID %08X:%08X", name, adapterDesc.VendorId, adapterDesc.DeviceId,
+            unsigned(adapterDesc.AdapterLuid.HighPart), unsigned(adapterDesc.AdapterLuid.LowPart));
+        if (SUCCEEDED(fl))
+            Msg("* R5 GPU: feature level %u_%u", unsigned(feature.MaxSupportedFeatureLevel) >> 12,
+                (unsigned(feature.MaxSupportedFeatureLevel) >> 8) & 0xf);
+        else Msg("! R5 GPU: feature-level query failed (0x%08X); device creation required 11_0", unsigned(fl));
+        if (FAILED(dxr)) Msg("! R5 GPU: DXR Options5 unavailable (0x%08X)", unsigned(dxr));
+        else if (!options.RaytracingTier) Msg("* R5 GPU: no DXR support reported; raster remains available");
+        else Msg("* R5 GPU: DXR tier %u.%u", unsigned(options.RaytracingTier) / 10, unsigned(options.RaytracingTier) % 10);
+    }
     SystemLibrary d3d12{L"d3d12.dll"}, dxgi{L"dxgi.dll"};
     StaticAccelerationScene dxrScene;
     RasterPipeline raster;
@@ -50,6 +73,8 @@ class Preview final : public pureFrame, public pureAppEnd
         return true;
     }
     UINT64 dxrPending = 0;
+    UINT64 firstSceneFrame = 0;
+    bool sceneFrameReported = false;
     HWND window = nullptr;
     HANDLE event = nullptr;
     bool subscribed = false;
@@ -135,7 +160,7 @@ class Preview final : public pureFrame, public pureAppEnd
     bool Draw(UINT w, UINT h)
     {
         if (FAILED(device->GetDeviceRemovedReason())) return false;
-        if (!depth || width != w || height != h)
+        if (width != w || height != h)
         {
             if (!WaitIdle()) return false;
             for (auto& target : targets) target.Reset();
@@ -162,7 +187,10 @@ class Preview final : public pureFrame, public pureAppEnd
         {
             const auto depthHandle = dsv->GetCPUDescriptorHandleForHeapStart();
             list->ClearDepthStencilView(depthHandle, D3D12_CLEAR_FLAG_DEPTH, 1.f, 0, 0, nullptr);
-            raster.Draw(list.Get(), handle, width, height, depthHandle, Device.mFullTransform, vertexView, indexView);
+            // seqFrame runs before Device rebuilds its cached full transform.
+            Fmatrix viewProjection;
+            viewProjection.mul(Device.mProject, Device.mView);
+            raster.Draw(list.Get(), handle, width, height, depthHandle, viewProjection, vertexView, indexView);
         }
         transition.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
         transition.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
@@ -173,17 +201,28 @@ class Preview final : public pureFrame, public pureAppEnd
         const HRESULT presented = swap->Present(0, DXGI_PRESENT_DO_NOT_WAIT);
         inFlight[index] = ++serial;
         if (FAILED(queue->Signal(fence.Get(), serial))) return false;
+        if (presented == S_OK && vertices && !sceneFrameReported && !firstSceneFrame)
+            firstSceneFrame = serial;
         return SUCCEEDED(presented) || presented == DXGI_ERROR_WAS_STILL_DRAWING;
     }
 
 public:
     bool Active() const { return subscribed; }
 
+    static void OnLevelUnloading(const IGame_Level* level)
+    {
+        if (activePreview && activePreview->sceneLevel == level) activePreview->Stop();
+    }
+
     void LoadStaticLevel(bool buildAcceleration)
     {
-        if (!Active() || !g_pGameLevel) { Msg("! R5: open the preview with a level loaded first"); return; }
+        if (!Active() || !g_pGameLevel || !g_pGameLevel->bReady) { Msg("! R5: open the preview with a level loaded first"); return; }
         LevelGeometry mesh;
-        if (!mesh.Load()) { Msg("! R5: no supported static visuals, or level geometry exceeds validation limits"); return; }
+        const char* error = mesh.Load();
+        LogAdapter();
+        Msg("* R5 level: %u visuals (%u supported, %u skipped), %u VB, %u IB",
+            mesh.found, UINT(mesh.parts.size()), mesh.skipped, mesh.vertexBuffers, mesh.indexBuffers);
+        if (error) { Msg("! R5 level: %s", error); return; }
         ComPtr<ID3D12Resource> vb, ib;
         const UINT vbBytes = UINT(mesh.positions.size() * sizeof(float));
         const UINT ibBytes = UINT(mesh.indices.size() * sizeof(UINT));
@@ -198,7 +237,10 @@ public:
         vertices = std::move(vb);
         indices = std::move(ib);
         sceneLevel = g_pGameLevel;
-        Msg("* R5: uploaded %u visual submeshes, %u triangles", UINT(mesh.parts.size()), UINT(mesh.indices.size()/3));
+        firstSceneFrame = 0;
+        sceneFrameReported = false;
+        Msg("* R5 level: uploaded %u submeshes, %u vertices, %u triangles",
+            UINT(mesh.parts.size()), UINT(mesh.positions.size()/3), UINT(mesh.indices.size()/3));
         submeshes = std::move(mesh.parts);
         if (buildAcceleration)
             BuildDxrMesh(mesh.positions.data(), UINT(mesh.positions.size()/3), mesh.indices.data(), UINT(mesh.indices.size()));
@@ -264,15 +306,47 @@ public:
         const auto createDevice = d3d12.Find<decltype(&D3D12CreateDevice)>("D3D12CreateDevice");
         const auto createFactory = dxgi.Find<decltype(&CreateDXGIFactory1)>("CreateDXGIFactory1");
         ComPtr<IDXGIFactory4> factory;
-        if (!createDevice || !createFactory || FAILED(createFactory(IID_PPV_ARGS(factory.GetAddressOf())))) return false;
-        for (UINT i = 0; ; ++i)
+        if (!createDevice || !createFactory) { Msg("! R5: D3D12 or DXGI runtime unavailable"); return false; }
+        const HRESULT factoryResult = createFactory(IID_PPV_ARGS(factory.GetAddressOf()));
+        if (FAILED(factoryResult)) { Msg("! R5: DXGI factory failed (0x%08X)", unsigned(factoryResult)); return false; }
+        const auto tryAdapter = [&](IDXGIAdapter1* adapter)
         {
-            ComPtr<IDXGIAdapter1> adapter;
-            if (FAILED(factory->EnumAdapters1(i, adapter.GetAddressOf()))) break;
             DXGI_ADAPTER_DESC1 desc{};
-            if (SUCCEEDED(adapter->GetDesc1(&desc)) && !(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) &&
-                SUCCEEDED(createDevice(adapter.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(device.ReleaseAndGetAddressOf())))) break;
+            if (FAILED(adapter->GetDesc1(&desc)) || (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE)) return false;
+            const HRESULT hr = createDevice(adapter, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(device.ReleaseAndGetAddressOf()));
+            if (FAILED(hr))
+            {
+                Msg("! R5: adapter [%04X:%04X] cannot create D3D12 FL11_0 device (0x%08X)",
+                    desc.VendorId, desc.DeviceId, unsigned(hr));
+                return false;
+            }
+            adapterDesc = desc;
+            return true;
+        };
+        // Query the active device, not the display-mode enumerator. D3D9 does
+        // not expose IDXGIDevice, so it follows the explicitly logged fallback.
+        ComPtr<IDXGIDevice> gameDevice;
+        ComPtr<IDXGIAdapter> gameAdapter;
+        DXGI_ADAPTER_DESC gameDesc{};
+        auto* gameUnknown = static_cast<IUnknown*>(Device.GetRenderDevice());
+        if (gameUnknown && SUCCEEDED(gameUnknown->QueryInterface(IID_PPV_ARGS(gameDevice.GetAddressOf()))) &&
+            SUCCEEDED(gameDevice->GetAdapter(gameAdapter.GetAddressOf())) && SUCCEEDED(gameAdapter->GetDesc(&gameDesc)))
+        {
+            ComPtr<IDXGIAdapter1> match;
+            if (SUCCEEDED(factory->EnumAdapterByLuid(gameDesc.AdapterLuid, IID_PPV_ARGS(match.GetAddressOf()))) && tryAdapter(match.Get()))
+                Msg("* R5: matched active game renderer adapter LUID");
         }
+        if (!device)
+        {
+            Msg("* R5: game adapter unavailable for D3D12; trying hardware adapters in DXGI order");
+            for (UINT i = 0; ; ++i)
+            {
+                ComPtr<IDXGIAdapter1> adapter;
+                if (FAILED(factory->EnumAdapters1(i, adapter.GetAddressOf())) || tryAdapter(adapter.Get())) break;
+            }
+        }
+        if (!device) { Msg("! R5: no D3D12-capable hardware adapter found"); return false; }
+        LogAdapter();
         D3D12_COMMAND_QUEUE_DESC desc{};
         D3D12_DESCRIPTOR_HEAP_DESC heap{};
         heap.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
@@ -280,7 +354,7 @@ public:
         if (!device || FAILED(device->CreateCommandQueue(&desc, IID_PPV_ARGS(queue.GetAddressOf()))) ||
             !CreateWindowAndSwapchain(factory.Get()) || FAILED(device->CreateDescriptorHeap(&heap, IID_PPV_ARGS(rtv.GetAddressOf())))) return false;
         stride = device->GetDescriptorHandleIncrementSize(heap.Type);
-        if (!BuildTargets() || !raster.Create(device.Get(), d3d12)) return false;
+        if (!BuildTargets() || !CreateDepth(width, height) || !raster.Create(device.Get(), d3d12)) return false;
         for (auto& allocator : allocators)
             if (FAILED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(allocator.GetAddressOf())))) return false;
         if (FAILED(device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, allocators[0].Get(), nullptr, IID_PPV_ARGS(list.GetAddressOf()))) ||
@@ -289,7 +363,8 @@ public:
         if (!event) return false;
         ShowWindow(window, SW_SHOWNOACTIVATE);
         subscribed = true;
-        Device.seqFrame.Add(this);
+        activePreview = this;
+        Device.seqFrame.Add(this, REG_PRIORITY_LOW);
         Device.seqAppEnd.Add(this);
         return true;
     }
@@ -302,8 +377,11 @@ public:
             Device.seqAppEnd.Remove(this);
             subscribed = false;
         }
+        if (activePreview == this) activePreview = nullptr;
         if (!WaitIdle(INFINITE)) Msg("! R5: queue drain failed during teardown");
         sceneLevel = nullptr;
+        firstSceneFrame = 0;
+        sceneFrameReported = false;
         submeshes.clear();
         vertices.Reset();
         indices.Reset();
@@ -328,12 +406,18 @@ public:
 
     void OnFrame() override
     {
-        if ((sceneLevel && sceneLevel != g_pGameLevel) || !IsWindowVisible(window)) { Stop(); return; }
+        if ((sceneLevel && (sceneLevel != g_pGameLevel || !sceneLevel->bReady)) || !IsWindowVisible(window)) { Stop(); return; }
         if (dxrPending && fence->GetCompletedValue() >= dxrPending && SUCCEEDED(device->GetDeviceRemovedReason()))
         {
             Msg("* R5 DXR: BLAS/TLAS build fence completed (no rays dispatched)");
             dxrScene.ReleaseBuildInputs();
             dxrPending = 0;
+        }
+        if (firstSceneFrame && fence->GetCompletedValue() >= firstSceneFrame && SUCCEEDED(device->GetDeviceRemovedReason()))
+        {
+            Msg("* R5 level: first indexed frame accepted by Present and GPU fence completed");
+            sceneFrameReported = true;
+            firstSceneFrame = 0;
         }
         if (IsIconic(window)) return;
         RECT rect{};
