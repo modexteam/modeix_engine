@@ -44,7 +44,7 @@ class Preview final : public pureFrame, public pureAppEnd
     ComPtr<ID3D12Resource> vertices, indices, depth;
     ComPtr<ID3D12DescriptorHeap> dsv;
     const IGame_Level* sceneLevel = nullptr;
-    xr_vector<LevelGeometry::Part> submeshes;
+    std::vector<LevelGeometry::Part> submeshes;
     D3D12_VERTEX_BUFFER_VIEW vertexView{};
     D3D12_INDEX_BUFFER_VIEW indexView{};
 
