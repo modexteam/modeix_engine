@@ -447,8 +447,8 @@ void CUIMainIngameWnd::SetMPChatLog(CUIWindow* pChat, CUIWindow* pLog){
 
 void CUIMainIngameWnd::Update()
 {
-	UpdateDynamicQuickSlots();
 	CUIWindow::Update();
+	UpdateDynamicQuickSlots();
 	CActor* pActor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
 
 	if (m_pMPChatWnd)
