@@ -1239,7 +1239,7 @@ void CUIMainIngameWnd::DrawMainIndicatorsForInventory()
 	}
 
 	UpdateQuickSlots();
-	if (DynamicQuickSlotsEnabled()) ApplyQuickSlotOpacity(1.f);
+	if (DynamicQuickSlotsEnabled()) ApplyQuickSlotOpacity(DynamicHudDisplayOpacity(m_quickFade.opacity, true));
 	UpdateBoosterIndicators(pActor->conditions().GetCurBoosterInfluences());
 
 	for (const auto& slot : m_quick_slots_icons)
@@ -1253,7 +1253,7 @@ void CUIMainIngameWnd::DrawMainIndicatorsForInventory()
 		m_QuickSlotText3->Draw();
 	if (m_QuickSlotText4)
 		m_QuickSlotText4->Draw();
-	if (DynamicQuickSlotsEnabled()) ApplyQuickSlotOpacity(m_quickFade.opacity);
+	if (DynamicQuickSlotsEnabled()) ApplyQuickSlotOpacity(DynamicHudDisplayOpacity(m_quickFade.opacity, false));
 
 	if(m_ind_boost_psy && m_ind_boost_psy->IsShown())
 	{

@@ -27,3 +27,13 @@ constexpr bool DynamicHudThreatCandidate(bool alive, bool hostile, float distanc
 {
     return alive && hostile && distanceSquared <= radiusSquared;
 }
+
+constexpr bool DynamicHudIsQuickUse(int command, int first, int last)
+{
+    return command >= first && command <= last;
+}
+
+constexpr float DynamicHudDisplayOpacity(float gameplayOpacity, bool inventory)
+{
+    return inventory ? 1.f : gameplayOpacity;
+}

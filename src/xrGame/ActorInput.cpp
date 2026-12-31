@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "Actor.h"
+#include "ui/DynamicHudFade.h"
 #include "Grenade.h"
 #include "ParkourSettings.h"
 #include "Torch.h"
@@ -77,7 +78,7 @@ void CActor::IR_OnKeyboardPress(int cmd)
 	}
 
 	if (!g_Alive()) return;
-	if (cmd >= kQUICK_USE_1 && cmd <= kQUICK_USE_4) ++m_quickHudActivity;
+	if (DynamicHudIsQuickUse(cmd, kQUICK_USE_1, kQUICK_USE_4)) ++m_quickHudActivity;
 
 	if(m_holder && kUSE != cmd)
 	{

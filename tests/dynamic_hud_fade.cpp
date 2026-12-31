@@ -12,8 +12,11 @@ int main()
     assert(DynamicHudShouldReveal(true, true, false, false));
     assert(DynamicHudShouldReveal(true, false, true, false));
     for (int slot = 1; slot <= 4; ++slot)
-        assert(DynamicHudShouldReveal(true, false, false, true));
+        assert(DynamicHudShouldReveal(true, false, false, DynamicHudIsQuickUse(slot, 1, 4)));
     assert(!DynamicHudShouldReveal(false, true, true, true));
+    assert(!DynamicHudIsQuickUse(0, 1, 4) && !DynamicHudIsQuickUse(5, 1, 4));
+    assert(DynamicHudDisplayOpacity(0.f, true) == 1.f);
+    assert(DynamicHudDisplayOpacity(.25f, false) == .25f);
     DynamicHudFade fade;
     assert(fade.Update(false, .125f, 1.f, .25f, .5f) == 0.f);
     assert(fade.Update(true, .125f, 1.f, .25f, .5f) == .5f);
