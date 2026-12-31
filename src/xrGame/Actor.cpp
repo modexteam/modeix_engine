@@ -783,6 +783,8 @@ void	CActor::Hit(SHit* pHDS)
 			/* AVO: send script callback*/
 			callback(GameObject::eHit)(lua_game_object(), HDS.damage(), HDS.direction(), HDS.who != nullptr ? HDS.who->cast_game_object()->lua_game_object() : nullptr, HDS.boneID);
 
+			// A positive hit accepted by the script callback also counts when armour absorbs it.
+			if (g_Alive() && HDS.damage() > 0.f) ++m_quickHudHits;
 			HitArtefactsCondition(HDS);
 			inherited::Hit(&HDS);
 		}

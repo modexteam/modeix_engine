@@ -212,6 +212,13 @@ jobs:
             ${{ github.workspace }}/patch `
             ${{ github.workspace }}/gamedata
 
+      - name: Verify packaged Dynamic HUD configuration
+        run: |
+          $system = Get-Content 'gamedata/configs/system.ltx' -Raw
+          if ($system -notmatch '(?m)^\s*#include "modeix_dynamic_hud\.ltx"') { throw 'Packaged system.ltx does not include Dynamic HUD' }
+          $hud = Get-Content 'gamedata/configs/modeix_dynamic_hud.ltx' -Raw
+          if ($hud -notmatch '(?m)^\[dynamic_hud\]' -or $hud -notmatch '(?m)^quick_slots\s*=\s*true') { throw 'Packaged Dynamic HUD configuration is missing or disabled' }
+
       - name: Upload assets
         uses: actions/upload-artifact@v7
         with:

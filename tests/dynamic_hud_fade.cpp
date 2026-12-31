@@ -3,6 +3,17 @@
 
 int main()
 {
+    // Candidates come from a box query around the actor; direction is not a predicate.
+    assert(DynamicHudThreatCandidate(true, true, 16.f, 625.f)); // side or front
+    assert(!DynamicHudThreatCandidate(true, false, 16.f, 625.f)); // friendly / neutral
+    assert(!DynamicHudThreatCandidate(false, true, 16.f, 625.f)); // dead
+    assert(!DynamicHudThreatCandidate(true, true, 626.f, 625.f)); // outside sphere
+    assert(!DynamicHudShouldReveal(true, false, false, false));
+    assert(DynamicHudShouldReveal(true, true, false, false));
+    assert(DynamicHudShouldReveal(true, false, true, false));
+    for (int slot = 1; slot <= 4; ++slot)
+        assert(DynamicHudShouldReveal(true, false, false, true));
+    assert(!DynamicHudShouldReveal(false, true, true, true));
     DynamicHudFade fade;
     assert(fade.Update(false, .125f, 1.f, .25f, .5f) == 0.f);
     assert(fade.Update(true, .125f, 1.f, .25f, .5f) == .5f);

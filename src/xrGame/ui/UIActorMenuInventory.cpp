@@ -972,21 +972,19 @@ bool CUIActorMenu::ToQuickSlot(CUICellItem* itm)
 	if(!eat_item)
 		return false;
 
-	//Alundaio: Prevent icons greater then 1x1 to be quick slotted
-	Ivector2 iWH = iitem->GetInvGridRect().rb;
-	if (iWH.x > 1 || iWH.y > 1)
-		return false;
-	//Alundaio: END
+	if (!m_pQuickSlot) return false;
 
 	u8 slot_idx = u8(m_pQuickSlot->PickCell(GetUICursor().GetCursorPosition()).x);
 	if(slot_idx==255)
 		return false;
 
-	if (m_pQuickSlot && m_pQuickSlot->SetItem(create_cell_item(iitem), GetUICursor().GetCursorPosition())) {
+	auto* reference = create_cell_item(iitem);
+	if (m_pQuickSlot->SetItem(reference, GetUICursor().GetCursorPosition())) {
 		xr_strcpy(ACTOR_DEFS::g_quick_use_slots[slot_idx], iitem->m_section_id.c_str());
 		return false;
 	}
 
+	xr_delete(reference);
 	return true;
 }
 

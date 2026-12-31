@@ -77,6 +77,7 @@ void CActor::IR_OnKeyboardPress(int cmd)
 	}
 
 	if (!g_Alive()) return;
+	if (cmd >= kQUICK_USE_1 && cmd <= kQUICK_USE_4) ++m_quickHudActivity;
 
 	if(m_holder && kUSE != cmd)
 	{
@@ -248,7 +249,6 @@ void CActor::IR_OnKeyboardPress(int cmd)
 	case kQUICK_USE_3:
 	case kQUICK_USE_4:
 		{
-			++m_quickHudActivity;
 			if (HudAnimator() && HudAnimator()->IsActive())
 			{
 				return;

@@ -688,6 +688,7 @@ CUICellItem* CUICellContainer::FindSimilar(CUICellItem* itm)
 
 Ivector2 CUICellContainer::PlacementSize(Ivector2 size) const
 {
+    if (m_pParentDragDropList->m_singleCellReference) return Ivector2().set(1, 1);
     // One card per stack; legacy lists and the icon atlas keep the source size.
     const auto footprint = InventoryGridLayout::Footprint({size.x, size.y},
         m_pParentDragDropList->GetVerticalPlacement(), m_pParentDragDropList->UsesConceptGrid());

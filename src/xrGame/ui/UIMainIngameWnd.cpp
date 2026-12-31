@@ -6,8 +6,7 @@
 
 
 #include "../Actor.h"
-#include "../HUDManager.h"
-#include "../relation_registry.h"
+#include "../../xrCore/Collision/ISpatial.h"
 #include "../ActorCondition.h"
 #include "../EntityCondition.h"
 #include "../CustomOutfit.h"
@@ -340,6 +339,7 @@ void CUIMainIngameWnd::Init()
 		xr_sprintf				(path, "quick_slot%d", i);
 		if (uiXml.NavigateToNode(path))
 		{
+			m_quickSlotIds.push_back(u8(i));
 			m_quick_slots_icons.push_back(new CUIStatic());
 			m_quick_slots_icons.back()->SetAutoDelete(true);
 			AttachChild(m_quick_slots_icons.back());
@@ -447,6 +447,7 @@ void CUIMainIngameWnd::SetMPChatLog(CUIWindow* pChat, CUIWindow* pLog){
 
 void CUIMainIngameWnd::Update()
 {
+	UpdateDynamicQuickSlots();
 	CUIWindow::Update();
 	CActor* pActor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
 
@@ -471,7 +472,6 @@ void CUIMainIngameWnd::Update()
 	UIMotionIcon->SetPower		(pActor->conditions().GetPower()*100.0f);
 	
 	UpdatePickUpItem			();
-	UpdateDynamicQuickSlots();
 
 	if( Device.dwFrame % 10 )
 		return;
@@ -1040,8 +1040,16 @@ void CUIMainIngameWnd::UpdateMainIndicators()
 
 static bool DynamicQuickSlotsEnabled()
 {
-    static const bool enabled = READ_IF_EXISTS(pSettings, r_bool, "dynamic_hud", "quick_slots", false);
-    return enabled && IsGameTypeSingleCompatible();
+    if (!pSettings || !IsGameTypeSingleCompatible()) return false;
+    const bool configured = pSettings->line_exist("dynamic_hud", "quick_slots");
+    const bool enabled = configured && pSettings->r_bool("dynamic_hud", "quick_slots");
+    static bool reported = false;
+    if (!reported)
+    {
+        Msg("* Dynamic HUD loaded: quick slots %s", !configured ? "disabled (dynamic_hud/quick_slots missing)" : enabled ? "enabled" : "disabled by configuration");
+        reported = true;
+    }
+    return enabled;
 }
 
 void CUIMainIngameWnd::ApplyQuickSlotOpacity(float opacity)
@@ -1059,11 +1067,11 @@ void CUIMainIngameWnd::ApplyQuickSlotOpacity(float opacity)
     {
         auto* slot = m_quick_slots_icons[i];
         slot->Show(opacity > 0.f);
-        slot->SetTextureColor(color_rgba(255, 255, 255, u8(m_quickIconAlpha[i] * opacity)));
+        slot->SetTextureColor(color_rgba(255, 255, 255, u8(m_quickIconAlpha[m_quickSlotIds[i]] * opacity)));
         auto* child = slot->FindChild("counter");
         if (auto* counter = child ? child->ui_cast_static() : nullptr)
         {
-            const u32 color = color_rgba(255, 255, 255, m_quickIconAlpha[i] == 255 ? u8(255 * opacity) : 0);
+            const u32 color = color_rgba(255, 255, 255, m_quickIconAlpha[m_quickSlotIds[i]] == 255 ? u8(255 * opacity) : 0);
             counter->SetTextureColor(color);
             counter->TextItemControl()->SetTextColor(color);
         }
@@ -1074,30 +1082,59 @@ void CUIMainIngameWnd::UpdateDynamicQuickSlots()
 {
     if (!DynamicQuickSlotsEnabled()) return;
     auto* actor = Level().CurrentViewEntity() ? Level().CurrentViewEntity()->cast_actor() : nullptr;
-    if (!actor) return;
-    const float health = actor->GetfHealth();
-    const unsigned activity = actor->QuickHudActivity();
-    const bool sameActor = m_quickActor == actor->ID();
-    if (!sameActor) m_quickFade = {};
-    bool reveal = sameActor && (health < m_quickHealth || activity != m_quickActivity);
-    m_quickActor = actor->ID();
-    m_quickHealth = health;
-    m_quickActivity = activity;
-    const auto& hit = HUD().GetCurrentRayQuery();
-    static const float radius = READ_IF_EXISTS(pSettings, r_float, "dynamic_hud", "threat_radius", 25.f);
-    if (hit.O && hit.range <= radius && hit.O->getVisible())
+    if (!actor || !actor->g_Alive())
     {
-        auto* enemy = smart_cast<CEntityAlive*>(hit.O);
-        if (enemy && enemy->g_Alive())
+        m_quickActor = ~0u;
+        m_quickFade = {};
+        m_quickThreatDistance = -1.f;
+        ApplyQuickSlotOpacity(0.f);
+        return;
+    }
+    const unsigned activity = actor->QuickHudActivity();
+    const unsigned hits = actor->QuickHudHits();
+    const bool sameActor = m_quickActor == actor->ID();
+    const bool used = sameActor && activity != m_quickActivity;
+    const bool damaged = sameActor && hits != m_quickHits;
+    m_quickActor = actor->ID();
+    m_quickActivity = activity;
+    m_quickHits = hits;
+    if (!sameActor) m_quickFade = {};
+    const unsigned now = Device.dwTimeGlobal;
+    if (!sameActor || now - m_quickThreatCheck >= 125u)
+    {
+        m_quickThreatCheck = now;
+        m_quickThreatDistance = -1.f;
+        const float radius = std::clamp(READ_IF_EXISTS(pSettings, r_float, "dynamic_hud", "threat_radius", 25.f), 0.f, 100.f);
+        if (g_SpatialSpace && radius > 0.f)
         {
-            auto* owner = smart_cast<CInventoryOwner*>(enemy);
-            reveal |= enemy->cast_base_monster() || (owner && RELATION_REGISTRY().GetRelationType(owner, static_cast<CInventoryOwner*>(actor)) == ALife::eRelationTypeEnemy);
+            xr_vector<ISpatialShared> nearby;
+            const auto& center = actor->Position();
+            g_SpatialSpace->q_box(nearby, 0, STYPE_VISIBLEFORAI | STYPE_COLLIDEABLE, center, Fvector().set(radius, radius, radius));
+            float nearest = radius * radius;
+            for (const auto& entry : nearby)
+            {
+                auto* object = entry->dcast_CObject();
+                if (!object || object == actor || object->getDestroy() || object->H_Parent()) continue;
+                auto* enemy = smart_cast<CEntityAlive*>(object);
+                if (!enemy || !enemy->g_Alive()) continue;
+                const float distance = center.distance_to_sqr(enemy->Position());
+                if (distance <= nearest && DynamicHudThreatCandidate(true, enemy->is_relation_enemy(actor), distance, radius * radius))
+                {
+                    nearest = distance;
+                    m_quickThreatDistance = _sqrt(distance);
+                }
+            }
         }
     }
-    static const float hold = READ_IF_EXISTS(pSettings, r_float, "dynamic_hud", "hold_seconds", 3.f);
-    static const float fadeIn = READ_IF_EXISTS(pSettings, r_float, "dynamic_hud", "fade_in_seconds", .20f);
-    static const float fadeOut = READ_IF_EXISTS(pSettings, r_float, "dynamic_hud", "fade_out_seconds", .45f);
+    const float hold = READ_IF_EXISTS(pSettings, r_float, "dynamic_hud", "hold_seconds", 3.f);
+    const float fadeIn = READ_IF_EXISTS(pSettings, r_float, "dynamic_hud", "fade_in_seconds", .20f);
+    const float fadeOut = READ_IF_EXISTS(pSettings, r_float, "dynamic_hud", "fade_out_seconds", .45f);
+    const bool threat = m_quickThreatDistance >= 0.f;
+    const bool reveal = DynamicHudShouldReveal(true, threat, damaged, used);
     ApplyQuickSlotOpacity(m_quickFade.Update(reveal, std::clamp(Device.fTimeDelta, 0.f, .1f), hold, fadeIn, fadeOut));
+    if (READ_IF_EXISTS(pSettings, r_bool, "dynamic_hud", "diagnostics", false) && (damaged || used || now == m_quickThreatCheck))
+        Msg("* Dynamic HUD: hit=%d quick=%d threat=%d distance=%.1f opacity=%.2f hold=%.2f",
+            damaged, used, threat, m_quickThreatDistance, m_quickFade.opacity, m_quickFade.remaining);
 }
 
 void CUIMainIngameWnd::UpdateQuickSlots()
@@ -1138,10 +1175,10 @@ void CUIMainIngameWnd::UpdateQuickSlots()
 		return;
 	}
 
-	int i = -1;
-	for (const auto& slot : m_quick_slots_icons)
+	for (size_t n = 0; n < m_quick_slots_icons.size(); ++n)
 	{
-		++i;
+		auto* slot = m_quick_slots_icons[n];
+		const unsigned i = m_quickSlotIds[n];
 		CUIWindow* finded_child = slot->FindChild("counter");
 		if (CUIStatic* wnd = finded_child != nullptr ? finded_child->ui_cast_static() : nullptr)
 		{
@@ -1216,6 +1253,7 @@ void CUIMainIngameWnd::DrawMainIndicatorsForInventory()
 		m_QuickSlotText3->Draw();
 	if (m_QuickSlotText4)
 		m_QuickSlotText4->Draw();
+	if (DynamicQuickSlotsEnabled()) ApplyQuickSlotOpacity(m_quickFade.opacity);
 
 	if(m_ind_boost_psy && m_ind_boost_psy->IsShown())
 	{

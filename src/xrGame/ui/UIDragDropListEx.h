@@ -118,6 +118,7 @@ public:
             void SetListViewport(Fvector2 size);
             bool UsesConceptGrid() const { return m_conceptGrid; }
             bool m_conceptGrid = false;
+            bool m_singleCellReference = false;
 			bool m_fitEquipmentIcon = false;
             bool m_useEquipmentIconWidth = false;
             float m_equipmentIconWidth = 0.f;

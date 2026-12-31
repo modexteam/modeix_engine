@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "UIDragDropReferenceList.h"
+#include "InventoryGridLayout.h"
+#include "../../xrUI/ui_base.h"
 #include "UICellItem.h"
 #include "UICellItemFactory.h"
 #include "../../xrUI/Widgets/UIStatic.h"
@@ -14,11 +16,21 @@
 
 CUIDragDropReferenceList::CUIDragDropReferenceList()
 {
+	m_singleCellReference = true;
 	AddCallbackStr("cell_item_reference", WINDOW_LBUTTON_DB_CLICK, CUIWndCallback::void_function(this, &CUIDragDropReferenceList::OnItemDBClick));
 }
 CUIDragDropReferenceList::~CUIDragDropReferenceList()
 {
 }
+static void FitQuickReference(CUIStatic& icon, Ivector2 cell, Ivector2 size, Ivector2 spacing, const Frect& texture)
+{
+    const float aspect = texture.width() / _max(1.f, texture.height()) * UI().get_current_kx();
+    const auto fit = InventoryGridLayout::Fit(float(size.x), float(size.y), aspect);
+    icon.SetWndSize(Fvector2().set(fit.width, fit.height));
+    icon.SetWndPos(Fvector2().set(float(cell.x * (size.x + spacing.x)) + (size.x - fit.width) * .5f,
+        float(cell.y * (size.y + spacing.y)) + (size.y - fit.height) * .5f));
+}
+
 void CUIDragDropReferenceList::Initialize()
 {
 	for(int i=0; i<m_container->CellsCapacity().x; i++)
@@ -42,24 +54,14 @@ bool CUIDragDropReferenceList::SetItem(CUICellItem* itm, Fvector2 abs_pos)
 {
 	const Ivector2 dest_cell_pos = m_container->PickCell(abs_pos);
 
-	Ivector2 ItmGridSize = itm->GetGridSize();
-	bool bGridIsFull = m_container->IsRoomFree(dest_cell_pos, ItmGridSize);
-
-	if (m_container->ValidCell(dest_cell_pos) && bGridIsFull) {
-		SetItem(itm, dest_cell_pos);
-	} else if (dest_cell_pos.x != -1 && dest_cell_pos.y != -1) {
-		CUICell& CellRef = GetCellAt(dest_cell_pos);
-		CUICellItem* old_itm = CellRef.m_item;
-
-		if (ItmGridSize.x > m_container->m_cellsCapacity.x || ItmGridSize.y > m_container->m_cellsCapacity.y) {
-			// FX: Big grid
-			return false;
-		}
-
-		RemoveItem(old_itm, false);
-		SetItem(itm, dest_cell_pos);
-	}
-
+    if (!m_container->ValidCell(dest_cell_pos) || dest_cell_pos.y != 0 || dest_cell_pos.x >= int(m_references.size()))
+        return false;
+    if (auto* previous = GetCellAt(dest_cell_pos).m_item)
+    {
+        auto* detached = inherited::RemoveItem(previous, true);
+        xr_delete(detached);
+    }
+    SetItem(itm, dest_cell_pos);
 	return true;
 }
 
@@ -71,11 +73,13 @@ void CUIDragDropReferenceList::SetItem(CUICellItem* itm, Ivector2 cell_pos)
 	ref->TextureOn();
 	ref->SetTextureColor(color_rgba(255,255,255,255));
 	ref->SetStretchTexture(true);
+    FitQuickReference(*ref, cell_pos, m_container->CellSize(), m_container->CellsSpacing(), ref->GetTextureRect());
 
 	CUICell& C = m_container->GetCellAt(cell_pos);
 	if(C.m_item!=itm)
 	{
 		m_container->PlaceItemAtPos(itm, cell_pos);
+        FitQuickReference(*itm, cell_pos, m_container->CellSize(), m_container->CellsSpacing(), itm->GetTextureRect());
 		itm->SetWindowName("cell_item");
 		Register(itm);
 		itm->SetOwnerList(this);
@@ -113,6 +117,7 @@ void CUIDragDropReferenceList::LoadItemTexture(LPCSTR section, Ivector2 cell_pos
 	ref->TextureOn();
 	ref->SetTextureColor(color_rgba(255,255,255,255));
 	ref->SetStretchTexture(true);
+    FitQuickReference(*ref, cell_pos, m_container->CellSize(), m_container->CellsSpacing(), ref->GetTextureRect());
 }
 
 void CUIDragDropReferenceList::ReloadReferences(CInventoryOwner* pActor)
@@ -163,7 +168,11 @@ void CUIDragDropReferenceList::OnItemDBClick(CUIWindow* w, void* pData)
 			PIItem itm = actor->inventory().GetAny(ACTOR_DEFS::g_quick_use_slots[index]);
 			if (itm)
 			{
-				inherited::RemoveItem(GetCellAt(Ivector2().set(index, 0)).m_item, false);
+				if (auto* cell = GetCellAt(Ivector2().set(index, 0)).m_item)
+                {
+                    auto* detached = inherited::RemoveItem(cell, true);
+                    xr_delete(detached);
+                }
 			}
 		}
 

@@ -83,8 +83,10 @@ class CActor:
 {
 	friend class CActorCondition;
 	unsigned m_quickHudActivity = 0;
+	unsigned m_quickHudHits = 0;
 public:
 	unsigned QuickHudActivity() const { return m_quickHudActivity; }
+	unsigned QuickHudHits() const { return m_quickHudHits; }
 private:
 	typedef CEntityAlive	inherited;
 	CPickUpManager* pPickup = nullptr;

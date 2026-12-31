@@ -17,3 +17,13 @@ struct DynamicHudFade
         return opacity;
     }
 };
+
+constexpr bool DynamicHudShouldReveal(bool alive, bool nearbyEnemy, bool hit, bool quickUse)
+{
+    return alive && (nearbyEnemy || hit || quickUse);
+}
+
+constexpr bool DynamicHudThreatCandidate(bool alive, bool hostile, float distanceSquared, float radiusSquared)
+{
+    return alive && hostile && distanceSquared <= radiusSquared;
+}

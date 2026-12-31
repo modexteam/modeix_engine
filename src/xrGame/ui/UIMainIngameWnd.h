@@ -156,7 +156,10 @@ public:
 protected:
     DynamicHudFade m_quickFade;
     unsigned m_quickActor = ~0u, m_quickActivity = 0;
-    float m_quickHealth = 0.f;
+    unsigned m_quickHits = 0;
+    unsigned m_quickThreatCheck = 0;
+    float m_quickThreatDistance = -1.f;
+    xr_vector<u8> m_quickSlotIds;
     u8 m_quickIconAlpha[4]{};
     u32 m_quickLabelColor[4]{};
     bool m_quickLabelsCaptured = false;

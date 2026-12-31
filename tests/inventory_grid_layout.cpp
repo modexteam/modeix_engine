@@ -12,3 +12,7 @@ static_assert(Fit(120, 100, 3).height == 40);
 static_assert(Fit(120, 100, 1).width == 100);
 static_assert(Fit(120, 100, 0).width == 0);
 int main() {}
+
+// A tall quick-slot icon fits without stretching or using a second cell.
+static_assert(Fit(48, 48, .5f).width == 24);
+static_assert(Fit(48, 48, .5f).height == 48);
