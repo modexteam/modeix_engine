@@ -8,6 +8,7 @@ on:
       - 'util/build-editors.bat'
       - 'util/stage-modeix-sdk.ps1'
       - 'doc/modeix-sdk.rus.md'
+      - 'src/utils/xrLC/**'
 
 permissions:
   contents: read
