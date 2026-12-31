@@ -412,10 +412,9 @@ void CInifile::EvaluateSection(xr_string SectionName, xr_vector<xr_string>& Prev
 	// Finalize
 	if (!bDeleteSectionIfEmpty || CurrentSecPair.second.Data.size())
 	{
-		FinalData.emplace(CurrentSecPair);
+		FinalData.emplace(std::move(CurrentSecPair));
 	}
 
-	FinalizedSections.insert(SectionName);
 }
 
 void CInifile::MergeParentSet(xr_vector<xr_string>& ParentsBase, xr_vector<xr_string>& ParentsOverride, bool bIncludeRemovers)
