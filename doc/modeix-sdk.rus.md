@@ -19,7 +19,7 @@
 
 ## Сборка и состав
 
-GitHub Actions → **Build Mode-IX SDK**. Workflow запускается при изменении рецепта SDK либо вручную на нужной ветке. Используются `Editors-x64-Windows`, `Editors-x64-Windows-Debug` и `Editors-x64-Windows-RelWithDebInfo`; скрипт включает существующие utilities в той же CMake-конфигурации. Это позволяет разделять общие библиотеки, а не склеивать DLL двух сборочных деревьев.
+GitHub Actions → **Build editors** (`.github/workflows/build-editors.yml`). Workflow запускается при изменении рецепта SDK либо вручную на нужной ветке. Используются `Editors-x64-Windows`, `Editors-x64-Windows-Debug` и `Editors-x64-Windows-RelWithDebInfo`; скрипт включает существующие utilities в той же CMake-конфигурации. Это позволяет разделять общие библиотеки, а не склеивать DLL двух сборочных деревьев.
 
 Основной artifact — `Mode-IX-SDK-Windows-x64` (RelWithDebInfo), диагностика — `Mode-IX-SDK-Windows-x64-Debug`. Внутри `bin/`, отслеживаемые `gamedata/`, `rawdata/`, `fs*.ltx`, `ActorEditorLevel.cform`, manifest и применимые уведомления из репозитория и восстановленных пакетов. Это комплект инструментов и overlay, **не дистрибутив игры и не полный исходный каталог локаций**. Для ручного прогона потребуется легально установленная совместимая игра, собственные исходники тестовой сцены и рабочая копия каталогов; не правьте оригинальные архивы. Проверяйте `fs.ltx` и запускайте из корня рабочего SDK. Debug-пакет предназначен для диагностики; MSVC Debug CRT не следует распространять с SDK.
 
