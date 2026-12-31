@@ -1091,7 +1091,7 @@ void CUIMainIngameWnd::UpdateDynamicQuickSlots()
         if (enemy && enemy->g_Alive())
         {
             auto* owner = smart_cast<CInventoryOwner*>(enemy);
-            reveal |= enemy->cast_base_monster() || (owner && RELATION_REGISTRY().GetRelationType(owner, actor) == ALife::eRelationTypeEnemy);
+            reveal |= enemy->cast_base_monster() || (owner && RELATION_REGISTRY().GetRelationType(owner, static_cast<CInventoryOwner*>(actor)) == ALife::eRelationTypeEnemy);
         }
     }
     static const float hold = READ_IF_EXISTS(pSettings, r_float, "dynamic_hud", "hold_seconds", 3.f);
