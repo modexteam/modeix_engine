@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../../../xrServerEntities/xrServer_Objects_ALife.h"
 
 void ESceneShapeTool::CreateControls()
 {
@@ -82,4 +83,107 @@ void ESceneShapeTool::OnDeactivate()
 {
 	inherited::OnDeactivate();
     ((UIShapeTool*)pForm)->EditLevelBound = false;
+}
+
+namespace
+{
+class InteriorBox final : public CEditShape
+{
+public:
+    InteriorBox(LPVOID data, LPCSTR name) : CEditShape(data, name)
+    {
+        FClassID = OBJCLASS_INTERIOR;
+        Fmatrix box;
+        box.identity();
+        add_box(box);
+    }
+
+    bool CanAttach() override { return false; }
+    void FillProp(LPCSTR prefix, PropItemVec& items) override
+    {
+        // Expose ordinary name and transform properties, not the level-bound type.
+        CCustomObject::FillProp(prefix, items);
+    }
+
+    void Render(int priority, bool strictB2F) override
+    {
+        const auto* tool = static_cast<const ESceneInteriorTool*>(FParentTools);
+        SetDrawColor(tool->OutlineOnly() ? 0u : 0x30805CFFu, 0xFFAA91FFu);
+        CEditShape::Render(priority, strictB2F);
+    }
+
+    bool ExportGame(SExportStreams* streams) override
+    {
+        const auto& scale = GetScale();
+        if (shapes.size() != 1 || shapes.front().type != cfBox ||
+            !(scale.x > EPS_S && scale.y > EPS_S && scale.z > EPS_S) || !_valid(scale))
+        {
+            ELog.DlgMsg(mtError, "Interior '%s' must have one box and finite positive dimensions.", GetName());
+            return false;
+        }
+
+        CSE_Abstract* entity = g_SEFactoryManager->create_entity("space_restrictor");
+        if (!entity || !entity->shape())
+        {
+            if (entity) g_SEFactoryManager->destroy_entity(entity);
+            ELog.DlgMsg(mtError, "Cannot export interior '%s': space_restrictor factory or shape missing.", GetName());
+            return false;
+        }
+        auto box = shapes.front();
+        Fmatrix scaleMatrix;
+        scaleMatrix.scale(scale);
+        box.data.box.mulA_43(scaleMatrix);
+        entity->shape()->assign_shapes(&box, 1);
+        entity->set_name_replace(GetName());
+        entity->position().set(GetPosition());
+        entity->angle().set(GetRotation());
+        NET_Packet packet;
+        entity->Spawn_Write(packet, TRUE);
+        g_SEFactoryManager->destroy_entity(entity);
+
+        auto& output = streams->spawn;
+        output.stream.open_chunk(output.chunk++);
+        output.stream.w(packet.B.data, packet.B.count);
+        output.stream.close_chunk();
+        return true;
+    }
+};
+
+class InteriorPanel final : public UIToolCustom
+{
+    ESceneInteriorTool& m_tool;
+public:
+    explicit InteriorPanel(ESceneInteriorTool& tool) : m_tool(tool) {}
+    void Draw() override { m_tool.DrawInteriorPanel(); }
+};
+}
+
+void ESceneInteriorTool::CreateControls()
+{
+    CreateDefaultControls(estDefault);
+    pForm = new InteriorPanel(*this);
+}
+
+CCustomObject* ESceneInteriorTool::CreateObject(LPVOID data, LPCSTR name)
+{
+    auto* object = new InteriorBox(data, name);
+    object->FParentTools = this;
+    return object;
+}
+
+void ESceneInteriorTool::DrawInteriorPanel()
+{
+    if (ImGui::Checkbox("Outline only", &m_outlineOnly)) UI->RedrawScene();
+    ImGui::TextUnformatted("Add places a box. Scale sets its dimensions.");
+    for (auto* object : m_Objects)
+    {
+        ImGui::PushID(object);
+        if (ImGui::Selectable(object->GetName(), object->Selected()))
+        {
+            SelectObjects(false);
+            object->Select(true);
+            UI->RedrawScene();
+        }
+        ImGui::PopID();
+    }
 }

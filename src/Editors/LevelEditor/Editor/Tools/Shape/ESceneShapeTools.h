@@ -8,7 +8,7 @@ protected:
     virtual void 		CreateControls			();
 	virtual void 		RemoveControls			();
 public:
-						ESceneShapeTool			():ESceneCustomOTool(OBJCLASS_SHAPE){;}
+						explicit ESceneShapeTool(ObjClassID id = OBJCLASS_SHAPE):ESceneCustomOTool(id) {}
 	// definition
     IC LPCSTR			ClassName				(){return "shape";}
     IC LPCSTR			ClassDesc				(){return "Shape";}
@@ -29,4 +29,21 @@ public:
 
     virtual void    	OnActivate  			();
     virtual void    	OnDeactivate			();
+};
+
+class ESceneInteriorTool final : public ESceneShapeTool
+{
+    bool m_outlineOnly = false;
+protected:
+    void CreateControls() override;
+public:
+    ESceneInteriorTool() : ESceneShapeTool(OBJCLASS_INTERIOR) {}
+    LPCSTR ClassName() override { return "interior"; }
+    LPCSTR ClassDesc() override { return "Interiors"; }
+    // Do not invoke Shape's level-bound UI callbacks.
+    void OnActivate() override { ESceneCustomOTool::OnActivate(); }
+    void OnDeactivate() override { ESceneCustomOTool::OnDeactivate(); }
+    CCustomObject* CreateObject(LPVOID data, LPCSTR name) override;
+    void DrawInteriorPanel();
+    bool OutlineOnly() const { return m_outlineOnly; }
 };

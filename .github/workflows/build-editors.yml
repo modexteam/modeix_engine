@@ -9,6 +9,7 @@ on:
       - 'util/stage-modeix-sdk.ps1'
       - 'doc/modeix-sdk.rus.md'
       - 'src/utils/xrLC/**'
+      - 'src/Editors/LevelEditor/**'
 
 permissions:
   contents: read

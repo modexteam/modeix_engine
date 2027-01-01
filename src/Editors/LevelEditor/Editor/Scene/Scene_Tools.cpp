@@ -18,6 +18,7 @@ void EScene::CreateSceneTools()
     RegisterSceneTools(new ESceneSoundEnvTool());
     RegisterSceneTools(new ESceneGroupTool());
     RegisterSceneTools(new ESceneShapeTool());
+    RegisterSceneTools(new ESceneInteriorTool());
     RegisterSceneTools(new ESceneGlowTool());
     RegisterSceneTools(new ESceneSpawnTool());
     RegisterSceneTools(new ESceneWayTool());

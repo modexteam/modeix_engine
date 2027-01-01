@@ -448,7 +448,7 @@ void CEditShape::Render(int priority, bool strictB2F)
                     Fmatrix B			= it->data.box;
                     B.mulA_43			(_Transform());
                     RCache.set_xform_world(B);
-                    DU_impl.DrawIdentBox(true,true,clr,m_DrawEdgeColor);
+                    DU_impl.DrawIdentBox(color_get_A(clr) != 0,true,clr,m_DrawEdgeColor);
                 }break;
                 }
             }

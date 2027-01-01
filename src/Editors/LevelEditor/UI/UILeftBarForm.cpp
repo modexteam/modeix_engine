@@ -67,7 +67,7 @@ void UILeftBarForm::Draw()
 
 	if (ImGui::Begin("Edit Mode", 0, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
 	{
-		static ObjClassID Tools[OBJCLASS_COUNT + 1] = {
+		static ObjClassID Tools[] = {
 			OBJCLASS_SCENEOBJECT,
 			OBJCLASS_LIGHT,
 			OBJCLASS_SOUND_SRC,
@@ -96,7 +96,7 @@ void UILeftBarForm::Draw()
 
 			for (u32 i = 0; Tools[i] != OBJCLASS_force_dword; i++)
 			{
-				const u32 id = (i % 2) ? ((OBJCLASS_COUNT + 1) / 2 + (i / 2)) : (i / 2);
+				const u32 id = (i % 2) ? ((sizeof(Tools) / sizeof(*Tools) / 2) + (i / 2)) : (i / 2);
 				ESceneToolBase* tool = Scene->GetTool(Tools[id]);
 
 				if (i % 2 == 0)
@@ -138,6 +138,8 @@ void UILeftBarForm::Draw()
 
 			ImGui::EndTable();
 		}
+        if (ImGui::CollapsingHeader("Restrictors"))
+            RenderToolButton(Scene->GetTool(OBJCLASS_INTERIOR), OBJCLASS_INTERIOR);
 
 	}
 	ImGui::End();
