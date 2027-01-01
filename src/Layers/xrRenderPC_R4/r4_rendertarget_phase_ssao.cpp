@@ -38,6 +38,8 @@ void CRenderTarget::phase_ssao() {
 
 	// Draw
 	RCache.set_Element(s_ssao->E[0]);
+    RCache.set_c("modeix_ssao_options",
+        RFeatureLevel < D3D_FEATURE_LEVEL_11_0 && ps_r4_dx10_ssao_edges ? 1.f : 0.f, 0.f, 0.f, 0.f);
 	RCache.set_Geometry(g_combine);
 
 	RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 4, 0, 2);

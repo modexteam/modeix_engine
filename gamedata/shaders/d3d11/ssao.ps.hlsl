@@ -8,6 +8,7 @@ Texture2D jitter0;
 sampler smp_jitter;
 
 float4 scaled_screen_res;
+float4 modeix_ssao_options;
 
 float3 uv_to_eye(float2 uv, float eye_z)
 {
@@ -25,16 +26,27 @@ float3 GetViewPos(float2 uv)
     return uv_to_eye(uv, depth_unpack.x * rcp(depth - depth_unpack.y));
 }
 
-float doPBAO(float2 uv, float3 pos, float3 n, float invRad, float bias, float selfOcc)
+float doPBAO(float2 uv, float3 pos, float3 n, float invRad, float bias, float selfOcc, bool guarded)
 {
-	float3 p = GbufferGetPointRealUnjitter(uv);
+    float3 p;
+    if (guarded)
+    {
+        if (any(uv < 0.0f) || any(uv >= 1.0f)) return 0.0f;
+        // Same depth read as GbufferGetPointRealUnjitter(float2), but
+        // reject far-clear and first-person depth before reconstruction.
+        float depth = s_position.Load(int3(uv * pos_decompression_params2.xy, 0)).x;
+        if (depth < 0.02f || depth >= 0.9999f) return 0.0f;
+        p = GbufferGetPointRealUnjitter(uv, depth);
+    }
+    else p = GbufferGetPointRealUnjitter(uv);
 	float3 dist	= p - pos;
 	
 	float len = length(dist);
-	float3 v = dist * rcp(len);
+	float3 v = dist * rcp(max(len, 1e-5f));
 	
 	float atten	= len * invRad;
-	return max(-selfOcc, dot(n, v) - bias) * rcp(atten * atten + 1.0f);
+	const float rangeWeight = guarded ? saturate(1.0f - atten) : 1.0f;
+	return rangeWeight * max(-selfOcc, dot(n, v) - bias) * rcp(atten * atten + 1.0f);
 }
 
 float calc_ssao(float depth, float3 normal, float2 tc0)
@@ -79,7 +91,8 @@ float calc_ssao(float depth, float3 normal, float2 tc0)
 
 	// calculate radius
 	float radius = SSAO_RADIUS * saturate(pos.z * inv5_3) * (1.0f + pos.z * inv8);
-	float invRad = rcp(radius);
+	const bool guarded = modeix_ssao_options.x > 0.5f;
+	float invRad = rcp(max(radius, 1e-5f));
 	
 	float2 radius2D	= radius * focalLen * rcp(pos.z);
 	float ao = 0.0f;
@@ -88,8 +101,8 @@ float calc_ssao(float depth, float3 normal, float2 tc0)
  	[unroll]
 	for (int i = 0; i < 8; ++i) {
 		float2 deltaUV = reflect(arrKernel[i], rotSample).xy * radius2D;		
-		ao += doPBAO(tc0 + deltaUV, pos, normal, invRad, bias, selfOcc);
-		ao += doPBAO(tc0 + deltaUV * inv2, pos, normal, invRad, bias, selfOcc);
+		ao += doPBAO(tc0 + deltaUV, pos, normal, invRad, bias, selfOcc, guarded);
+		ao += doPBAO(tc0 + deltaUV * inv2, pos, normal, invRad, bias, selfOcc, guarded);
 	}
 
 	ao = 1.0f - (ao * contrast + selfOcc);

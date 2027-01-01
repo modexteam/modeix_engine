@@ -10,6 +10,7 @@
 
 Texture2D<float> s_occ;
 float4 modeix_fog_options;
+float4 modeix_dx10_view;
 
 struct _input
 {
@@ -43,6 +44,16 @@ float4 main(_input I) : SV_Target
 #else
     float3 Ambient = AmbientLighting(O.View, O.Normal, O.Color, O.Metalness, O.Roughness, O.Hemi, O.F0);
 #endif
+
+    // Debug branch uses the existing geometry stencil. Sky and forward
+    // objects are unchanged; the normal post chain still runs afterward.
+    const int view = (int)modeix_dx10_view.x;
+    if (view == 1) return float4(Light, 0.0f);
+    if (view == 2) return float4(Ambient, 0.0f);
+    if (view == 3) return float4(Occ.xxx, 0.0f);
+    if (view == 4) return float4(O.Normal * 0.5f + 0.5f, 0.0f);
+    if (view == 5) return float4(saturate(log2(1.0f + O.ViewDist) / 10.0f).xxx, 0.0f);
+    if (view == 6) return float4(O.Color, 0.0f);
 
     float3 Color = Occ * Ambient + Light;
 

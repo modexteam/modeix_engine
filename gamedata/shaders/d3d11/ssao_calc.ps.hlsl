@@ -15,7 +15,7 @@ float4 main(_input I) : SV_Target0
     IXrayGbuffer O;
     GbufferUnpack(I.tc0.xy, I.pos2d.xy, O);
 	
-	if(O.Depth > 0.9999f) {
+	if(O.Depth > 0.9999f || (modeix_ssao_options.x > 0.5f && O.Depth < 0.02f)) {
 		return 1.0f;
 	}
 

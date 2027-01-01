@@ -208,6 +208,8 @@ float		ps_r4_vslr_distance			= 0.7f;				// 1.f
 Fvector3	ps_r2_dof					= Fvector3().set(-1.25f, 1.4f, 600.f);
 bool ps_r4_neutral_filmic = false;
 int ps_r4_atmosphere_fog = 0;
+int ps_r4_dx10_views = 0;
+int ps_r4_dx10_ssao_edges = 0;
 float ps_r4_exposure_ev = 0.f;
 float		ps_r2_dof_sky				= 30;				//	distance to sky
 float		ps_r2_dof_kernel_size		= 5.0f;						//	7.0f
@@ -704,6 +706,8 @@ void		xrRender_initconsole	()
 	// R2-specific
     CMD2(CCC_Boolean, "r4_neutral_filmic", &ps_r4_neutral_filmic);
     CMD4(CCC_Integer, "r4_atmosphere_fog", &ps_r4_atmosphere_fog, 0, 1);
+    CMD4(CCC_Integer, "r4_dx10_view", &ps_r4_dx10_views, 0, 6);
+    CMD4(CCC_Integer, "r4_dx10_ssao_edges", &ps_r4_dx10_ssao_edges, 0, 1);
     CMD4(CCC_Float, "r4_exposure_ev", &ps_r4_exposure_ev, -2.f, 2.f);
 
 	CMD3(CCC_Mask,		"r2_tonemap",			&ps_r2_ls_flags,			R2FLAG_TONEMAP	);
