@@ -4,6 +4,7 @@
 #include "R5Acceleration.h"
 #include "R5RasterPipeline.h"
 #include "R5LevelGeometry.h"
+#include "R5UploadBatch.h"
 #include <array>
 
 namespace R5
@@ -17,6 +18,19 @@ class Preview final : public pureFrame, public pureAppEnd
     static constexpr UINT Buffers = 2;
     inline static Preview* activePreview = nullptr;
     DXGI_ADAPTER_DESC1 adapterDesc{};
+    ComPtr<IDXGIAdapter3> memoryAdapter;
+
+    void LogMemory() const
+    {
+        if (!memoryAdapter) return;
+        for (const auto group : {DXGI_MEMORY_SEGMENT_GROUP_LOCAL, DXGI_MEMORY_SEGMENT_GROUP_NON_LOCAL})
+        {
+            DXGI_QUERY_VIDEO_MEMORY_INFO info{};
+            if (SUCCEEDED(memoryAdapter->QueryVideoMemoryInfo(0, group, &info)))
+                Msg("* R5 GPU memory (%s, process): %llu / %llu MiB", group == DXGI_MEMORY_SEGMENT_GROUP_LOCAL ? "local" : "non-local",
+                    static_cast<unsigned long long>(info.CurrentUsage >> 20), static_cast<unsigned long long>(info.Budget >> 20));
+        }
+    }
 
     void LogAdapter() const
     {
@@ -41,6 +55,7 @@ class Preview final : public pureFrame, public pureAppEnd
     SystemLibrary d3d12{L"d3d12.dll"}, dxgi{L"dxgi.dll"};
     StaticAccelerationScene dxrScene;
     RasterPipeline raster;
+    StaticMeshUploadBatch geometryUpload;
     ComPtr<ID3D12Resource> vertices, indices, depth;
     ComPtr<ID3D12DescriptorHeap> dsv;
     const IGame_Level* sceneLevel = nullptr;
@@ -146,15 +161,23 @@ class Preview final : public pureFrame, public pureAppEnd
         if (!queue || !fence || !event) return true;
         const UINT64 value = ++serial;
         if (FAILED(queue->Signal(fence.Get(), value))) return false;
-        if (fence->GetCompletedValue() >= value) return SUCCEEDED(device->GetDeviceRemovedReason());
+        if (FAILED(device->GetDeviceRemovedReason())) return false;
+        if (FenceReached(fence->GetCompletedValue(), value)) return true;
+        if (timeout == INFINITE)
+            return SUCCEEDED(fence->SetEventOnCompletion(value, nullptr)) && FenceReached(fence->GetCompletedValue(), value);
         if (FAILED(fence->SetEventOnCompletion(value, event))) return false;
-        do
+        const auto started = GetTickCount64();
+        DWORD remaining = timeout;
+        for (;;)
         {
-            if (WaitForSingleObject(event, timeout) != WAIT_OBJECT_0) return false;
-            if (fence->GetCompletedValue() >= value) return SUCCEEDED(device->GetDeviceRemovedReason());
-            // An earlier timed-out wait may have signaled this shared event.
-        } while (timeout == INFINITE);
-        return false;
+            if (WaitForSingleObject(event, remaining) != WAIT_OBJECT_0) return false;
+            const auto completed = fence->GetCompletedValue();
+            if (FenceReached(completed, value)) return true;
+            const auto elapsed = GetTickCount64() - started;
+            if (completed == UINT64_MAX || elapsed >= timeout) return false;
+            // A previous timed-out wait can signal the shared event.
+            remaining = timeout - DWORD(elapsed);
+        }
     }
 
     bool Draw(UINT w, UINT h)
@@ -171,7 +194,9 @@ class Preview final : public pureFrame, public pureAppEnd
             inFlight.fill(0);
         }
         const UINT index = swap->GetCurrentBackBufferIndex();
-        if (fence->GetCompletedValue() < inFlight[index]) return true;
+        const auto completed = fence->GetCompletedValue();
+        if (completed == UINT64_MAX) return false;
+        if (!FenceReached(completed, inFlight[index])) return true;
         if (FAILED(allocators[index]->Reset()) || FAILED(list->Reset(allocators[index].Get(), nullptr))) return false;
         D3D12_RESOURCE_BARRIER transition{};
         transition.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
@@ -223,23 +248,38 @@ public:
         Msg("* R5 level: %u visuals (%u supported, %u skipped), %u VB, %u IB",
             mesh.found, UINT(mesh.parts.size()), mesh.skipped, mesh.vertexBuffers, mesh.indexBuffers);
         if (error) { Msg("! R5 level: %s", error); return; }
-        ComPtr<ID3D12Resource> vb, ib;
         const UINT vbBytes = UINT(mesh.positions.size() * sizeof(float));
         const UINT ibBytes = UINT(mesh.indices.size() * sizeof(UINT));
-        if (!StaticAccelerationScene::Upload(device.Get(), mesh.positions.data(), vbBytes, vb) ||
-            !StaticAccelerationScene::Upload(device.Get(), mesh.indices.data(), ibBytes, ib) || !WaitIdle())
+        if (!WaitIdle()) { Msg("! R5: previous-scene fence failed; keeping current geometry"); return; }
+        geometryUpload.Retire(fence->GetCompletedValue());
+        const std::array<StaticMeshUploadBatch::Input, 2> inputs{{
+            {mesh.positions.data(), vbBytes, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER},
+            {mesh.indices.data(), ibBytes, D3D12_RESOURCE_STATE_INDEX_BUFFER}}};
+        std::array<Buffer, 2> gpu;
+        StaticMeshUploadBatch upload;
+        if (!upload.Record(device.Get(), inputs, gpu))
         {
-            Msg("! R5: static geometry upload or previous-frame fence failed");
+            Msg("! R5: static geometry upload recording failed; keeping current geometry");
+            LogMemory();
             return;
         }
-        vertexView = {vb->GetGPUVirtualAddress(), vbBytes, 3 * sizeof(float)};
-        indexView = {ib->GetGPUVirtualAddress(), ibBytes, DXGI_FORMAT_R32_UINT};
-        vertices = std::move(vb);
-        indices = std::move(ib);
+        vertices = std::move(gpu[0]);
+        indices = std::move(gpu[1]);
+        vertexView = {vertices->GetGPUVirtualAddress(), vbBytes, 3 * sizeof(float)};
+        indexView = {indices->GetGPUVirtualAddress(), ibBytes, DXGI_FORMAT_R32_UINT};
+        geometryUpload = std::move(upload);
+        const HRESULT submitted = geometryUpload.Submit(queue.Get(), fence.Get(), ++serial);
+        if (FAILED(submitted))
+        {
+            Msg("! R5: static upload fence signal failed (0x%08X)", unsigned(submitted));
+            Stop();
+            return;
+        }
+        LogMemory();
         sceneLevel = g_pGameLevel;
         firstSceneFrame = 0;
         sceneFrameReported = false;
-        Msg("* R5 level: uploaded %u submeshes, %u vertices, %u triangles",
+        Msg("* R5 level: queued default-heap upload of %u submeshes, %u vertices, %u triangles",
             UINT(mesh.parts.size()), UINT(mesh.positions.size()/3), UINT(mesh.indices.size()/3));
         submeshes = std::move(mesh.parts);
         if (buildAcceleration)
@@ -321,6 +361,7 @@ public:
                 return false;
             }
             adapterDesc = desc;
+            adapter->QueryInterface(IID_PPV_ARGS(memoryAdapter.ReleaseAndGetAddressOf()));
             return true;
         };
         // Query the active device, not the display-mode enumerator. D3D9 does
@@ -383,6 +424,7 @@ public:
         firstSceneFrame = 0;
         sceneFrameReported = false;
         submeshes.clear();
+        geometryUpload = {};
         vertices.Reset();
         indices.Reset();
         depth.Reset();
@@ -398,6 +440,7 @@ public:
         queue.Reset();
         fence.Reset();
         device.Reset();
+        memoryAdapter.Reset();
         if (event) { CloseHandle(event); event = nullptr; }
         if (window) { DestroyWindow(window); window = nullptr; }
         serial = 0;
@@ -407,13 +450,21 @@ public:
     void OnFrame() override
     {
         if ((sceneLevel && (sceneLevel != g_pGameLevel || !sceneLevel->bReady)) || !IsWindowVisible(window)) { Stop(); return; }
-        if (dxrPending && fence->GetCompletedValue() >= dxrPending && SUCCEEDED(device->GetDeviceRemovedReason()))
+        const auto completed = fence->GetCompletedValue();
+        if (completed == UINT64_MAX || FAILED(device->GetDeviceRemovedReason()))
+        {
+            Msg("! R5: D3D12 device removed (0x%08X)", unsigned(device->GetDeviceRemovedReason()));
+            Stop();
+            return;
+        }
+        if (geometryUpload.Retire(completed)) Msg("* R5 level: geometry copy complete; upload heaps released");
+        if (dxrPending && FenceReached(completed, dxrPending))
         {
             Msg("* R5 DXR: BLAS/TLAS build fence completed (no rays dispatched)");
             dxrScene.ReleaseBuildInputs();
             dxrPending = 0;
         }
-        if (firstSceneFrame && fence->GetCompletedValue() >= firstSceneFrame && SUCCEEDED(device->GetDeviceRemovedReason()))
+        if (firstSceneFrame && FenceReached(completed, firstSceneFrame))
         {
             Msg("* R5 level: first indexed frame accepted by Present and GPU fence completed");
             sceneFrameReported = true;

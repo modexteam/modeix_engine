@@ -1,7 +1,7 @@
 #pragma once
 
 #ifdef _WIN32
-#include "R5Capabilities.h"
+#include "R5Buffers.h"
 #include <cstring>
 #include <limits>
 
@@ -13,37 +13,6 @@ class StaticAccelerationScene
     using Buffer = Microsoft::WRL::ComPtr<ID3D12Resource>;
     Buffer vertices, indices, instances, bottom, top, bottomScratch, topScratch;
 
-    static bool Allocate(ID3D12Device* device, UINT64 size, D3D12_HEAP_TYPE type,
-        D3D12_RESOURCE_STATES state, D3D12_RESOURCE_FLAGS flags, Buffer& buffer)
-    {
-        if (!size) return false;
-        D3D12_HEAP_PROPERTIES heap{};
-        heap.Type = type;
-        heap.CreationNodeMask = heap.VisibleNodeMask = 1;
-        D3D12_RESOURCE_DESC desc{};
-        desc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-        desc.Width = size;
-        desc.Height = desc.DepthOrArraySize = desc.MipLevels = 1;
-        desc.SampleDesc.Count = 1;
-        desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-        desc.Flags = flags;
-        return SUCCEEDED(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE,
-            &desc, state, nullptr, IID_PPV_ARGS(buffer.ReleaseAndGetAddressOf())));
-    }
-
-public:
-    static bool Upload(ID3D12Device* device, const void* data, SIZE_T bytes, Buffer& buffer)
-    {
-        if (!Allocate(device, bytes, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ,
-            D3D12_RESOURCE_FLAG_NONE, buffer)) return false;
-        const D3D12_RANGE noRead{0, 0};
-        void* mapped = nullptr;
-        if (FAILED(buffer->Map(0, &noRead, &mapped))) return false;
-        std::memcpy(mapped, data, bytes);
-        const D3D12_RANGE written{0, bytes};
-        buffer->Unmap(0, &written);
-        return true;
-    }
 
 private:
     static bool PrepareBuild(ID3D12Device5* device, D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC& build,
@@ -52,9 +21,9 @@ private:
         D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO info{};
         device->GetRaytracingAccelerationStructurePrebuildInfo(&build.Inputs, &info);
         constexpr auto uav = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
-        if (!Allocate(device, info.ResultDataMaxSizeInBytes, D3D12_HEAP_TYPE_DEFAULT,
+        if (!AllocateBuffer(device, info.ResultDataMaxSizeInBytes, D3D12_HEAP_TYPE_DEFAULT,
                 D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE, uav, result) ||
-            !Allocate(device, info.ScratchDataSizeInBytes, D3D12_HEAP_TYPE_DEFAULT,
+            !AllocateBuffer(device, info.ScratchDataSizeInBytes, D3D12_HEAP_TYPE_DEFAULT,
                 D3D12_RESOURCE_STATE_UNORDERED_ACCESS, uav, scratch)) return false;
         build.DestAccelerationStructureData = result->GetGPUVirtualAddress();
         build.ScratchAccelerationStructureData = scratch->GetGPUVirtualAddress();
@@ -74,8 +43,8 @@ public:
             return false;
         for (UINT i = 0; i < indexCount; ++i)
             if (triangleIndices[i] >= vertexCount) return false;
-        if (!Upload(device, positions, SIZE_T(vertexCount) * 3 * sizeof(float), vertices)) return false;
-        if (indexCount && !Upload(device, triangleIndices, SIZE_T(indexCount) * sizeof(UINT), indices)) return false;
+        if (!UploadBuffer(device, positions, SIZE_T(vertexCount) * 3 * sizeof(float), vertices)) return false;
+        if (indexCount && !UploadBuffer(device, triangleIndices, SIZE_T(indexCount) * sizeof(UINT), indices)) return false;
         D3D12_RAYTRACING_GEOMETRY_DESC geometry{};
         geometry.Type = D3D12_RAYTRACING_GEOMETRY_TYPE_TRIANGLES;
         geometry.Flags = D3D12_RAYTRACING_GEOMETRY_FLAG_OPAQUE;
@@ -99,7 +68,7 @@ public:
         instance.Transform[0][0] = instance.Transform[1][1] = instance.Transform[2][2] = 1.f;
         instance.InstanceMask = 0xff;
         instance.AccelerationStructure = bottom->GetGPUVirtualAddress();
-        if (!Upload(device, &instance, sizeof(instance), instances)) return false;
+        if (!UploadBuffer(device, &instance, sizeof(instance), instances)) return false;
         D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC tlas{};
         tlas.Inputs.Type = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL;
         tlas.Inputs.DescsLayout = D3D12_ELEMENTS_LAYOUT_ARRAY;
