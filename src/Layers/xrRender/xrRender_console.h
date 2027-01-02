@@ -124,6 +124,10 @@ extern ECORE_API int ps_r4_atmosphere_fog;
 extern ECORE_API int ps_r4_dx10_views;
 extern ECORE_API int ps_r4_dx10_ssao_edges;
 extern ECORE_API float ps_r4_exposure_ev;
+extern ECORE_API int ps_r4_interior_log;
+extern ECORE_API int ps_r4_eye_adaptation;
+extern ECORE_API float ps_r4_eye_dark_speed;
+extern ECORE_API float ps_r4_eye_bright_speed;
 extern ECORE_API float			ps_r2_dof_sky;				//	distance to sky
 extern ECORE_API float			ps_r2_dof_kernel_size;		//	7.0f
 extern ECORE_API float			ps_r2_def_aref_quality;

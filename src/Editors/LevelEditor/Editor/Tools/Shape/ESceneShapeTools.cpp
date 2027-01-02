@@ -134,6 +134,11 @@ public:
         scaleMatrix.scale(scale);
         box.data.box.mulA_43(scaleMatrix);
         entity->shape()->assign_shapes(&box, 1);
+        // Use existing spawn custom data; do not change the CoP packet layout.
+        // Rendering volumes must not be validated as AI graph separators.
+        if (auto* restrictor = smart_cast<CSE_ALifeSpaceRestrictor*>(entity))
+            restrictor->m_flags.set(CSE_ALifeObject::flCheckForSeparator, FALSE);
+        entity->m_ini_string = "[modeix_interior_v1]\r\npriority = 0\r\n";
         entity->set_name_replace(GetName());
         entity->position().set(GetPosition());
         entity->angle().set(GetRotation());

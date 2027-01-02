@@ -40,6 +40,7 @@ private:
 	mutable BOXES				m_boxes;
 	mutable Fsphere				m_selfbounds;
 	mutable bool				m_actuality;
+    bool m_interiorRegistered = false;
 
 public:
 			u8					m_space_restrictor_type;

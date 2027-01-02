@@ -1,6 +1,7 @@
 #include "common.hlsli"
 
 uniform float4 MiddleGray;
+uniform float4 modeix_eye_adaptation; // enable, seconds, dark rate, bright rate
 
 float sample(float2 tc)
 {
@@ -50,10 +51,16 @@ float4 main(p_filter I) : SV_Target
     // OK
     float scale = MiddleGray.x / (result * MiddleGray.y + MiddleGray.z);
     float scale_prev = s_tonemap.Sample(smp_nofilter, I.Tex0.xy).x;
-    float rvalue = lerp(scale_prev, scale, MiddleGray.w);
-
-    clamp(rvalue, 1.f / 128.f, 20.0f);
-
-    return rvalue;
+    if (modeix_eye_adaptation.x > 0.5f)
+    {
+        // Integrate exposure in stops. Dark scenes require increasing gain.
+        const float target = log2(clamp(scale, 0.125f, 8.0f));
+        const float previous = log2(clamp(scale_prev, 0.125f, 8.0f));
+        const float rate = target > previous ? modeix_eye_adaptation.z : modeix_eye_adaptation.w;
+        const float dt = clamp(modeix_eye_adaptation.y, 0.0f, 0.25f);
+        const float weight = 1.0f - exp(-rate * dt);
+        return exp2(lerp(previous, target, weight));
+    }
+    return lerp(scale_prev, scale, MiddleGray.w);
 }
 

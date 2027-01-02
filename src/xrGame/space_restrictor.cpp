@@ -74,6 +74,40 @@ BOOL CSpaceRestrictor::net_Spawn	(CSE_Abstract* data)
 	if (!isAiDieInAnomaly || !zone || smart_cast<CRadioactiveZone*>(zone))
 		SpatialComponent->spatial.type &= ~STYPE_VISIBLEFORAI;
 
+    if (abstract->m_ini_string.size() && strstr(abstract->m_ini_string.c_str(), "[modeix_interior_v1]") &&
+        abstract->spawn_ini().section_exist("modeix_interior_v1"))
+    {
+        Fmatrix world, inverse;
+        bool valid = se_shape->shapes.size() == 1 && se_shape->shapes.front().type == CShapeData::cfBox;
+        if (valid)
+        {
+            world.mul_43(XFORM(), se_shape->shapes.front().data.box);
+            valid = inverse.invert_b(world);
+        }
+        ModeIX::InteriorManager::Volume volume{};
+        if (valid)
+        {
+            for (unsigned i = 0; i != 3; ++i)
+            {
+                auto& row = volume.box.rows[i];
+                for (unsigned j = 0; j != 4; ++j) row[j] = inverse.m[j][i];
+                const float length = std::sqrt(row[0]*row[0] + row[1]*row[1] + row[2]*row[2]);
+                valid = valid && std::isfinite(length) && length > 0.f && std::isfinite(row[3]);
+                if (valid) volume.box.metresPerLocalUnit[i] = 1.f / length;
+            }
+        }
+        if (valid)
+        {
+            volume.id = ID();
+            const auto& ini = abstract->spawn_ini();
+            if (ini.line_exist("modeix_interior_v1", "priority"))
+                volume.priority = ini.r_s32("modeix_interior_v1", "priority");
+            Level().Interiors.add(volume);
+            m_interiorRegistered = true;
+        }
+        else Msg("! Interior '%s': expected a finite, invertible box", cName().c_str());
+    }
+
 	setEnabled						(FALSE);
 	setVisible						(FALSE);
 
@@ -87,6 +121,11 @@ BOOL CSpaceRestrictor::net_Spawn	(CSE_Abstract* data)
 
 void CSpaceRestrictor::net_Destroy	()
 {
+    if (m_interiorRegistered)
+    {
+        Level().Interiors.remove(ID());
+        m_interiorRegistered = false;
+    }
 	inherited::net_Destroy			();
 	
 	if (!ai().get_level_graph())

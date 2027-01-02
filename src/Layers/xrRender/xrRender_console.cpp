@@ -211,6 +211,10 @@ int ps_r4_atmosphere_fog = 0;
 int ps_r4_dx10_views = 0;
 int ps_r4_dx10_ssao_edges = 0;
 float ps_r4_exposure_ev = 0.f;
+int ps_r4_interior_log = 0;
+int ps_r4_eye_adaptation = 0;
+float ps_r4_eye_dark_speed = 0.8f;
+float ps_r4_eye_bright_speed = 3.f;
 float		ps_r2_dof_sky				= 30;				//	distance to sky
 float		ps_r2_dof_kernel_size		= 5.0f;						//	7.0f
 
@@ -709,6 +713,10 @@ void		xrRender_initconsole	()
     CMD4(CCC_Integer, "r4_dx10_view", &ps_r4_dx10_views, 0, 6);
     CMD4(CCC_Integer, "r4_dx10_ssao_edges", &ps_r4_dx10_ssao_edges, 0, 1);
     CMD4(CCC_Float, "r4_exposure_ev", &ps_r4_exposure_ev, -2.f, 2.f);
+    CMD4(CCC_Integer, "r4_interior_log", &ps_r4_interior_log, 0, 1);
+    CMD4(CCC_Integer, "r4_eye_adaptation", &ps_r4_eye_adaptation, 0, 1);
+    CMD4(CCC_Float, "r4_eye_dark_speed", &ps_r4_eye_dark_speed, 0.1f, 10.f);
+    CMD4(CCC_Float, "r4_eye_bright_speed", &ps_r4_eye_bright_speed, 0.1f, 10.f);
 
 	CMD3(CCC_Mask,		"r2_tonemap",			&ps_r2_ls_flags,			R2FLAG_TONEMAP	);
 	CMD4(CCC_Float,		"r2_tonemap_middlegray",&ps_r2_tonemap_middlegray,	0.0f,	2.0f	);

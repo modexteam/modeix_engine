@@ -126,6 +126,8 @@ void	CRenderTarget::phase_luminance()
 		RCache.set_Element			(s_luminance->E[2]		);
 		RCache.set_Geometry			(g_bloom_filter			);
 		RCache.set_c("MiddleGray",	_result.x,_result.y,_result.z,f_luminance_adapt	);
+        RCache.set_c("modeix_eye_adaptation", ps_r4_eye_adaptation && amount > 0.f ? 1.f : 0.f,
+            Device.fTimeDelta, ps_r4_eye_dark_speed, ps_r4_eye_bright_speed);
 		RCache.Render				(D3DPT_TRIANGLELIST,Offset,0,4,0,2);
 	}
 

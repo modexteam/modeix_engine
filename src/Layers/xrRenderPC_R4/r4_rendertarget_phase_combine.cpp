@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/IGame_Level.h"
 #include "../../xrEngine/Environment.h"
 
 #include "../xrRender/dxEnvironmentRender.h"
@@ -41,6 +42,18 @@ void CRenderTarget::phase_combine()
 
 	//	TODO: DX10: Remove half poxel offset
 	bool _menu_pp = g_pGamePersistent ? g_pGamePersistent->OnRenderPPUI_query() : false;
+    if (!_menu_pp && g_pGameLevel)
+    {
+        auto& manager = g_pGameLevel->Interiors;
+        const auto previous = manager.active();
+        const auto& camera = Device.vCameraPosition;
+        const auto active = manager.update({camera.x, camera.y, camera.z});
+        if (ps_r4_interior_log && previous != active)
+        {
+            if (active == ModeIX::InteriorManager::Outside) Msg("* Interior: outside");
+            else Msg("* Interior: active spawn object %u", active);
+        }
+    }
 
 	u32 Offset = 0;
 	Fvector2 p0, p1;

@@ -7,6 +7,7 @@
 #include "xr_object_list.h"
 #include "../xrCore/Collision/xr_area.h"
 #include "IGame_Patrol.h"
+#include "InteriorManager.h"
 
 // refs
 class ENGINE_API CCameraManager;
@@ -71,6 +72,9 @@ public:
 	bool						UseSnowmask = true;
 
 	CInifile*					pLevel;
+public:
+    ModeIX::InteriorManager Interiors;
+
 public:	// deferred sound events
 	struct	_esound_delegate	{
 		Feel::Sound*			dest	;
