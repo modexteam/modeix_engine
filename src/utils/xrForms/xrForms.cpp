@@ -296,6 +296,12 @@ int APIENTRY WinMain
 	Serializer.Read("AI_Verify", gCompilerMode.AI_Verify);
 	Serializer.Read("AI_Verbose", gCompilerMode.AI_Verbose);
 	
+    if (strstr(lpCmdLine, "-select_locations"))
+    {
+        // Never inherit an output such as all.spawn for a new subset selection.
+        xr_strcpy(gCompilerMode.AI_spawn_name, "selected_spawn");
+        gCompilerMode.AI_StartActor[0] = 0;
+    }
 	InitializeUIData();
 	SDL_Application();
 

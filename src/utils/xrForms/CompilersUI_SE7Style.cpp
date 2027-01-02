@@ -4,6 +4,7 @@
 #include "CompilersUI.h"
 #include "cl_log.h"
 #include <timeapi.h>
+#include <algorithm>
 
 //Ex: 25, 200, 50, 255 -> 0.0980392, 0.784314, 0.196078, 1
 #define RGBAColor(r,g,b,a) r/(float)255, g/(float)255, b/(float)255, a/(float)255
@@ -18,15 +19,21 @@ void InitializeUIData()
 	string_path LevelsDir = {};
 	FS.update_path(LevelsDir, "$game_levels$", "");
 
-	for (const xr_path& Dir : std::filesystem::directory_iterator{ LevelsDir })
+    std::error_code error;
+    const std::filesystem::directory_iterator end;
+    for (std::filesystem::directory_iterator it(LevelsDir, error); !error && it != end; it.increment(error))
 	{
-		if (!std::filesystem::is_directory(Dir))
+        const xr_path Dir = it->path();
+        std::error_code entryError;
+        if (!it->is_directory(entryError))
 			continue;
 
 		auto& LevelInfo = gCompilerMode.Files.emplace_back();
 		LevelInfo.Name = Dir.xfilename();
-
 	}
+    if (error) Msg("! Cannot enumerate compiler location folders in %s: %s", LevelsDir, error.message().c_str());
+    std::sort(gCompilerMode.Files.begin(), gCompilerMode.Files.end(),
+        [](const LevelFileData& a, const LevelFileData& b) { return a.Name < b.Name; });
 }
 
 static bool autoScroll = true;
@@ -78,28 +85,28 @@ void RenderMainUI()
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
 			
-			ImVec2 ListBoxSize2 = { 200, float(Size[1] - 155) };
+            if (ImGui::SmallButton("Select all"))
+                for (auto& file : gCompilerMode.Files) file.Select = true;
+            ImGui::SameLine();
+            if (ImGui::SmallButton("Clear"))
+                for (auto& file : gCompilerMode.Files) file.Select = false;
+            if (gCompilerMode.Files.empty()) ImGui::TextUnformatted("No exported locations");
+			ImVec2 ListBoxSize2 = { 200, float(Size[1] - 180) };
 			if (  ImGui::BeginTable("##Levels", 2, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_Borders | ImGuiTableFlags_ScrollY, ListBoxSize2)  )
 			{
 				ImGui::TableSetupColumn("Name");
 				ImGui::TableSetupColumn("Prop");
 				ImGui::TableHeadersRow();
 
-				size_t Iter = 1;
 				for (auto& [File, Selected] : gCompilerMode.Files)
 				{
+					ImGui::TableNextRow();
 					ImGui::TableNextColumn();
 					xr_string U8Str = Platform::ANSI_TO_UTF8(File);
-					ImGui::Selectable(U8Str.c_str());
+					if (ImGui::Selectable(U8Str.c_str(), Selected)) Selected = !Selected;
 
 					ImGui::TableNextColumn();
 					ImGui::Checkbox(("##check" + File).c_str(), &Selected);
-					Iter++;
-
-					if (Iter < gCompilerMode.Files.size())
-					{
-						ImGui::TableNextRow();
-					}
 				}
 				ImGui::EndTable();
 			}
@@ -124,50 +131,81 @@ void RenderMainUI()
 		}
 	}
 	 
-	auto BSize = ImGui::GetContentRegionAvail();
+    static xr_string inputError;
+    const bool compileAI = gCompilerMode.AI && gCompilerMode.AI_BuildLevel;
+    const bool buildSpawn = gCompilerMode.AI && gCompilerMode.AI_BuildSpawn;
+    const bool hasSelection = std::any_of(gCompilerMode.Files.begin(), gCompilerMode.Files.end(),
+        [](const LevelFileData& file) { return file.Select; });
+    ImGui::BeginDisabled(!hasSelection || !(gCompilerMode.LC || compileAI || buildSpawn || gCompilerMode.DO));
+    const bool run = ImGui::Button("Run Compiler", {ImGui::GetContentRegionAvail().x, 32});
+    ImGui::EndDisabled();
+    if (run)
+    {
+        inputError.clear();
+        const xr_string output = gCompilerMode.AI_spawn_name;
+        size_t spawnListLength = 0;
+        if (buildSpawn && (output.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") != xr_string::npos))
+            inputError = "Use a spawn name without extension: letters, digits, underscore or dash.";
+        xr_vector<xr_string> spawnLocations;
+        if (buildSpawn && inputError.empty())
+        {
+            string_path configPath;
+            FS.update_path(configPath, "$game_config$", "game.ltx");
+            if (!FS.exist(configPath)) inputError = "Missing configs/game.ltx.";
+            else
+            {
+                CInifile config(configPath);
+                if (!config.section_exist("levels")) inputError = "Missing [levels] in game.ltx.";
+                else
+                {
+                    LPCSTR section, value;
+                    for (u32 i = 0; config.r_line("levels", i, &section, &value); ++i)
+                        if (config.section_exist(section) && config.line_exist(section, "name") &&
+                            config.line_exist(section, "id") && config.line_exist(section, "offset"))
+                            spawnLocations.emplace_back(config.r_string(section, "name"));
+                }
+            }
+            if (gCompilerMode.AI_StartActor[0] && !std::any_of(gCompilerMode.Files.begin(), gCompilerMode.Files.end(),
+                [](const LevelFileData& file) { return file.Select &&
+                    _stricmp(file.Name.c_str(), gCompilerMode.AI_StartActor) == 0; }))
+                inputError = "The actor start location must be selected.";
+        }
+        for (const auto& file : gCompilerMode.Files)
+        {
+            if (!file.Select || !inputError.empty()) continue;
+            const auto require = [&](const char* filename) {
+                const xr_string relative = file.Name + "\\" + filename;
+                if (!FS.exist("$game_levels$", relative.c_str()) && inputError.empty())
+                    inputError = "Missing " + relative + ". Export or compile the level first.";
+            };
+            if (gCompilerMode.LC || compileAI || gCompilerMode.DO) require("build.prj");
+            if (compileAI) require("build.aimap");
+            if (gCompilerMode.DO) require("build.details");
+            if (buildSpawn)
+            {
+                if (!std::any_of(spawnLocations.begin(), spawnLocations.end(), [&](const xr_string& name) {
+                    return _stricmp(file.Name.c_str(), name.c_str()) == 0;
+                })) inputError = file.Name + " is not registered in game.ltx [levels].";
+                spawnListLength += file.Name.size() + 1;
+                if (spawnListLength >= sizeof(string4096) || file.Name.find(',') != xr_string::npos)
+                    inputError = "The selected spawn level list is too long or contains a comma in a level name.";
+                require("level.spawn");
+                require("level.game");
+                if (!compileAI) require("level.ai");
+            }
+        }
+        if (inputError.empty())
+        {
+            GetIterationData().clear();
+            for (const auto& file : gCompilerMode.Files)
+                if (file.Select) Msg("Level for building: %s", file.Name.c_str());
+            ShowMainUI = false;
+            extern void StartCompile();
+            StartCompile();
+        }
+    }
+    if (!inputError.empty()) ImGui::TextWrapped("%s", inputError.c_str());
 
-	if (ImGui::Button("Run Compiler", { BSize.x, 50 }))
-	{
-		GetIterationData().clear();
-
-		bool isReady = false;
-		if (gCompilerMode.LC || gCompilerMode.DO)
-		{
-			isReady = true;
-		}
-
-		if (gCompilerMode.AI)
-		{
-
-			if (gCompilerMode.AI_BuildLevel)
-			{
-				isReady = true;
-			}
-
-			if (gCompilerMode.AI_BuildSpawn)
-			{
-				isReady = true;
-			}
-		}
-
-		if (isReady)
-		{
-			for (auto& FILE : gCompilerMode.Files)
-			{
-				if (FILE.Select)
-				{
-					Msg("Level For Building : %s", FILE.Name);
-					break;
-				}
-			}
-
-			ShowMainUI = false;
-			extern void StartCompile();
-			StartCompile();
-		}
-
-	}
-	 
 	if (true)
 	{
 		ImGui::Separator();
@@ -278,7 +316,7 @@ void DrawLCConfig()
 	//if (ImGui::BeginChild("LC", { 200, 415 }, ImGuiChildFlags_Border, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings))
 	{
 		ImGui::PushID("xrLC");
-		ImGui::Checkbox("Lighting Compiler", &gCompilerMode.LC);
+		ImGui::Checkbox("Geometry & light", &gCompilerMode.LC);
 		ImGui::Separator();
 
 		ImGui::BeginDisabled(!gCompilerMode.LC);
@@ -330,12 +368,10 @@ void DrawLCConfig()
 void DrawDOConfig()
 {
 	ImGui::PushID("xrDO");
-	ImGui::Checkbox("Details Compiler", &gCompilerMode.DO);
+	ImGui::Checkbox("Grass / details (xrDO)", &gCompilerMode.DO);
 	ImGui::Separator();
 
-	ImGui::BeginDisabled(!gCompilerMode.DO);
-	ImGui::Checkbox("No Sun", &gCompilerMode.LC_NoSun);
-	ImGui::EndDisabled();
+	ImGui::TextWrapped("Uses exported build.details.");
 
 	ImGui::PopID();
 }
@@ -350,7 +386,7 @@ void DrawAIConfig()
 
 			ImGui::Separator();
 
-			ImGui::Checkbox("AI Compiler ai.level", &gCompilerMode.AI_BuildLevel);
+			ImGui::Checkbox("Build AI map", &gCompilerMode.AI_BuildLevel);
 		 
 				ImGui::BeginDisabled(!gCompilerMode.AI_BuildLevel);
 
@@ -363,12 +399,12 @@ void DrawAIConfig()
 		
 			ImGui::Separator();
 
-			ImGui::Checkbox("AI Compiler all.spawn", &gCompilerMode.AI_BuildSpawn);
+			ImGui::Checkbox("Build selected spawn", &gCompilerMode.AI_BuildSpawn);
 				ImGui::BeginDisabled(!gCompilerMode.AI_BuildSpawn);
 				
 				ImGui::Checkbox("No Separator Check", &gCompilerMode.AI_NoSeparatorCheck);
 
-				ImGui::Text("Name all.spawn :");
+				ImGui::Text("Output name (no .spawn):");
 				ImGui::InputText("#1", gCompilerMode.AI_spawn_name, sizeof(gCompilerMode.AI_spawn_name));
 				ImGui::Text("Name level start:");
 				ImGui::InputText("#2", gCompilerMode.AI_StartActor, sizeof(gCompilerMode.AI_StartActor));

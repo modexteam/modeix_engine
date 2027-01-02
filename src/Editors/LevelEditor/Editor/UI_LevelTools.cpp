@@ -778,6 +778,26 @@ void CLevelTool::RunXrDO()
 		return;
 	}
 }
+void CLevelTool::RunLocationCompiler()
+{
+    if (IsGameRunning() || IsCompilerRunning()) return;
+
+    const auto executable = (Platform::GetBinaryFolderPath() / "xrLevelBuilder.exe").string();
+    string_path root;
+    FS.update_path(root, "$fs_root$", "");
+    string4096 command;
+    xr_sprintf(command, "\"%s\" -select_locations", executable.c_str());
+    STARTUPINFOA startup{};
+    startup.cb = sizeof(startup);
+    m_CompilerProcess = {};
+    if (!CreateProcessA(executable.c_str(), command, nullptr, nullptr, FALSE, 0,
+        nullptr, root, &startup, &m_CompilerProcess))
+    {
+        const DWORD error = GetLastError();
+        ELog.DlgMsg(mtError, mbOK, "Cannot start xrLevelBuilder.exe (Windows error %lu).", error);
+    }
+}
+
 void CLevelTool::RunXrAI_Spawn(bool current_level)
 {
 	if (m_CompilerProcess.hProcess)

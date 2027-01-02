@@ -93,16 +93,14 @@ void StartupAI()
 			Levels += Name;
 		}
 
-		string512 name = {};
-		strcpy(name, Levels.data());
-		if (xr_strlen(name))
-			name[xr_strlen(name)] = 0;
+        // The core compiler takes a bounded 4096-byte comma-separated list.
+        R_ASSERT2(!Levels.empty() && Levels.size() < sizeof(string4096), "Invalid selected spawn level list");
 
 		xr_string output = gCompilerMode.AI_spawn_name;
 
 		if (output.empty())
 		{
-			output = "new";
+			output = "selected_spawn";
 		}
 
 		char* start_level = gCompilerMode.AI_StartActor;
@@ -112,7 +110,7 @@ void StartupAI()
 		}
 
 		clear_temp_folder();
-		CGameSpawnConstructor* BuilderSpawn = new CGameSpawnConstructor(name, output.data(), start_level, gCompilerMode.AI_NoSeparatorCheck);
+		CGameSpawnConstructor builder(Levels.c_str(), output.c_str(), start_level, gCompilerMode.AI_NoSeparatorCheck);
 	}
 	
 }

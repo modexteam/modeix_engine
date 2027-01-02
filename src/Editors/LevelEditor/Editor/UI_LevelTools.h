@@ -149,6 +149,7 @@ public:
 	void RunXrLC();
 	void RunXrDO();
 	void RunXrAI_Spawn(bool current_level);
+    void RunLocationCompiler();
 	void RunXrAI_AIMap(bool draw);
 	void RunXrAI_Verify();
 	bool IsCompilerRunning();

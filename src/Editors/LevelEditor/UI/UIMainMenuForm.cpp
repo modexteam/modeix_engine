@@ -222,6 +222,9 @@ void UIMainMenuForm::Draw()
 				}
 				if (ImGui::BeginMenu("Spawn"))
 				{
+                    if (ImGui::MenuItem("Select locations"))
+                        LTools->RunLocationCompiler();
+                    ImGui::Separator();
 					if (ImGui::MenuItem("Only current level", ""))
 					{
 						LTools->RunXrAI_Spawn(true);
