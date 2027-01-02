@@ -1,6 +1,7 @@
 #include <imgui.h>
 
 #include "../../xrCore/xrCore.h"
+#include "../../xrCore/SdkUiLanguage.h"
 #include "CompilersUI.h"
 #include "cl_log.h"
 #include <timeapi.h>
@@ -63,10 +64,11 @@ static void DrawOptions()
     {
         if (ImGui::BeginTabItem(Tr("Language###language", "Язык###language")))
         {
-            ImGui::RadioButton("English", &gCompilerAppearance.language, 0);
+            bool changed = ImGui::RadioButton("English", &gCompilerAppearance.language, 0);
             ImGui::BeginDisabled(!gCompilerAppearance.cyrillicFont);
-            ImGui::RadioButton("Русский", &gCompilerAppearance.language, 1);
+            changed |= ImGui::RadioButton("Русский", &gCompilerAppearance.language, 1);
             ImGui::EndDisabled();
+            if (changed) ModeIX::WriteSdkLanguage(gCompilerAppearance.language);
             if (!gCompilerAppearance.cyrillicFont)
                 ImGui::TextUnformatted("Russian requires the Windows Segoe UI font.");
             ImGui::EndTabItem();

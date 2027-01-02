@@ -16,7 +16,8 @@ on:
       - 'doc/modeix-sdk.rus.md'
       - 'src/utils/xrLC/**'
       - 'src/utils/xrForms/**'
-      - 'src/Editors/LevelEditor/**'
+      - 'src/Editors/**'
+      - 'src/xrCore/SdkUiLanguage.h'
 
 permissions:
   contents: read

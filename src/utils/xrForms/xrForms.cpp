@@ -1,4 +1,5 @@
 #include "../../xrCore/xrCore.h"
+#include "../../xrCore/SdkUiLanguage.h"
 #include "../../xrCore/FormatParsers/json/JsonSerialize.h"
 #include "cl_log.h"
 #include "CompilersUI.h"
@@ -299,6 +300,7 @@ int APIENTRY WinMain
 
 	CJsonSerializer Serializer("xrlevelbuilder.json");
     Serializer.Read("UI_Language", gCompilerAppearance.language);
+    gCompilerAppearance.language = ModeIX::ReadSdkLanguage(gCompilerAppearance.language);
     Serializer.Read("UI_Theme", gCompilerAppearance.theme);
     Serializer.Read("UI_CustomAccent", gCompilerAppearance.customAccent);
     Serializer.Read("UI_AccentR", gCompilerAppearance.accent[0]);

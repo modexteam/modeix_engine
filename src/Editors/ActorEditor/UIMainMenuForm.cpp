@@ -14,14 +14,14 @@ void UIMainMenuForm::Draw()
 {
 	if (IXBeginMainMenuBar())
 	{
-		if (ImGui::BeginMenu("File"))
+		if (ImGui::BeginMenu(SdkTr("File")))
 		{
-			if (ImGui::MenuItem("Clear", "")) { ExecCommand(COMMAND_CLEAR); }
-			if (ImGui::MenuItem("Load", "")) { ExecCommand(COMMAND_LOAD); }
-			if (ImGui::MenuItem("Save", "")) { ExecCommand(COMMAND_SAVE, xr_string(ATools->m_LastFileName.c_str()), 0); }
-			if (ImGui::MenuItem("Save as ...", "")) { ExecCommand(COMMAND_SAVE,0, 1); }
+			if (ImGui::MenuItem(SdkTr("Clear"), "")) { ExecCommand(COMMAND_CLEAR); }
+			if (ImGui::MenuItem(SdkTr("Load"), "")) { ExecCommand(COMMAND_LOAD); }
+			if (ImGui::MenuItem(SdkTr("Save"), "")) { ExecCommand(COMMAND_SAVE, xr_string(ATools->m_LastFileName.c_str()), 0); }
+			if (ImGui::MenuItem(SdkTr("Save as ..."), "")) { ExecCommand(COMMAND_SAVE,0, 1); }
 			ImGui::Separator();
-			if (ImGui::BeginMenu("Open Recent", "")) 
+			if (ImGui::BeginMenu(SdkTr("Open Recent"), ""))
 			{
 				for (auto& str : EPrefs->scene_recent_list)
 				{
@@ -30,62 +30,63 @@ void UIMainMenuForm::Draw()
 				ImGui::EndMenu();
 			}
 			ImGui::Separator();
-			if (ImGui::MenuItem("Import...", "")) { ExecCommand(COMMAND_IMPORT); }
+			if (ImGui::MenuItem(SdkTr("Import..."), "")) { ExecCommand(COMMAND_IMPORT); }
 			ImGui::Separator();
-			if (ImGui::MenuItem("Optimize Motions", "")) { ExecCommand(COMMAND_OPTIMIZE_MOTIONS); }
+			if (ImGui::MenuItem(SdkTr("Optimize Motions"), "")) { ExecCommand(COMMAND_OPTIMIZE_MOTIONS); }
 			ImGui::Separator();
-			if (ImGui::MenuItem("Batch Convert...", "")) { ExecCommand(COMMAND_BATCH_CONVERT); }
+			if (ImGui::MenuItem(SdkTr("Batch Convert..."), "")) { ExecCommand(COMMAND_BATCH_CONVERT); }
 			ImGui::Separator();
-			if (ImGui::BeginMenu("Export"))
+			if (ImGui::BeginMenu(SdkTr("Export")))
 			{
-				if (ImGui::MenuItem("Export OGF...", "")) { ExecCommand(COMMAND_EXPORT_OGF); }
-				if (ImGui::MenuItem("Export OMF...", "")) { ExecCommand(COMMAND_EXPORT_OMF); }
-				if (ImGui::MenuItem("Export OBJ...", "")) { ExecCommand(COMMAND_EXPORT_OBJ); }
-				if (ImGui::MenuItem("Export DM...", "")) { ExecCommand(COMMAND_EXPORT_DM); }
-				if (ImGui::MenuItem("Export C++...", "")) { ExecCommand(COMMAND_EXPORT_CPP); }
+				if (ImGui::MenuItem(SdkTr("Export OGF..."), "")) { ExecCommand(COMMAND_EXPORT_OGF); }
+				if (ImGui::MenuItem(SdkTr("Export OMF..."), "")) { ExecCommand(COMMAND_EXPORT_OMF); }
+				if (ImGui::MenuItem(SdkTr("Export OBJ..."), "")) { ExecCommand(COMMAND_EXPORT_OBJ); }
+				if (ImGui::MenuItem(SdkTr("Export DM..."), "")) { ExecCommand(COMMAND_EXPORT_DM); }
+				if (ImGui::MenuItem(SdkTr("Export C++..."), "")) { ExecCommand(COMMAND_EXPORT_CPP); }
 				ImGui::EndMenu();
 			}
 			ImGui::Separator();
-			if (ImGui::MenuItem("Quit", "Alt+F4")) { ExecCommand(COMMAND_QUIT); }
+			if (ImGui::MenuItem(SdkTr("Quit"), "Alt+F4")) { ExecCommand(COMMAND_QUIT); }
 			ImGui::EndMenu();
 		}
-		if (ImGui::BeginMenu("Preview Object"))
+		if (ImGui::BeginMenu(SdkTr("Preview Object")))
 		{
-			if (ImGui::MenuItem("Custom...","")) { ExecCommand(COMMAND_SELECT_PREVIEW_OBJ, false); }
-			if (ImGui::MenuItem("Clear", "")) { ExecCommand(COMMAND_SELECT_PREVIEW_OBJ, true); }
+			if (ImGui::MenuItem(SdkTr("Custom..."),"")) { ExecCommand(COMMAND_SELECT_PREVIEW_OBJ, false); }
+			if (ImGui::MenuItem(SdkTr("Clear"), "")) { ExecCommand(COMMAND_SELECT_PREVIEW_OBJ, true); }
 			ImGui::Separator();
-			if (ImGui::MenuItem("Preferences", "")) { ExecCommand(COMMAND_PREVIEW_OBJ_PREF); }
+			if (ImGui::MenuItem(SdkTr("Preferences"), "")) { ExecCommand(COMMAND_PREVIEW_OBJ_PREF); }
 			ImGui::EndMenu();
 		}
-		if (ImGui::BeginMenu("Editors"))
+		if (ImGui::BeginMenu(SdkTr("Editors")))
 		{
-			if (ImGui::BeginMenu("Image"))
+			if (ImGui::BeginMenu(SdkTr("Image")))
 			{
-				if (ImGui::MenuItem("Image Editor", "")) { ExecCommand(COMMAND_IMAGE_EDITOR); }
+				if (ImGui::MenuItem(SdkTr("Image Editor"), "")) { ExecCommand(COMMAND_IMAGE_EDITOR); }
 				ImGui::Separator();
-				if (ImGui::MenuItem("Synchronize Textures", "")) { ExecCommand(COMMAND_REFRESH_TEXTURES); }
-				if (ImGui::MenuItem("Check New Textures", "")) { ExecCommand(COMMAND_CHECK_TEXTURES); }
+				if (ImGui::MenuItem(SdkTr("Synchronize Textures"), "")) { ExecCommand(COMMAND_REFRESH_TEXTURES); }
+				if (ImGui::MenuItem(SdkTr("Check New Textures"), "")) { ExecCommand(COMMAND_CHECK_TEXTURES); }
 				ImGui::EndMenu();
 			}
-			if (ImGui::BeginMenu("Sounds"))
+			if (ImGui::BeginMenu(SdkTr("Sounds")))
 			{
-				if (ImGui::MenuItem("Sound Editor", "")) { ExecCommand(COMMAND_SOUND_EDITOR); }
+				if (ImGui::MenuItem(SdkTr("Sound Editor"), "")) { ExecCommand(COMMAND_SOUND_EDITOR); }
 				ImGui::Separator();
-				if (ImGui::MenuItem("Synchronize Sounds (Soft)", "")) { ExecCommand(COMMAND_SYNC_SOUNDS); }
-				if (ImGui::MenuItem("Synchronize Sounds (Hard)", "")) { ExecCommand(COMMAND_SYNC_SOUNDS_HARD); }
+				if (ImGui::MenuItem(SdkTr("Synchronize Sounds (Soft)"), "")) { ExecCommand(COMMAND_SYNC_SOUNDS); }
+				if (ImGui::MenuItem(SdkTr("Synchronize Sounds (Hard)"), "")) { ExecCommand(COMMAND_SYNC_SOUNDS_HARD); }
 				ImGui::EndMenu();
 			}
-			if (ImGui::MenuItem("Light Anim Editor", "")) { ExecCommand(COMMAND_LIGHTANIM_EDITOR); }
-			if (ImGui::MenuItem("Minimap Editor", "")) { ExecCommand(COMMAND_MINIMAP_EDITOR); }
+			if (ImGui::MenuItem(SdkTr("Light Anim Editor"), "")) { ExecCommand(COMMAND_LIGHTANIM_EDITOR); }
+			if (ImGui::MenuItem(SdkTr("Minimap Editor"), "")) { ExecCommand(COMMAND_MINIMAP_EDITOR); }
 			ImGui::EndMenu();
 		}
 
 	   
-		if (ImGui::BeginMenu("Options"))
+		if (ImGui::BeginMenu(SdkTr("Options")))
 		{
-			if (ImGui::BeginMenu("Render"))
+            DrawSdkOptions();
+			if (ImGui::BeginMenu(SdkTr("Render")))
 			{
-				if (ImGui::BeginMenu("Quality"))
+				if (ImGui::BeginMenu(SdkTr("Quality")))
 				{
 					static bool selected[4] = { false,false,true,false };
 					if (ImGui::MenuItem("25%", "", &selected[0]))
@@ -114,35 +115,35 @@ void UIMainMenuForm::Draw()
 					}
 					ImGui::EndMenu();
 				}
-				if (ImGui::BeginMenu("Fill Mode"))
+				if (ImGui::BeginMenu(SdkTr("Fill Mode")))
 				{
 					bool selected[3] = { EDevice->dwFillMode == D3DFILL_POINT,EDevice->dwFillMode == D3DFILL_WIREFRAME,EDevice->dwFillMode == D3DFILL_SOLID };
-					if (ImGui::MenuItem("Point", "", &selected[0]))
+					if (ImGui::MenuItem(SdkTr("Point"), "", &selected[0]))
 					{
 						EDevice->dwFillMode = D3DFILL_POINT;
 						UI->RedrawScene();
 					}
-					if (ImGui::MenuItem("Wireframe", "", &selected[1]))
+					if (ImGui::MenuItem(SdkTr("Wireframe"), "", &selected[1]))
 					{
 						EDevice->dwFillMode = D3DFILL_WIREFRAME;
 						UI->RedrawScene();
 					}
-					if (ImGui::MenuItem("Solid", "", &selected[2]))
+					if (ImGui::MenuItem(SdkTr("Solid"), "", &selected[2]))
 					{
 						EDevice->dwFillMode = D3DFILL_SOLID;
 						UI->RedrawScene();
 					}
 					ImGui::EndMenu();
 				}
-				//if (ImGui::BeginMenu("Shader Mode"))
+				//if (ImGui::BeginMenu(SdkTr("Shader Mode")))
 				//{
 				//	bool selected[2] = { EDevice->dwShadeMode == D3DSHADE_FLAT,EDevice->dwShadeMode == D3DSHADE_GOURAUD };
-				//	if (ImGui::MenuItem("Flat", "", &selected[0]))
+				//	if (ImGui::MenuItem(SdkTr("Flat"), "", &selected[0]))
 				//	{
 				//		EDevice->dwShadeMode = D3DSHADE_FLAT;
 				//		UI->RedrawScene();
 				//	}
-				//	if (ImGui::MenuItem("Gouraud", "", &selected[1]))
+				//	if (ImGui::MenuItem(SdkTr("Gouraud"), "", &selected[1]))
 				//	{
 				//		EDevice->dwShadeMode = D3DSHADE_GOURAUD;
 				//		UI->RedrawScene();
@@ -151,7 +152,7 @@ void UIMainMenuForm::Draw()
 				//}
 				{
 					bool selected = psDeviceFlags.test(rsEdgedFaces);
-					if (ImGui::MenuItem("Edged Faces", "", &selected))
+					if (ImGui::MenuItem(SdkTr("Edged Faces"), "", &selected))
 					{
 						psDeviceFlags.set(rsEdgedFaces, selected);
 						UI->RedrawScene();
@@ -169,7 +170,7 @@ void UIMainMenuForm::Draw()
 				//ImGui::Separator();
 				//{
 				//	bool selected = psDeviceFlags.test(rsFilterLinear);
-				//	if (ImGui::MenuItem("Filter Linear", "", &selected))
+				//	if (ImGui::MenuItem(SdkTr("Filter Linear"), "", &selected))
 				//	{
 				//		psDeviceFlags.set(rsFilterLinear, selected);
 				//		UI->RedrawScene();
@@ -177,7 +178,7 @@ void UIMainMenuForm::Draw()
 				//}
 				//{
 				//	bool selected = psDeviceFlags.test(rsRenderTextures);
-				//	if (ImGui::MenuItem("Textures", "", &selected))
+				//	if (ImGui::MenuItem(SdkTr("Textures"), "", &selected))
 				//	{
 				//		psDeviceFlags.set(rsRenderTextures, selected);
 				//		UI->RedrawScene();
@@ -188,7 +189,7 @@ void UIMainMenuForm::Draw()
 			ImGui::Separator();
 			{
 				bool selected = psDeviceFlags.test(rsDrawSafeRect);
-				if (ImGui::MenuItem("Draw Safe Rect", "", &selected))
+				if (ImGui::MenuItem(SdkTr("Draw Safe Rect"), "", &selected))
 				{
 					psDeviceFlags.set(rsDrawSafeRect, selected);
 					UI->RedrawScene();
@@ -196,18 +197,18 @@ void UIMainMenuForm::Draw()
 			}
 			{
 				bool selected = psDeviceFlags.test(rsDrawGrid);
-				if (ImGui::MenuItem("Draw Grid", "", &selected))
+				if (ImGui::MenuItem(SdkTr("Draw Grid"), "", &selected))
 				{
 					psDeviceFlags.set(rsDrawGrid, selected);
 					UI->RedrawScene();
 				}
 			}
 			{
-				if (ImGui::BeginMenu("Coordinate Axes"))
+				if (ImGui::BeginMenu(SdkTr("Coordinate Axes")))
 				{
 					bool disabled = psDeviceFlags.test(rsDisableAxisCube);
 
-					if (ImGui::MenuItem("None", "", &disabled))
+					if (ImGui::MenuItem(SdkTr("None"), "", &disabled))
 					{
 						psDeviceFlags.set(rsDisableAxisCube, disabled);
 					}
@@ -219,11 +220,11 @@ void UIMainMenuForm::Draw()
 
 					(!psDeviceFlags.test(rsDrawAxis) ? selected_c : selected_a) = true;
 
-					if (ImGui::MenuItem("Axis", "", &selected_a))
+					if (ImGui::MenuItem(SdkTr("Axis"), "", &selected_a))
 					{
 						psDeviceFlags.set(rsDrawAxis, true);
 					}
-					if (ImGui::MenuItem("Cube", "", &selected_c))
+					if (ImGui::MenuItem(SdkTr("Cube"), "", &selected_c))
 					{
 						psDeviceFlags.set(rsDrawAxis, false);
 					}
@@ -235,7 +236,7 @@ void UIMainMenuForm::Draw()
 			ImGui::Separator();
 			{
 				bool selected = psDeviceFlags.test(rsFog);
-				if (ImGui::MenuItem("Fog", "", &selected))
+				if (ImGui::MenuItem(SdkTr("Fog"), "", &selected))
 				{
 					psDeviceFlags.set(rsFog, selected);
 					UI->RedrawScene();
@@ -243,14 +244,14 @@ void UIMainMenuForm::Draw()
 			}
 			{
 				bool selected = psDeviceFlags.test(rsMuteSounds);
-				if (ImGui::MenuItem("Mute Sounds", "", &selected))
+				if (ImGui::MenuItem(SdkTr("Mute Sounds"), "", &selected))
 				{
 					psDeviceFlags.set(rsMuteSounds, selected);
 				}
 			}
 			{
 				bool selected = psDeviceFlags.test(rsRenderRealTime);
-				if (ImGui::MenuItem("Real Time", "", &selected))
+				if (ImGui::MenuItem(SdkTr("Real Time"), "", &selected))
 				{
 					psDeviceFlags.set(rsRenderRealTime, selected);
 				}
@@ -258,31 +259,31 @@ void UIMainMenuForm::Draw()
 			ImGui::Separator();
 			{
 				bool selected = psDeviceFlags.test(rsStatistic);
-				if (ImGui::MenuItem("Stats", "", &selected)) { psDeviceFlags.set(rsStatistic, selected);  UI->RedrawScene(); }
+				if (ImGui::MenuItem(SdkTr("Stats"), "", &selected)) { psDeviceFlags.set(rsStatistic, selected);  UI->RedrawScene(); }
 
 			}
 			ImGui::Separator();
-			if (ImGui::MenuItem("Preferences", "")) { ExecCommand(COMMAND_EDITOR_PREF); }
+			if (ImGui::MenuItem(SdkTr("Preferences"), "")) { ExecCommand(COMMAND_EDITOR_PREF); }
 			ImGui::EndMenu();
 		}
-		if (ImGui::BeginMenu("Windows"))
+		if (ImGui::BeginMenu(SdkTr("Windows")))
 		{
 			{
 				bool selected = AllowLogCommands();
 				auto &PPE = CMainPPE::Instance();
-				if (ImGui::MenuItem("Log", "", &selected)) 
+				if (ImGui::MenuItem(SdkTr("Log"), "", &selected))
 				{ 
 					ExecCommand(COMMAND_LOG_COMMANDS); 
 				}
 
-				if (ImGui::MenuItem("Post Process", nullptr)) 
+				if (ImGui::MenuItem(SdkTr("Post Process"), nullptr))
 				{
 					PPE.OpenState() = true;
 				}
 
 				CUIThemeManager& ThemeInstance = CUIThemeManager::Get();
 				bool selected2 = !ThemeInstance.IsClosed();
-				if (ImGui::MenuItem("Theme", "", &selected2))
+				if (ImGui::MenuItem(SdkTr("Theme"), "", &selected2))
 				{
 					if (selected2)
 					{

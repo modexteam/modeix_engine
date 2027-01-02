@@ -84,6 +84,21 @@ void XrUIManager::Initialize(HWND hWnd, IDirect3DDevice9* device, const char* in
 		ImCurrentFont = OldFont;
 	}
 
+    // Keep a Cyrillic base font even when a minimal SDK overlay has no editor fonts.
+    if (FontsStorage.empty())
+    {
+        char windowsPath[MAX_PATH]{};
+        const auto length = GetWindowsDirectoryA(windowsPath, MAX_PATH);
+        if (length && length < MAX_PATH)
+        {
+            const auto path = (std::filesystem::path(windowsPath) / "Fonts" / "segoeui.ttf").string();
+            std::error_code error;
+            if (std::filesystem::is_regular_file(path, error))
+                io.FontDefault = io.Fonts->AddFontFromFileTTF(Platform::ANSI_TO_UTF8(path.c_str()).c_str(),
+                    m_ScaleDpi * 14.f, nullptr, io.Fonts->GetGlyphRangesCyrillic());
+        }
+        if (!io.FontDefault) io.FontDefault = io.Fonts->AddFontDefault();
+    }
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 	io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 

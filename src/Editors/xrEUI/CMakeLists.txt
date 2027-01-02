@@ -22,6 +22,9 @@ list(FILTER EUI_SRC_FILES EXCLUDE REGEX "cl_raypick.cpp$")
 
 # xrEUI project
 add_library(xrEUI SHARED ${EUI_SRC_FILES})
+if(MSVC)
+    set_source_files_properties(xrUITheme.cpp PROPERTIES COMPILE_OPTIONS /utf-8)
+endif()
 target_include_directories(xrEUI PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_precompile_headers(xrEUI PRIVATE "stdafx.h")
 

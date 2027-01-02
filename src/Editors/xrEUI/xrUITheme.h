@@ -1,5 +1,8 @@
 #pragma once
 
+XREUI_API const char* SdkTr(const char* label);
+XREUI_API void DrawSdkOptions();
+
 class XREUI_API CUIThemeManager :
 	public IEditorWnd
 {

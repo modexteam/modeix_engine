@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "xrUITheme.h"
 #include "imgui_user.h"
+#include "../../xrCore/SdkUiLanguage.h"
 
 #define _game_fonts_ "$game_fonts$"
 
@@ -10,6 +11,215 @@ using json = nlohmann::json;
 
 void LoadImGuiFont(const char* Font);
 extern xr_string ImCurrentFont;
+
+namespace
+{
+    int sdkLanguage = 0;
+}
+
+const char* SdkTr(const char* label)
+{
+    if (sdkLanguage != 1) return label;
+    static const struct { const char* english; const char* russian; } strings[] = {
+        {"Options", "Настройки"},
+        {"Language", "Язык"},
+        {"Theme", "Тема"},
+        {"File", "Файл"},
+        {"Scene", "Сцена"},
+        {"Compile", "Сборка"},
+        {"Make", "Подготовка"},
+        {"Windows", "Окна"},
+        {"Objects", "Объекты"},
+        {"Images", "Изображения"},
+        {"Image", "Изображение"},
+        {"Sounds", "Звуки"},
+        {"Help", "Справка"},
+        {"Plugins", "Плагины"},
+        {"Editors", "Редакторы"},
+        {"Preview Object", "Объект предпросмотра"},
+        {"Export", "Экспорт"},
+        {"New", "Создать"},
+        {"Open", "Открыть"},
+        {"Open Recent", "Недавние файлы"},
+        {"Save", "Сохранить"},
+        {"Save As", "Сохранить как"},
+        {"Save As...", "Сохранить как…"},
+        {"Exit", "Выход"},
+        {"Preferences", "Параметры"},
+        {"Render", "Отрисовка"},
+        {"Quality", "Качество"},
+        {"Fill Mode", "Режим заливки"},
+        {"Shader Mode", "Режим шейдеров"},
+        {"Environment", "Окружение"},
+        {"Coordinate Axes", "Оси координат"},
+        {"Validate##list", "Проверить##list"},
+        {"Geometry & Light", "Геометрия и свет"},
+        {"Detail Object Light", "Свет травы и деталей"},
+        {"AI-Map", "AI-сетка"},
+        {"Spawn", "Спавн"},
+        {"Only current level", "Только текущая карта"},
+        {"All levels", "Все карты"},
+        {"Select locations", "Выбрать локации"},
+        {"Make All", "Подготовить всё"},
+        {"Make Game", "Экспортировать игровые данные"},
+        {"Make Details", "Подготовить траву и детали"},
+        {"Make Puddles", "Подготовить лужи"},
+        {"Make Hom", "Подготовить HOM"},
+        {"Make SOM", "Подготовить SOM"},
+        {"Make AI-Map (25 bit)", "Подготовить AI-сетку (25 бит)"},
+        {"Make AI-Map (Legacy)", "Подготовить AI-сетку (старая)"},
+        {"High", "Высокое"},
+        {"Low", "Низкое"},
+        {"Verify", "Проверить"},
+        {"Mode-IX", "Mode-IX"},
+        {"Dark", "Тёмная"},
+        {"Light", "Светлая"},
+        {"Classic", "Классическая"},
+        {"Customize...", "Настроить…"},
+        {"Theme Editor", "Редактор темы"},
+        {"Main Colors", "Основные цвета"},
+        {"Text Colors", "Цвета текста"},
+        {"Frames & Borders", "Рамки и границы"},
+        {"Buttons", "Кнопки"},
+        {"Headers", "Заголовки"},
+        {"Window Titles", "Заголовки окон"},
+        {"Scrollbars", "Полосы прокрутки"},
+        {"Sliders", "Ползунки"},
+        {"Checkboxes & Radio", "Флажки и переключатели"},
+        {"Separators", "Разделители"},
+        {"Resize Grips", "Маркеры размера"},
+        {"Tables", "Таблицы"},
+        {"Other", "Прочее"},
+        {"Paddings", "Отступы"},
+        {"Default", "По умолчанию"},
+        {"Save to...", "Экспорт…"},
+        {"Load from...", "Импорт…"},
+        {"About...", "О программе…"},
+        {"Axis", "Оси"},
+        {"Batch Convert...", "Пакетная конвертация…"},
+        {"Cheack New Textures", "Проверить новые текстуры"},
+        {"Check New Textures", "Проверить новые текстуры"},
+        {"Clear", "Очистить"},
+        {"Clear Debug Draw", "Очистить отладочную отрисовку"},
+        {"Clear Error List", "Очистить список ошибок"},
+        {"Clear List", "Очистить список"},
+        {"Clip Editor", "Редактор клипов"},
+        {"Compact", "Упаковать"},
+        {"Cube", "Куб"},
+        {"Custom...", "Настроить…"},
+        {"Draw Grid", "Показывать сетку"},
+        {"Draw Safe Rect", "Безопасная область кадра"},
+        {"Edged Faces", "Показывать рёбра"},
+        {"Edit minimap", "Редактировать мини-карту"},
+        {"Export C++...", "Экспорт C++…"},
+        {"Export DM...", "Экспорт DM…"},
+        {"Export Error List", "Экспорт списка ошибок"},
+        {"Export OBJ...", "Экспорт OBJ…"},
+        {"Export OGF...", "Экспорт OGF…"},
+        {"Export OMF...", "Экспорт OMF…"},
+        {"Export as archive", "Экспорт в архив"},
+        {"Export entire Scene as Obj", "Экспорт сцены в OBJ"},
+        {"Export selection as Obj", "Экспорт выбранного в OBJ"},
+        {"Filter Linear", "Линейный фильтр"},
+        {"Flat", "Плоское затенение"},
+        {"Fog", "Туман"},
+        {"Gouraud", "Затенение Гуро"},
+        {"Highlight Texture", "Подсветить текстуру"},
+        {"Image Editor", "Редактор изображений"},
+        {"Import Error List", "Импорт списка ошибок"},
+        {"Import xrAI Error List", "Импорт ошибок xrAI"},
+        {"Import...", "Импорт…"},
+        {"Library Editor", "Редактор библиотеки"},
+        {"Light Anim Editor", "Анимация освещения"},
+        {"Load", "Загрузить"},
+        {"Load .xr", "Загрузить .xr"},
+        {"Log", "Журнал"},
+        {"Macro Editor", "Редактор макросов"},
+        {"Minimap Editor", "Редактор мини-карты"},
+        {"Multi Rename", "Пакетное переименование"},
+        {"Multi Replace", "Пакетная замена"},
+        {"Mute Sounds", "Выключить звук"},
+        {"None", "Нет"},
+        {"Object List", "Список объектов"},
+        {"Objects Tools", "Инструменты объектов"},
+        {"Open Selection", "Открыть выбранное"},
+        {"Optimize Motions", "Оптимизировать анимации"},
+        {"Point", "Точки"},
+        {"Post Process", "Постобработка"},
+        {"Properties", "Свойства"},
+        {"Quit", "Выход"},
+        {"Real Time", "В реальном времени"},
+        {"Refresh Environment Geometry", "Обновить геометрию окружения"},
+        {"Refresh Environment Library", "Обновить библиотеку окружения"},
+        {"Reinit", "Переинициализировать"},
+        {"Reload", "Перезагрузить"},
+        {"Reload Textures", "Перезагрузить текстуры"},
+        {"Save .xr", "Сохранить .xr"},
+        {"Save As ...", "Сохранить как…"},
+        {"Save as ...", "Сохранить как…"},
+        {"Save Selection", "Сохранить выбранное"},
+        {"Snap List", "Список привязок"},
+        {"Solid", "Сплошное"},
+        {"Sound Editor", "Редактор звука"},
+        {"Stats", "Статистика"},
+        {"Summary Info", "Сводка"},
+        {"Sync THM", "Синхронизировать THM"},
+        {"Synchronize Sounds (Hard)", "Полная синхронизация звука"},
+        {"Synchronize Sounds (Soft)", "Быстрая синхронизация звука"},
+        {"Synchronize Textures", "Синхронизировать текстуры"},
+        {"Textures", "Текстуры"},
+        {"Validate", "Проверить"},
+        {"Wiki", "Вики"},
+        {"Wireframe", "Каркас"},
+        {"World Properties", "Свойства мира"},
+    };
+    for (const auto& item : strings)
+        if (xr_strcmp(item.english, label) == 0) return item.russian;
+    return label;
+}
+
+void DrawSdkOptions()
+{
+    if (ImGui::BeginMenu(SdkTr("Language")))
+    {
+        if (ImGui::MenuItem("English", nullptr, sdkLanguage == 0))
+        {
+            sdkLanguage = 0;
+            ModeIX::WriteSdkLanguage(sdkLanguage);
+        }
+        if (ImGui::MenuItem("Русский", nullptr, sdkLanguage == 1))
+        {
+            sdkLanguage = 1;
+            ModeIX::WriteSdkLanguage(sdkLanguage);
+        }
+        ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu(SdkTr("Theme")))
+    {
+        auto& theme = CUIThemeManager::Get();
+        const char* presets[] = {"Mode-IX", "Dark", "Light", "Classic"};
+        for (unsigned i = 0; i != 4; ++i)
+        {
+            if (!ImGui::MenuItem(SdkTr(presets[i]))) continue;
+            if (i == 2) ImGui::StyleColorsLight();
+            else if (i == 3) ImGui::StyleColorsClassic();
+            else
+            {
+                ImGui::StyleColorsDark();
+                if (i == 0) XRay::ImGui::MakeEditorTheme();
+            }
+            theme.log_color_default = ImGui::GetStyleColorVec4(ImGuiCol_Text);
+            theme.log_color_error = i == 2 ? ImVec4(.65f, .1f, .12f, 1.f) : ImVec4(1.f, .4f, .4f, 1.f);
+            theme.log_color_warning = i == 2 ? ImVec4(.48f, .31f, .02f, 1.f) : ImVec4(1.f, .9f, .3f, 1.f);
+            theme.log_color_debug = ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
+            theme.Save();
+        }
+        ImGui::Separator();
+        if (ImGui::MenuItem(SdkTr("Customize..."))) theme.Show(true);
+        ImGui::EndMenu();
+    }
+    ImGui::Separator();
+}
 
 CUIThemeManager::CUIThemeManager()
 {
@@ -28,7 +238,8 @@ void CUIThemeManager::Draw()
 	if (!bOpen)
 		return;
 
-	if (ImGui::Begin("Theme Editor", &bOpen))
+	const xr_string title = xr_string(SdkTr("Theme Editor")) + "###Theme Editor";
+	if (ImGui::Begin(title.c_str(), &bOpen))
 	{
 		IsDocked = ImGui::IsWindowDocked();
 		IsFocused = ImGui::IsWindowFocused();
@@ -39,21 +250,21 @@ void CUIThemeManager::Draw()
 		ImGui::BeginChild("Theme", ImVec2(0, -ImGui::GetFrameHeightWithSpacing() - 10), true);
 		{
 			// Main Colors
-			ImGui::SeparatorText("Main Colors");
+			ImGui::SeparatorText(SdkTr("Main Colors"));
 			ImGui::ColorEdit4("Window Background", (float*)&colors[ImGuiCol_WindowBg]);
 			ImGui::ColorEdit4("Child Background", (float*)&colors[ImGuiCol_ChildBg]);
 			ImGui::ColorEdit4("Popup Background", (float*)&colors[ImGuiCol_PopupBg]);
 			ImGui::ColorEdit4("Menu Bar Background", (float*)&colors[ImGuiCol_MenuBarBg]);
 
 			// Text
-			ImGui::SeparatorText("Text Colors");
+			ImGui::SeparatorText(SdkTr("Text Colors"));
 			ImGui::ColorEdit4("Text", (float*)&colors[ImGuiCol_Text]);
 			ImGui::ColorEdit4("Text Disabled", (float*)&colors[ImGuiCol_TextDisabled]);
 			ImGui::ColorEdit4("Text Selected BG", (float*)&colors[ImGuiCol_TextSelectedBg]);
 			ImGui::ColorEdit4("Text Link", (float*)&colors[ImGuiCol_TextLink]);
 
 			// Frames & Borders
-			ImGui::SeparatorText("Frames & Borders");
+			ImGui::SeparatorText(SdkTr("Frames & Borders"));
 			ImGui::ColorEdit4("Frame Background", (float*)&colors[ImGuiCol_FrameBg]);
 			ImGui::ColorEdit4("Frame Hovered", (float*)&colors[ImGuiCol_FrameBgHovered]);
 			ImGui::ColorEdit4("Frame Active", (float*)&colors[ImGuiCol_FrameBgActive]);
@@ -61,53 +272,53 @@ void CUIThemeManager::Draw()
 			ImGui::ColorEdit4("Border Shadow", (float*)&colors[ImGuiCol_BorderShadow]);
 
 			// Buttons
-			ImGui::SeparatorText("Buttons");
+			ImGui::SeparatorText(SdkTr("Buttons"));
 			ImGui::ColorEdit4("Button", (float*)&colors[ImGuiCol_Button]);
 			ImGui::ColorEdit4("Button Hovered", (float*)&colors[ImGuiCol_ButtonHovered]);
 			ImGui::ColorEdit4("Button Active", (float*)&colors[ImGuiCol_ButtonActive]);
 
 			// Headers
-			ImGui::SeparatorText("Headers");
+			ImGui::SeparatorText(SdkTr("Headers"));
 			ImGui::ColorEdit4("Header", (float*)&colors[ImGuiCol_Header]);
 			ImGui::ColorEdit4("Header Hovered", (float*)&colors[ImGuiCol_HeaderHovered]);
 			ImGui::ColorEdit4("Header Active", (float*)&colors[ImGuiCol_HeaderActive]);
 
 			// Titles
-			ImGui::SeparatorText("Window Titles");
+			ImGui::SeparatorText(SdkTr("Window Titles"));
 			ImGui::ColorEdit4("Title Background", (float*)&colors[ImGuiCol_TitleBg]);
 			ImGui::ColorEdit4("Title Active", (float*)&colors[ImGuiCol_TitleBgActive]);
 			ImGui::ColorEdit4("Title Collapsed", (float*)&colors[ImGuiCol_TitleBgCollapsed]);
 
 			// Scrollbars
-			ImGui::SeparatorText("Scrollbars");
+			ImGui::SeparatorText(SdkTr("Scrollbars"));
 			ImGui::ColorEdit4("Scrollbar Background", (float*)&colors[ImGuiCol_ScrollbarBg]);
 			ImGui::ColorEdit4("Scrollbar Grab", (float*)&colors[ImGuiCol_ScrollbarGrab]);
 			ImGui::ColorEdit4("Scrollbar Grab Hovered", (float*)&colors[ImGuiCol_ScrollbarGrabHovered]);
 			ImGui::ColorEdit4("Scrollbar Grab Active", (float*)&colors[ImGuiCol_ScrollbarGrabActive]);
 
 			// Sliders
-			ImGui::SeparatorText("Sliders");
+			ImGui::SeparatorText(SdkTr("Sliders"));
 			ImGui::ColorEdit4("Slider Grab", (float*)&colors[ImGuiCol_SliderGrab]);
 			ImGui::ColorEdit4("Slider Grab Active", (float*)&colors[ImGuiCol_SliderGrabActive]);
 
 			// Checkboxes & Radio Buttons
-			ImGui::SeparatorText("Checkboxes & Radio");
+			ImGui::SeparatorText(SdkTr("Checkboxes & Radio"));
 			ImGui::ColorEdit4("Check Mark", (float*)&colors[ImGuiCol_CheckMark]);
 
 			// Separators
-			ImGui::SeparatorText("Separators");
+			ImGui::SeparatorText(SdkTr("Separators"));
 			ImGui::ColorEdit4("Separator", (float*)&colors[ImGuiCol_Separator]);
 			ImGui::ColorEdit4("Separator Hovered", (float*)&colors[ImGuiCol_SeparatorHovered]);
 			ImGui::ColorEdit4("Separator Active", (float*)&colors[ImGuiCol_SeparatorActive]);
 
 			// Resize Grips
-			ImGui::SeparatorText("Resize Grips");
+			ImGui::SeparatorText(SdkTr("Resize Grips"));
 			ImGui::ColorEdit4("Resize Grip", (float*)&colors[ImGuiCol_ResizeGrip]);
 			ImGui::ColorEdit4("Resize Grip Hovered", (float*)&colors[ImGuiCol_ResizeGripHovered]);
 			ImGui::ColorEdit4("Resize Grip Active", (float*)&colors[ImGuiCol_ResizeGripActive]);
 
 			// Tables
-			ImGui::SeparatorText("Tables");
+			ImGui::SeparatorText(SdkTr("Tables"));
 			ImGui::ColorEdit4("Table Header", (float*)&colors[ImGuiCol_TableHeaderBg]);
 			ImGui::ColorEdit4("Table Border Strong", (float*)&colors[ImGuiCol_TableBorderStrong]);
 			ImGui::ColorEdit4("Table Border Light", (float*)&colors[ImGuiCol_TableBorderLight]);
@@ -186,13 +397,13 @@ void CUIThemeManager::Draw()
 				ImGui::EndCombo();
 			}
 
-			ImGui::SeparatorText("Other");
+			ImGui::SeparatorText(SdkTr("Other"));
 			ImGui::PushItemWidth(150);
 			ImGui::SliderFloat("Active window transparent", &TransparentDefault, 0.1f, 1.f, "%.1f");
 			ImGui::SliderFloat("Inactive window transparent", &TransparentUnfocused, 0.1f, 1.f, "%.1f");
 			ImGui::PopItemWidth();
 
-			ImGui::SeparatorText("Paddings");
+			ImGui::SeparatorText(SdkTr("Paddings"));
 			ImGui::PushItemWidth(150);
 
 			ImGuiStyle& style = ImGui::GetStyle();
@@ -208,17 +419,17 @@ void CUIThemeManager::Draw()
 		ImGui::EndChild();
 		ImGui::Spacing();
 
-		if (ImGui::Button("Default", button_size))
+		if (ImGui::Button(SdkTr("Default"), button_size))
 		{
 			InitDefault(true);
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Save to...", button_size))
+		if (ImGui::Button(SdkTr("Save to..."), button_size))
 		{
 			SaveTo();
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Load from...", button_size))
+		if (ImGui::Button(SdkTr("Load from..."), button_size))
 		{
 			LoadFrom();
 		}
@@ -230,6 +441,7 @@ void CUIThemeManager::InitDefault(bool Forced)
 {
 	ImVec4* colors = ImGui::GetStyle().Colors;
 
+	sdkLanguage = ModeIX::ReadSdkLanguage();
 	Load();
 	if (!Forced && IsLoaded)
 	{
