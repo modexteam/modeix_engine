@@ -162,7 +162,8 @@ void CLightmap::Save( LPCSTR path )
 		fmt.flags.set			(STextureParams::flDitherColor,		FALSE);
 		fmt.flags.set			(STextureParams::flGenerateMipMaps,	FALSE);
 		fmt.flags.set			(STextureParams::flBinaryAlpha,		FALSE);
-		DXTUtils::Compress(FN,raw_data,0,w,h,pitch,&fmt,4);
+		if (DXTUtils::Compress(FN,raw_data,0,w,h,pitch,&fmt,4) > 0)
+			FS.stage_sdk_output(FN);
 	}
 	lm_packed.clear();
 	
@@ -187,7 +188,8 @@ void CLightmap::Save( LPCSTR path )
 		fmt.flags.set			(STextureParams::flDitherColor,		FALSE);
 		fmt.flags.set			(STextureParams::flGenerateMipMaps,	FALSE);
 		fmt.flags.set			(STextureParams::flBinaryAlpha,		FALSE);
-		DXTUtils::Compress(FN,raw_data,0,w,h,pitch,&fmt,4);
+		if (DXTUtils::Compress(FN,raw_data,0,w,h,pitch,&fmt,4) > 0)
+			FS.stage_sdk_output(FN);
 	}
 
 	clMsg("[Lightmap] Save Hemi: %u ms", t.GetElapsed_ms());

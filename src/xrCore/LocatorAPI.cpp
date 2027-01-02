@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "SdkBuildOutput.h"
 #include <fstream>
 
 
@@ -1388,6 +1389,25 @@ IWriter* CLocatorAPI::w_open_ex	(LPCSTR path, LPCSTR _fname)
 	return W;
 }
 
+void CLocatorAPI::stage_sdk_output(LPCSTR filename)
+{
+    // Only SDK processes explicitly register this alias; the game never does.
+    if (!path_exist("$sdk_output$") || !path_exist("$game_data$")) return;
+
+    std::error_code error;
+    const auto source = std::filesystem::weakly_canonical(std::filesystem::path(filename), error);
+    if (error) return;
+    const auto gameData = std::filesystem::weakly_canonical(
+        std::filesystem::path(get_path("$game_data$")->m_Path), error);
+    if (error) return;
+    const auto relative = ModeIX::SdkOutputRelativePath(gameData, source);
+    if (relative.empty()) return;
+
+    const auto output = std::filesystem::path(get_path("$sdk_output$")->m_Path);
+    if (!ModeIX::CopySdkBuildOutput(source, output, relative, error))
+        Msg("! SDK output: could not copy '%s': %s", filename, error.message().c_str());
+}
+
 void CLocatorAPI::w_close(IWriter*& S)
 {
 	if (S)
@@ -1403,6 +1423,7 @@ void CLocatorAPI::w_close(IWriter*& S)
 			time_t Time = 0;
 			size_t StSize = Platform::Stat(fname, Time);
 			Register(fname, 0xffffffff, 0, 0, StSize, StSize, Time);
+            stage_sdk_output(fname);
 		}
 	}
 }
@@ -1586,7 +1607,8 @@ void CLocatorAPI::file_rename(LPCSTR src, LPCSTR dest, bool bOwerwrite)
 		
 		// physically rename file
 		VerifyPath(dest);
-		rename(src,dest);
+		if (rename(src,dest) == 0)
+            stage_sdk_output(dest);
 	}
 }
 

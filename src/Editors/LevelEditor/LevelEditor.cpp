@@ -43,6 +43,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
     const char* FSName = GetEnvironmentVariableA("MODEIX_SDK_GAME_EXE", nullptr, 0)
         ? "fs_sdk_linked.ltx" : "fs.ltx";
 	Core._initialize("LevelEditor", ELogCallback, 1, FSName);
+    FS.append_path("$sdk_output$", FS.get_path("$fs_root$")->m_Path, "output\\", FALSE);
 
 	splash::update(20, "Initializing Level Tools");
 

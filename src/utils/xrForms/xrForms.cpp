@@ -256,6 +256,7 @@ int APIENTRY WinMain
 	const char* fsName = GetEnvironmentVariableA("MODEIX_SDK_GAME_EXE", nullptr, 0)
         ? "fs_sdk_linked.ltx" : nullptr;
     Core._initialize("IX-Ray Compilers", nullptr, TRUE, fsName);
+    FS.append_path("$sdk_output$", FS.get_path("$fs_root$")->m_Path, "output\\", FALSE);
 
 	CJsonSerializer Serializer("xrlevelbuilder.json");
 	Serializer.Read("ai", gCompilerMode.AI);

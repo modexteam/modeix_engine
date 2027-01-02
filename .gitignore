@@ -85,3 +85,6 @@ cmake-build*/
 # Generated local cross-install SDK filesystem profiles
 /fs_sdk_linked.ltx
 /fsgame_sdk_linked.ltx
+
+# Local SDK build overlay
+/output/

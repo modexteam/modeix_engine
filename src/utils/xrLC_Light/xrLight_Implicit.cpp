@@ -255,7 +255,8 @@ void ImplicitLightingExec()
 			fmt.flags.set(STextureParams::flDitherColor, FALSE);
 			fmt.flags.set(STextureParams::flGenerateMipMaps, FALSE);
 			fmt.flags.set(STextureParams::flBinaryAlpha, FALSE);
-			DXTUtils::Compress(out_name, raw_data, 0, w, h, pitch, &fmt, 4);
+			if (DXTUtils::Compress(out_name, raw_data, 0, w, h, pitch, &fmt, 4) > 0)
+				FS.stage_sdk_output(out_name);
 		}
 
 		// lmap
@@ -279,7 +280,8 @@ void ImplicitLightingExec()
 			fmt.flags.set(STextureParams::flDitherColor, FALSE);
 			fmt.flags.set(STextureParams::flGenerateMipMaps, FALSE);
 			fmt.flags.set(STextureParams::flBinaryAlpha, FALSE);
-			DXTUtils::Compress(out_name, raw_data, 0, w, h, pitch, &fmt, 4);
+			if (DXTUtils::Compress(out_name, raw_data, 0, w, h, pitch, &fmt, 4) > 0)
+				FS.stage_sdk_output(out_name);
 		}
 		//defl.Deallocate				();
 	}

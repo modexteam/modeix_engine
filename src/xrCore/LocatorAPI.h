@@ -156,6 +156,7 @@ public:
 	IC IWriter*					w_open				(LPCSTR N){return w_open(0,N);}
 	IWriter*					w_open_ex			(LPCSTR initial, LPCSTR N);
 	IC IWriter*					w_open_ex			(LPCSTR N){return w_open_ex(0,N);}
+    void stage_sdk_output(LPCSTR filename); // For SDK assets written outside FS.w_close.
 	void						w_close				(IWriter* &S);
 
 	xr_string					fix_path			(const xr_string& file);
