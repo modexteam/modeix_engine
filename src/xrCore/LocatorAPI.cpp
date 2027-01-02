@@ -221,7 +221,7 @@ void CLocatorAPI::LoadArchive(archive& A, LPCSTR entrypoint)
 		shared_str read_path	= A.header->r_string("header","entry_point");
 		if(0==_stricmp(read_path.c_str(),"gamedata"))
 		{
-			read_path				= "$fs_root$";
+            read_path = pathes.find("$game_content_root$") != pathes.end() ? "$game_content_root$" : "$fs_root$";
 			PathPairIt P			= pathes.find(read_path.c_str()); 
 			if(P!=pathes.end())
 			{
@@ -239,7 +239,12 @@ void CLocatorAPI::LoadArchive(archive& A, LPCSTR entrypoint)
 			int count			= sscanf(read_path.c_str(),"%[^\\]s", alias_name);
 			R_ASSERT2			(count==1,read_path.c_str());
 
-			PathPairIt P		= pathes.find(alias_name); 
+			PathPairIt P		= pathes.find(alias_name);
+            if (xr_strcmp(alias_name, "$fs_root$") == 0)
+            {
+                auto linkedRoot = pathes.find("$game_content_root$");
+                if (linkedRoot != pathes.end()) P = linkedRoot;
+            }
 
 			if(P!=pathes.end())
 			{
@@ -260,7 +265,8 @@ void CLocatorAPI::LoadArchive(archive& A, LPCSTR entrypoint)
 			shouldDecrypt = true;
 		}
 
-		auto P = pathes.find("$fs_root$");
+        auto P = pathes.find("$game_content_root$");
+        if (P == pathes.end()) P = pathes.find("$fs_root$");
 		if (P != pathes.end())
 		{
 			FS_Path* root = P->second;
@@ -705,6 +711,7 @@ void CLocatorAPI::_initialize(u32 flags, LPCSTR target_folder, LPCSTR fs_name)
 	else
 	{
 		IReader* pFSltx = setup_fs_ltx(fs_name);
+        xr_vector<FS_Path*> scanPaths;
 		// append all pathes    
 		string_path		id, root, add, def, capt;
 		LPCSTR			lp_add, lp_def, lp_capt;
@@ -754,9 +761,9 @@ void CLocatorAPI::_initialize(u32 flags, LPCSTR target_folder, LPCSTR fs_name)
 
 			std::pair<PathPairIt, bool> I;
 			FS_Path* P = new FS_Path((p_it != pathes.end()) ? p_it->second->m_Path : root, lp_add, lp_def, lp_capt, fl);
-			bNoRecurse = !(fl & FS_Path::flRecurse);
-			Recurse(P->m_Path);
 			I = pathes.insert(std::make_pair(xr_strdup(id), P));
+            if (I.second && xr_strcmp(id, "$arch_dir_addons$") != 0)
+                scanPaths.push_back(P);
 #ifndef DEBUG
 			m_Flags.set(flCacheFiles, FALSE);
 #endif // DEBUG
@@ -764,6 +771,12 @@ void CLocatorAPI::_initialize(u32 flags, LPCSTR target_folder, LPCSTR fs_name)
 			CHECK_OR_EXIT(I.second, "The file 'fsgame.ltx' is corrupted (it contains duplicated lines).\nPlease reinstall the game or fix the problem manually.");
 		}
 		r_close(pFSltx);
+        // Resolve forward alias references from archive headers before scanning.
+        for (const auto path : scanPaths)
+        {
+            bNoRecurse = !path->m_Flags.is(FS_Path::flRecurse);
+            Recurse(path->m_Path);
+        }
 		R_ASSERT(path_exist("$app_data_root$"));
 	};
 
@@ -774,7 +787,8 @@ void CLocatorAPI::_initialize(u32 flags, LPCSTR target_folder, LPCSTR fs_name)
 		g_pAddonsManager = new CAddonManager;
 
 		FS_Path* AddonsArchsPath = FS.get_path("$arch_dir_addons$");
-		FS.rescan_path(AddonsArchsPath->m_Path, AddonsArchsPath->m_Flags.is(FS_Path::flRecurse));
+        bNoRecurse = !AddonsArchsPath->m_Flags.is(FS_Path::flRecurse);
+        Recurse(AddonsArchsPath->m_Path);
 		FS.IsAddonPhase = false;
 	}
 

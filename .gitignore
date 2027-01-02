@@ -81,3 +81,7 @@ cmake-build*/
 
 # Optick
 *.opt
+
+# Generated local cross-install SDK filesystem profiles
+/fs_sdk_linked.ltx
+/fsgame_sdk_linked.ltx

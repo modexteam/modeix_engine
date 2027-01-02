@@ -22,7 +22,7 @@ try {
     $commit = git -C $root rev-parse HEAD
     if ($LASTEXITCODE -ne 0) { throw 'Cannot identify SDK source commit' }
     if ($env:GITHUB_SHA -and $commit -ne $env:GITHUB_SHA) { throw 'SDK source commit differs from workflow SHA' }
-    git -C $root archive --format=zip --output=$archive $commit -- gamedata rawdata .xrignore ActorEditorLevel.cform fs.ltx fsfactory.ltx fsgame.ltx LICENSE.md NOTICE.md doc/LICENSE.rus.md doc/licenses doc/modeix-sdk.rus.md src/3rd-party/dxerr/license.txt
+    git -C $root archive --format=zip --output=$archive $commit -- gamedata rawdata .xrignore ActorEditorLevel.cform fs.ltx fsfactory.ltx fsgame.ltx util/link-modeix-sdk.ps1 LICENSE.md NOTICE.md doc/LICENSE.rus.md doc/licenses doc/modeix-sdk.rus.md src/3rd-party/dxerr/license.txt
     if ($LASTEXITCODE -ne 0) { throw 'Failed to archive tracked SDK assets and notices' }
     Expand-Archive -LiteralPath $archive -DestinationPath $Destination
 } finally {

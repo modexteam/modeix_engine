@@ -253,7 +253,9 @@ int APIENTRY WinMain
 {
 	// Initialize debugging
 	Debug._initialize(false);
-	Core._initialize("IX-Ray Compilers");
+	const char* fsName = GetEnvironmentVariableA("MODEIX_SDK_GAME_EXE", nullptr, 0)
+        ? "fs_sdk_linked.ltx" : nullptr;
+    Core._initialize("IX-Ray Compilers", nullptr, TRUE, fsName);
 
 	CJsonSerializer Serializer("xrlevelbuilder.json");
 	Serializer.Read("ai", gCompilerMode.AI);

@@ -326,15 +326,13 @@ void UITopBarForm::ClickPlayPC()
 	if (!Scene->BuildForPCPlay())
 		return;
 
-	string_path params;
-	xr_sprintf(params, "-r4 -start server(%s/single/alife/new) client(localhost) -noprefetch -nointro -fsltx fsgame_editor.ltx", Scene->m_LevelOp.m_FNLevelPath.c_str());
-
-	LTools->RunGame(params);
+	// BuildForPCPlay writes editor.spawn, not <level-name>.spawn.
+	LTools->RunGame("-r4 -start server(editor/single/alife/new) client(localhost) -noprefetch -nointro");
 
 }
 void UITopBarForm::ClickPlayCleanGame()
 {
-	LTools->RunGame("-noprefetch -r4  -fsltx fsgame_editor.ltx");
+	LTools->RunGame("-noprefetch -r4");
 }
 
 void UITopBarForm::ClickPreferences()

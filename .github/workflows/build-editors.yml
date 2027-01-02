@@ -7,8 +7,13 @@ on:
       - '.github/workflows/build-editors.yml'
       - 'util/build-editors.bat'
       - 'util/stage-modeix-sdk.ps1'
+      - 'util/link-modeix-sdk.ps1'
+      - 'fs.ltx'
+      - 'fsfactory.ltx'
+      - 'src/xrCore/LocatorAPI.cpp'
       - 'doc/modeix-sdk.rus.md'
       - 'src/utils/xrLC/**'
+      - 'src/utils/xrForms/**'
       - 'src/Editors/LevelEditor/**'
 
 permissions:
@@ -32,6 +37,22 @@ jobs:
       - name: Stage and verify SDK files
         shell: pwsh
         run: ./util/stage-modeix-sdk.ps1 -Configuration '${{ matrix.config }}' -Destination "$env:RUNNER_TEMP/modeix-sdk"
+      - name: Verify linked SDK filesystem profiles
+        shell: powershell
+        run: |
+          $sdk = Join-Path $env:RUNNER_TEMP 'modeix-sdk'
+          $game = Join-Path $env:RUNNER_TEMP 'Separate CoP installation'
+          New-Item -ItemType Directory -Path (Join-Path $game 'bin') | Out-Null
+          New-Item -ItemType File -Path (Join-Path $game 'bin/xrEngine.exe') | Out-Null
+          $original = (Get-FileHash (Join-Path $sdk 'fs.ltx')).Hash
+          & (Join-Path $sdk 'util/link-modeix-sdk.ps1') -GameRoot $game -ConfigureOnly
+          foreach ($name in @('fs_sdk_linked.ltx','fsgame_sdk_linked.ltx')) {
+              $generated = Get-Content -Raw (Join-Path $sdk $name)
+              if (!$generated.Contains($game) -or !$generated.Contains('$game_content_root$| ixr_addons\') -or
+                  !$generated.Contains('$game_content_root$| gamedata\')) { throw "Wrong shared filesystem: $name" }
+              Remove-Item -LiteralPath (Join-Path $sdk $name)
+          }
+          if ((Get-FileHash (Join-Path $sdk 'fs.ltx')).Hash -ne $original) { throw 'Base FS config modified' }
       - name: Publish Mode-IX SDK
         uses: actions/upload-artifact@v7
         with:

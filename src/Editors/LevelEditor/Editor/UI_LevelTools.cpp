@@ -652,18 +652,34 @@ void CLevelTool::RunGame(const char* Params)
 	ZeroMemory(&m_GameProcess, sizeof(m_GameProcess));
 
 
-	string_path CommandLine;
-	xr_sprintf(CommandLine, "xrEngine.exe %s", Params);
+    string_path executable = {};
+    const auto length = GetEnvironmentVariableA("MODEIX_SDK_GAME_EXE", executable, sizeof(executable));
+    if (length >= sizeof(executable))
+    {
+        Msg("! Linked Mode-IX executable path is too long.");
+        return;
+    }
+    const bool linked = length != 0;
+    if (!linked)
+    {
+        const auto binary = (Platform::GetBinaryFolderPath() / "xrEngine.exe").string();
+        xr_strcpy(executable, sizeof(executable), binary.c_str());
+    }
+    string_path sdkRoot;
+    FS.update_path(sdkRoot, "$fs_root$", "");
+    string4096 CommandLine;
+    xr_sprintf(CommandLine, "\"%s\" %s -fsltx %s", executable, Params,
+        linked ? "fsgame_sdk_linked.ltx" : "fsgame.ltx");
 	Msg("~ Run Game %s.\n", CommandLine);
 	// Start the child process. 
-	if (!CreateProcessA(NULL,   // No module name (use command line)
+	if (!CreateProcessA(executable,
 		CommandLine,        // Command line
 		NULL,           // Process handle not inheritable
 		NULL,           // Thread handle not inheritable
 		FALSE,          // Set handle inheritance to FALSE
 		0,              // No creation flags
 		NULL,           // Use parent's environment block
-		NULL,           // Use parent's starting directory 
+		sdkRoot,        // Resolve generated FS config relative to SDK
 		&si,            // Pointer to STARTUPINFO structure
 		&m_GameProcess)           // Pointer to PROCESS_INFORMATION structure
 		)
