@@ -3,6 +3,7 @@
 #include "player_hud.h"
 #include "UIGameCustom.h"
 #include "Inventory.h"
+#include "Level.h"
 #include "ai_space.h"
 #include "../../xrScripts/script_engine.h"
 
@@ -18,7 +19,13 @@ CHudAnimatorManager::~CHudAnimatorManager()
 
 void CHudAnimatorManager::Load()
 {
-	m_sounds.~HUD_SOUND_COLLECTION();
+    // Reset contents without ending the lifetime of the collection.
+    for (auto& sound : m_sounds.m_sound_items)
+    {
+        HUD_SOUND_ITEM::StopSound(sound);
+        HUD_SOUND_ITEM::DestroySound(sound);
+    }
+    m_sounds.m_sound_items.clear();
 
 	if (pSettings->line_exist(m_section, "sound_1"))
 	{
@@ -40,8 +47,92 @@ void CHudAnimatorManager::Load()
 	m_sLuaEndCallback = READ_IF_EXISTS(pSettings, r_string, m_section, "end_lua_callback", "null");
 }
 
+bool CHudAnimatorManager::CanPlayBackpack(const shared_str& section) const
+{
+    if (!pSettings->section_exist(section) || !g_player_hud || !g_player_hud->GetModel()) return false;
+    if (!pSettings->line_exist(section, "item_visual")) return false;
+    const auto visual = pSettings->r_string(section, "item_visual");
+    string_path mesh;
+    if (!FS.exist(mesh, "$game_meshes$", visual) && !FS.exist(mesh, "$game_meshes$", visual, ".ogf"))
+        return false;
+    for (LPCSTR key : {"hands_position", "hands_orientation", "hands_position_16x9", "hands_orientation_16x9"})
+        if (!pSettings->line_exist(section, key)) return false;
+
+    for (LPCSTR alias : {"anm_show", "anm_idle", "anm_hide"})
+    {
+        if (!pSettings->line_exist(section, alias)) return false;
+        string512 name;
+        _GetItem(pSettings->r_string(section, alias), 0, name);
+        const auto motion = g_player_hud->GetModel()->ID_Cycle_Safe(name);
+        if (!motion.valid()) return false;
+        const CMotionDef* definition = nullptr;
+        if (xr_strcmp(alias, "anm_idle") != 0 && !g_player_hud->motion_length(motion, definition, 1.f))
+            return false;
+    }
+    return true;
+}
+
+bool CHudAnimatorManager::StartBackpack()
+{
+    if (!IsGameTypeSingle() || IsActive() || !m_actor->HUDview() || !m_actor->g_Alive() ||
+        m_actor->inventory_disabled() || !pGameGlobals || !pGameGlobals->line_exist("backpack", "backpack_animator"))
+        return false;
+    auto* ui = CurrentGameUI();
+    if (!ui || ui->TopInputReceiver()) return false;
+    if (!CanPlayBackpack(pGameGlobals->r_string("backpack", "backpack_animator"))) return false;
+
+    m_backpack = BackpackPhase::Opening;
+    m_backpackMenuOpened = false;
+    m_backpackQueuedAt = Device.dwTimeGlobal;
+    StartAnimator(pGameGlobals->r_string("backpack", "backpack_animator"));
+    if (m_bNeedActivated) return true;
+    m_backpack = BackpackPhase::None;
+    return false;
+}
+
+void CHudAnimatorManager::OpenBackpackMenu()
+{
+    if (m_backpackMenuOpened || !m_actor->g_Alive() || Level().CurrentViewEntity() != m_actor) return;
+    if (auto* ui = CurrentGameUI(); ui && !ui->TopInputReceiver())
+        m_backpackMenuOpened = ui->ShowActorMenu();
+}
+
+void CHudAnimatorManager::PlayBackpackMotion(LPCSTR alias, LPCSTR sound, bool blend)
+{
+    m_current_motion_def = nullptr;
+    const u32 duration = g_player_hud->GetAnimator()->anim_play(alias, blend, m_current_motion_def);
+    m_dwMotionStartTm = m_dwMotionCurrTm = Device.dwTimeGlobal;
+    m_dwMotionEndTm = m_dwMotionStartTm + duration;
+    m_bStopAtEndAnimIsRunning = duration != 0;
+    if (sound && m_sounds.FindSoundItem(sound, false))
+        m_sounds.PlaySound(sound, m_actor->Position(), m_actor, !!m_actor->HUDview());
+    if (!duration && m_backpack != BackpackPhase::Idle) OnAnimationEnd();
+}
+
 void CHudAnimatorManager::Update()
 {
+    if (m_backpack != BackpackPhase::None)
+    {
+        auto* ui = CurrentGameUI();
+        if (!ui || !m_actor->g_Alive() || !m_actor->HUDview() || Level().CurrentViewEntity() != m_actor ||
+            (ui->TopInputReceiver() && !ui->IsInventoryOpen()))
+        {
+            StopAnimator();
+            return;
+        }
+        if (m_bNeedActivated && Device.dwTimeGlobal - m_backpackQueuedAt > 2000)
+        {
+            OpenBackpackMenu();
+            StopAnimator();
+            return;
+        }
+        if (m_backpack == BackpackPhase::Idle && !ui->IsInventoryOpen())
+        {
+            m_backpack = BackpackPhase::Closing;
+            PlayBackpackMotion("anm_hide", "sndHide", true);
+            return;
+        }
+    }
 	if (m_bNeedActivated)
 	{
 		bool wpn_hide = !g_player_hud->attached_item(0) && !m_actor->inventory().ActiveItem() && !m_actor->inventory().GetNextActiveSlot() && !m_actor->inventory().GetActiveSlot();
@@ -133,8 +224,13 @@ void CHudAnimatorManager::StartAnimator(const shared_str& section)
 		}
 	}
 
+    if (m_backpack != BackpackPhase::None && !CanPlayBackpack(m_section)) return;
 	Load();
-
+    if (m_backpack != BackpackPhase::None)
+    {
+        if (pSettings->line_exist(m_section, "snd_draw")) m_sounds.LoadSound(m_section.c_str(), "snd_draw", "sndDraw", true);
+        if (pSettings->line_exist(m_section, "snd_holster")) m_sounds.LoadSound(m_section.c_str(), "snd_holster", "sndHide", true);
+    }
 	m_bNeedActivated = true;
 
 	if (CurrentGameUI() && CurrentGameUI()->TopInputReceiver())
@@ -148,6 +244,13 @@ void CHudAnimatorManager::StartAnimator(const shared_str& section)
 void CHudAnimatorManager::PlayMotion()
 {
 	g_player_hud->create_animator_item(m_section);
+    if (m_backpack != BackpackPhase::None)
+    {
+        m_bNeedActivated = false;
+        m_bIsPlaying = true;
+        PlayBackpackMotion("anm_show", "sndDraw", false);
+        return;
+    }
 
 	u32 ret = g_player_hud->GetAnimator()->anim_play("anm_show", m_bBlend, m_current_motion_def);
 
@@ -215,6 +318,11 @@ void CHudAnimatorManager::UpdateAnimation()
 
 void CHudAnimatorManager::OnMotionMark(const motion_marks& mark)
 {
+    if (m_backpack != BackpackPhase::None)
+    {
+        if (m_backpack == BackpackPhase::Opening && mark.name == "Left") OpenBackpackMenu();
+        return;
+    }
 	if (mark.name == "Left")
 	{
 		CallLeftCallback();
@@ -235,6 +343,26 @@ void CHudAnimatorManager::OnMotionMark(const motion_marks& mark)
 
 void CHudAnimatorManager::OnAnimationEnd()
 {
+    if (m_backpack != BackpackPhase::None)
+    {
+        if (m_backpack == BackpackPhase::Opening)
+        {
+            OpenBackpackMenu();
+            if (auto* ui = CurrentGameUI(); ui && ui->IsInventoryOpen())
+            {
+                m_backpack = BackpackPhase::Idle;
+                PlayBackpackMotion("anm_idle", nullptr, true);
+                return;
+            }
+        }
+        else if (m_backpack == BackpackPhase::Idle)
+        {
+            PlayBackpackMotion("anm_idle", nullptr, true);
+            return;
+        }
+        StopAnimator();
+        return;
+    }
 	CallLeftCallback();
 	CallLeft2Callback();
 	CallRightCallback();
@@ -258,11 +386,28 @@ void CHudAnimatorManager::OnAnimationEnd()
 
 void CHudAnimatorManager::StopAnimator()
 {
+    const bool wasBackpack = m_backpack != BackpackPhase::None;
+    m_backpack = BackpackPhase::None;
+    m_backpackMenuOpened = false;
+    m_bNeedActivated = false;
+    m_current_motion_def = nullptr;
+    m_bStopAtEndAnimIsRunning = false;
 	m_bIsPlaying = false;
 	m_actor->set_inventory_disabled(false);
 	m_actor->set_pda_disabled(false);
 	m_sounds.StopAllSounds();
-	g_player_hud->delete_animator_item();
+    if (g_player_hud) g_player_hud->delete_animator_item();
+    if (wasBackpack)
+    {
+        if (g_pGameLevel && m_actor->g_Alive() && Level().CurrentViewEntity() == m_actor)
+        {
+            if (m_iRestoreSlot > 0 && m_actor->inventory().ItemFromSlot(m_iRestoreSlot))
+                m_actor->inventory().Activate(m_iRestoreSlot);
+            if (m_bRestoreDetector && m_actor->GetDevice(true)) m_actor->GetDevice(true)->ToggleDetector(true);
+        }
+        m_iRestoreSlot = 0;
+        m_bRestoreDetector = false;
+    }
 
 	m_left_callback = nullptr;
 	m_left2_callback = nullptr;

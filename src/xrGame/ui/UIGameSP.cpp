@@ -270,7 +270,8 @@ bool CUIGameSP::IR_UIOnKeyboardPress(int dik)
 
 	case kINVENTORY:
 		{
-			if ( !pActor->inventory_disabled() )
+			if ( !pActor->inventory_disabled() &&
+                (!pActor->HudAnimator() || !pActor->HudAnimator()->StartBackpack()) )
 				ShowActorMenu();
 
 			break;

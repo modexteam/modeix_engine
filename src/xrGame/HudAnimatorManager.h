@@ -19,6 +19,7 @@ public:
 	void Update();
 	bool IsActive() const { return m_bIsPlaying || m_bNeedActivated; }
 	void StartAnimator(const shared_str& section);
+    bool StartBackpack();
 	void StopAnimator();
 	u8 GetSlotToRestore() const { return m_iRestoreSlot; }
 	void SetLeftCallback(xr_delegate<void()> callback) { m_left_callback = callback; }
@@ -38,6 +39,14 @@ private:
 	void OnAnimationEnd();
 	void UpdateAnimation();
 	void PlayMotion();
+    bool CanPlayBackpack(const shared_str& section) const;
+    void PlayBackpackMotion(LPCSTR alias, LPCSTR sound, bool blend);
+    void OpenBackpackMenu();
+
+    enum class BackpackPhase { None, Opening, Idle, Closing };
+    BackpackPhase m_backpack = BackpackPhase::None;
+    bool m_backpackMenuOpened = false;
+    u32 m_backpackQueuedAt = 0;
 
 	void CallLeftCallback();
 	void CallLeft2Callback();
