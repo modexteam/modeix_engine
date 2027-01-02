@@ -47,6 +47,56 @@ void DrawDOConfig();
 void DrawLCConfig();
 
 
+static const char* Tr(const char* english, const char* russian)
+{
+    return gCompilerAppearance.language == 1 && gCompilerAppearance.cyrillicFont ? russian : english;
+}
+
+static void DrawOptions()
+{
+    // Stable IDs keep the popup and selected tab open across language changes.
+    if (ImGui::Button(Tr("Options###compiler_options", "Настройки###compiler_options")))
+        ImGui::OpenPopup("CompilerOptionsPopup");
+    if (!ImGui::BeginPopup("CompilerOptionsPopup")) return;
+
+    if (ImGui::BeginTabBar("CompilerOptionsTabs"))
+    {
+        if (ImGui::BeginTabItem(Tr("Language###language", "Язык###language")))
+        {
+            ImGui::RadioButton("English", &gCompilerAppearance.language, 0);
+            ImGui::BeginDisabled(!gCompilerAppearance.cyrillicFont);
+            ImGui::RadioButton("Русский", &gCompilerAppearance.language, 1);
+            ImGui::EndDisabled();
+            if (!gCompilerAppearance.cyrillicFont)
+                ImGui::TextUnformatted("Russian requires the Windows Segoe UI font.");
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem(Tr("Theme###theme", "Тема###theme")))
+        {
+            const char* themes[] = {"Mode-IX", Tr("Dark", "Тёмная"), Tr("Light", "Светлая"), Tr("Classic", "Классическая")};
+            bool changed = ImGui::Combo(Tr("Preset###preset", "Профиль###preset"), &gCompilerAppearance.theme, themes, IM_ARRAYSIZE(themes));
+            changed |= ImGui::Checkbox(Tr("Custom accent", "Свой акцент"), &gCompilerAppearance.customAccent);
+            ImGui::BeginDisabled(!gCompilerAppearance.customAccent);
+            changed |= ImGui::ColorEdit3(Tr("Accent color", "Цвет акцента"), gCompilerAppearance.accent, ImGuiColorEditFlags_NoInputs);
+            ImGui::EndDisabled();
+            changed |= ImGui::SliderFloat(Tr("Corner rounding", "Скругление"), &gCompilerAppearance.rounding, 0.f, 12.f, "%.0f");
+            if (ImGui::Button(Tr("Reset appearance", "Сбросить оформление")))
+            {
+                const auto language = gCompilerAppearance.language;
+                const auto font = gCompilerAppearance.cyrillicFont;
+                gCompilerAppearance = {};
+                gCompilerAppearance.language = language;
+                gCompilerAppearance.cyrillicFont = font;
+                changed = true;
+            }
+            if (changed) ApplyCompilerAppearance();
+            ImGui::EndTabItem();
+        }
+        ImGui::EndTabBar();
+    }
+    ImGui::EndPopup();
+}
+
 void RenderMainUI()
 {
 	int Size[2] = {};
@@ -70,12 +120,13 @@ void RenderMainUI()
 
 	if (ImGui::Begin("MainForm", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNavFocus))
 	{
-		ImVec2 ListBoxSize = { float(Size[0] - 20), float ( Size[1] - 115) };
+        DrawOptions();
+		ImVec2 ListBoxSize = { float(Size[0] - 20), float ( Size[1] - 145) };
 		if (ImGui::BeginTable("##Levels", 5, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_Borders | ImGuiTableFlags_ScrollY, ListBoxSize))
 		{
 			// 
-			ImGui::TableSetupColumn("Levels");
-			ImGui::TableSetupColumn("Settings");
+			ImGui::TableSetupColumn(Tr("Levels", "Локации"));
+			ImGui::TableSetupColumn(Tr("Settings", "Параметры"));
 			ImGui::TableSetupColumn("xrLC");
 			ImGui::TableSetupColumn("xrAI");
 			ImGui::TableSetupColumn("xrDO");
@@ -85,17 +136,17 @@ void RenderMainUI()
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
 			
-            if (ImGui::SmallButton("Select all"))
+            if (ImGui::SmallButton(Tr("Select all", "Выбрать все")))
                 for (auto& file : gCompilerMode.Files) file.Select = true;
             ImGui::SameLine();
-            if (ImGui::SmallButton("Clear"))
+            if (ImGui::SmallButton(Tr("Clear", "Снять выбор")))
                 for (auto& file : gCompilerMode.Files) file.Select = false;
-            if (gCompilerMode.Files.empty()) ImGui::TextUnformatted("No exported locations");
-			ImVec2 ListBoxSize2 = { 200, float(Size[1] - 180) };
+            if (gCompilerMode.Files.empty()) ImGui::TextUnformatted(Tr("No exported locations", "Нет экспортированных карт"));
+			ImVec2 ListBoxSize2 = { 200, float(Size[1] - 210) };
 			if (  ImGui::BeginTable("##Levels", 2, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_Borders | ImGuiTableFlags_ScrollY, ListBoxSize2)  )
 			{
-				ImGui::TableSetupColumn("Name");
-				ImGui::TableSetupColumn("Prop");
+				ImGui::TableSetupColumn(Tr("Name", "Название"));
+				ImGui::TableSetupColumn(Tr("Prop", "Выбор"));
 				ImGui::TableHeadersRow();
 
 				for (auto& [File, Selected] : gCompilerMode.Files)
@@ -137,7 +188,7 @@ void RenderMainUI()
     const bool hasSelection = std::any_of(gCompilerMode.Files.begin(), gCompilerMode.Files.end(),
         [](const LevelFileData& file) { return file.Select; });
     ImGui::BeginDisabled(!hasSelection || !(gCompilerMode.LC || compileAI || buildSpawn || gCompilerMode.DO));
-    const bool run = ImGui::Button("Run Compiler", {ImGui::GetContentRegionAvail().x, 32});
+    const bool run = ImGui::Button(Tr("Run Compiler", "Запустить сборку"), {ImGui::GetContentRegionAvail().x, 32});
     ImGui::EndDisabled();
     if (run)
     {
@@ -145,17 +196,17 @@ void RenderMainUI()
         const xr_string output = gCompilerMode.AI_spawn_name;
         size_t spawnListLength = 0;
         if (buildSpawn && (output.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") != xr_string::npos))
-            inputError = "Use a spawn name without extension: letters, digits, underscore or dash.";
+            inputError = Tr("Use a spawn name without extension: letters, digits, underscore or dash.", "Укажите имя без расширения: латиница, цифры, подчёркивание или дефис.");
         xr_vector<xr_string> spawnLocations;
         if (buildSpawn && inputError.empty())
         {
             string_path configPath;
             FS.update_path(configPath, "$game_config$", "game.ltx");
-            if (!FS.exist(configPath)) inputError = "Missing configs/game.ltx.";
+            if (!FS.exist(configPath)) inputError = Tr("Missing configs/game.ltx.", "Не найден configs/game.ltx.");
             else
             {
                 CInifile config(configPath);
-                if (!config.section_exist("levels")) inputError = "Missing [levels] in game.ltx.";
+                if (!config.section_exist("levels")) inputError = Tr("Missing [levels] in game.ltx.", "Нет секции [levels] в game.ltx.");
                 else
                 {
                     LPCSTR section, value;
@@ -168,7 +219,7 @@ void RenderMainUI()
             if (gCompilerMode.AI_StartActor[0] && !std::any_of(gCompilerMode.Files.begin(), gCompilerMode.Files.end(),
                 [](const LevelFileData& file) { return file.Select &&
                     _stricmp(file.Name.c_str(), gCompilerMode.AI_StartActor) == 0; }))
-                inputError = "The actor start location must be selected.";
+                inputError = Tr("The actor start location must be selected.", "Отметьте стартовую локацию актёра.");
         }
         for (const auto& file : gCompilerMode.Files)
         {
@@ -176,7 +227,8 @@ void RenderMainUI()
             const auto require = [&](const char* filename) {
                 const xr_string relative = file.Name + "\\" + filename;
                 if (!FS.exist("$game_levels$", relative.c_str()) && inputError.empty())
-                    inputError = "Missing " + relative + ". Export or compile the level first.";
+                    inputError = xr_string(Tr("Missing ", "Не найден ")) + relative +
+                        Tr(". Export or compile the level first.", ". Сначала экспортируйте или соберите локацию.");
             };
             if (gCompilerMode.LC || compileAI || gCompilerMode.DO) require("build.prj");
             if (compileAI) require("build.aimap");
@@ -185,10 +237,10 @@ void RenderMainUI()
             {
                 if (!std::any_of(spawnLocations.begin(), spawnLocations.end(), [&](const xr_string& name) {
                     return _stricmp(file.Name.c_str(), name.c_str()) == 0;
-                })) inputError = file.Name + " is not registered in game.ltx [levels].";
+                })) inputError = file.Name + Tr(" is not registered in game.ltx [levels].", " не зарегистрирована в секции [levels] файла game.ltx.");
                 spawnListLength += file.Name.size() + 1;
                 if (spawnListLength >= sizeof(string4096) || file.Name.find(',') != xr_string::npos)
-                    inputError = "The selected spawn level list is too long or contains a comma in a level name.";
+                    inputError = Tr("The selected spawn level list is too long or contains a comma in a level name.", "Список слишком длинный или имя локации содержит запятую.");
                 require("level.spawn");
                 require("level.game");
                 if (!compileAI) require("level.ai");
@@ -210,14 +262,14 @@ void RenderMainUI()
 	{
 		ImGui::Separator();
 
-		if (ImGui::Button(autoScroll ? "Disable Auto-Scroll" : "Enable Auto-Scroll"))
+		if (ImGui::Button(autoScroll ? Tr("Disable Auto-Scroll", "Отключить автопрокрутку") : Tr("Enable Auto-Scroll", "Включить автопрокрутку")))
 		{
 			autoScroll = !autoScroll;
 		}
 
 		ImGui::SameLine();
 
-		if (ImGui::Button(!ResizeMaximal ? "Maximal resize" : "Minimal resize"))
+		if (ImGui::Button(!ResizeMaximal ? Tr("Maximal resize", "Развернуть") : Tr("Minimal resize", "Свернуть")))
 		{
 			ResizeMaximal = !ResizeMaximal;
 		}
@@ -256,7 +308,7 @@ void RenderMainUI()
 		int colClick = 0;
 
 		ImGui::BeginGroup();
-			yButton("Compiler");
+			yButton(Tr("Compiler", "Компилятор"));
 			yButton("xrLC");
 			yButton("xrAI");
 			yButton("xrDO");
@@ -272,7 +324,7 @@ void RenderMainUI()
 			
 			yRow();
 
-			ImGui::Text("Compiler");
+			ImGui::Text(Tr("Compiler", "Компилятор"));
 			ImGui::Separator();
 			DrawCompilerConfig();
 
@@ -316,20 +368,20 @@ void DrawLCConfig()
 	//if (ImGui::BeginChild("LC", { 200, 415 }, ImGuiChildFlags_Border, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings))
 	{
 		ImGui::PushID("xrLC");
-		ImGui::Checkbox("Geometry & light", &gCompilerMode.LC);
+		ImGui::Checkbox(Tr("Geometry & light", "Геометрия и свет"), &gCompilerMode.LC);
 		ImGui::Separator();
 
 		ImGui::BeginDisabled(!gCompilerMode.LC);
 
 		// ImGui::Checkbox("GI (Radiosity)", &gCompilerMode.LC_GI);
-		ImGui::Checkbox("No Sun", &gCompilerMode.LC_NoSun);
-		ImGui::Checkbox("No Smooth Group", &gCompilerMode.LC_NoSMG);
-		ImGui::Checkbox("Noise", &gCompilerMode.LC_Noise);
-		ImGui::Checkbox("Tesselation", &gCompilerMode.LC_Tess);
-		ImGui::Checkbox("Skip invalid faces", &gCompilerMode.LC_SkipInvalidFaces);
-		ImGui::Checkbox("Texture RGBA", &gCompilerMode.LC_tex_rgba);
-		ImGui::Checkbox("Skip Subdivide", &gCompilerMode.LC_NoSubdivide);
-		ImGui::Checkbox("Skip Welding", &gCompilerMode.LC_skipWeld);
+		ImGui::Checkbox(Tr("No Sun", "Без солнца"), &gCompilerMode.LC_NoSun);
+		ImGui::Checkbox(Tr("No Smooth Group", "Без групп сглаживания"), &gCompilerMode.LC_NoSMG);
+		ImGui::Checkbox(Tr("Noise", "Шум"), &gCompilerMode.LC_Noise);
+		ImGui::Checkbox(Tr("Tesselation", "Тесселяция"), &gCompilerMode.LC_Tess);
+		ImGui::Checkbox(Tr("Skip invalid faces", "Пропуск неверных граней"), &gCompilerMode.LC_SkipInvalidFaces);
+		ImGui::Checkbox(Tr("Texture RGBA", "Текстуры RGBA"), &gCompilerMode.LC_tex_rgba);
+		ImGui::Checkbox(Tr("Skip Subdivide", "Без разбиения"), &gCompilerMode.LC_NoSubdivide);
+		ImGui::Checkbox(Tr("Skip Welding", "Без сварки"), &gCompilerMode.LC_skipWeld);
  
 		ImGui::Separator();
 
@@ -339,7 +391,7 @@ void DrawLCConfig()
 		ImGui::Checkbox("LMAP places by se7kills", &gCompilerMode.LC_LmapsAlternative);
  
 		ImGui::Separator();
-		ImGui::Checkbox("Overload Prebuild", &gCompilerMode.IsOverloadedSettings);
+		ImGui::Checkbox(Tr("Overload Prebuild", "Сменить параметры"), &gCompilerMode.IsOverloadedSettings);
 
 		ImGui::BeginDisabled(!gCompilerMode.IsOverloadedSettings);
 		
@@ -348,9 +400,9 @@ void DrawLCConfig()
 			ImGui::SetNextItemWidth(100);
 			ImGui::Combo("Jitter", &item_current_jitter, itemsJitter, 3);
  			ImGui::SetNextItemWidth(100);
-			ImGui::InputFloat("Pixels", &gCompilerMode.LC_Pixels);
+			ImGui::InputFloat(Tr("Pixels", "Пиксели"), &gCompilerMode.LC_Pixels);
  			ImGui::SetNextItemWidth(100);
-			ImGui::InputFloat("Dist Weld", &gCompilerMode.WeldDistance);
+			ImGui::InputFloat(Tr("Dist Weld", "Порог сварки"), &gCompilerMode.WeldDistance);
 
 			gCompilerMode.LC_JSample   = atoi(itemsJitter[item_current_jitter]);
 			gCompilerMode.LC_JSampleMU = atoi(itemsJitterMU[item_current_jitter_mu]);
@@ -368,10 +420,10 @@ void DrawLCConfig()
 void DrawDOConfig()
 {
 	ImGui::PushID("xrDO");
-	ImGui::Checkbox("Grass / details (xrDO)", &gCompilerMode.DO);
+	ImGui::Checkbox(Tr("Grass / details (xrDO)", "Трава и детали (xrDO)"), &gCompilerMode.DO);
 	ImGui::Separator();
 
-	ImGui::TextWrapped("Uses exported build.details.");
+	ImGui::TextWrapped(Tr("Uses exported build.details.", "Требуется build.details."));
 
 	ImGui::PopID();
 }
@@ -380,33 +432,33 @@ void DrawAIConfig()
 {
 	//if (ImGui::BeginChild("AI", { 200, 370 }, ImGuiChildFlags_Border, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings))
 	{
-			ImGui::Checkbox("AI Compiler", &gCompilerMode.AI);
+			ImGui::Checkbox(Tr("AI Compiler", "Компилятор ИИ"), &gCompilerMode.AI);
 		
 			ImGui::BeginDisabled(!gCompilerMode.AI);
 
 			ImGui::Separator();
 
-			ImGui::Checkbox("Build AI map", &gCompilerMode.AI_BuildLevel);
+			ImGui::Checkbox(Tr("Build AI map", "Собрать AI-сетку"), &gCompilerMode.AI_BuildLevel);
 		 
 				ImGui::BeginDisabled(!gCompilerMode.AI_BuildLevel);
 
-				ImGui::Checkbox("Draft AI-Map", &gCompilerMode.AI_Draft);
-				ImGui::Checkbox("Pure Covers", &gCompilerMode.AI_PureCovers);
-				ImGui::Checkbox("Verify", &gCompilerMode.AI_Verify);
-				ImGui::Checkbox("Verbose", &gCompilerMode.AI_Verbose);
+				ImGui::Checkbox(Tr("Draft AI-Map", "Черновая сетка"), &gCompilerMode.AI_Draft);
+				ImGui::Checkbox(Tr("Pure Covers", "Чистые укрытия"), &gCompilerMode.AI_PureCovers);
+				ImGui::Checkbox(Tr("Verify", "Проверка"), &gCompilerMode.AI_Verify);
+				ImGui::Checkbox(Tr("Verbose", "Подробный журнал"), &gCompilerMode.AI_Verbose);
 	  
 				ImGui::EndDisabled();
 		
 			ImGui::Separator();
 
-			ImGui::Checkbox("Build selected spawn", &gCompilerMode.AI_BuildSpawn);
+			ImGui::Checkbox(Tr("Build selected spawn", "Собрать выбранный спавн"), &gCompilerMode.AI_BuildSpawn);
 				ImGui::BeginDisabled(!gCompilerMode.AI_BuildSpawn);
 				
-				ImGui::Checkbox("No Separator Check", &gCompilerMode.AI_NoSeparatorCheck);
+				ImGui::Checkbox(Tr("No Separator Check", "Без проверки разделителей"), &gCompilerMode.AI_NoSeparatorCheck);
 
-				ImGui::Text("Output name (no .spawn):");
+				ImGui::Text(Tr("Output name (no .spawn):", "Имя файла без .spawn:"));
 				ImGui::InputText("#1", gCompilerMode.AI_spawn_name, sizeof(gCompilerMode.AI_spawn_name));
-				ImGui::Text("Name level start:");
+				ImGui::Text(Tr("Name level start:", "Стартовая локация:"));
 				ImGui::InputText("#2", gCompilerMode.AI_StartActor, sizeof(gCompilerMode.AI_StartActor));
  
 				ImGui::EndDisabled();
@@ -420,28 +472,28 @@ extern bool SaveCForm;
 
 void DrawCompilerConfig()
 {
-	//if (ImGui::BeginChild("Settings", { 170, 370 }, ImGuiChildFlags_Border, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings))
+	//if (ImGui::BeginChild(Tr("Settings", "Параметры"), { 170, 370 }, ImGuiChildFlags_Border, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings))
 	{
-		ImGui::Checkbox("Silent mode", &gCompilerMode.Silent);
-		ImGui::Checkbox("Use Intel Embree", &gCompilerMode.Embree);
+		ImGui::Checkbox(Tr("Silent mode", "Тихий режим"), &gCompilerMode.Silent);
+		ImGui::Checkbox(Tr("Use Intel Embree", "Использовать Embree"), &gCompilerMode.Embree);
 		ImGui::Separator();
 
 		ImGui::TextColored(ImVec4(RGBAColor(204, 102, 102, 255)), "(Warning Disable MU in raycast)");
 
-		ImGui::Checkbox("Embree Optimized", &gCompilerMode.Embree_SplitBVH);
+		ImGui::Checkbox(Tr("Embree Optimized", "Оптимизация Embree"), &gCompilerMode.Embree_SplitBVH);
 
 		ImGui::TextColored(ImVec4(RGBAColor(0, 255, 0, 255)), "(This Only For Build BVH)");
-		ImGui::Checkbox("Embree Compacted", &gCompilerMode.EmbreeBVHCompact);
-		ImGui::Checkbox("Embree Robust", &gCompilerMode.EmbreeBVHRobust);
+		ImGui::Checkbox(Tr("Embree Compacted", "Компактный Embree"), &gCompilerMode.EmbreeBVHCompact);
+		ImGui::Checkbox(Tr("Embree Robust", "Точный Embree"), &gCompilerMode.EmbreeBVHRobust);
 
 		ImGui::Separator();
 
-		ImGui::Checkbox("Clear temp files", &gCompilerMode.ClearTemp);
-		ImGui::Checkbox("Skip THM", &gCompilerMode.SkipTHM);
-		ImGui::Checkbox("Save cform to obj", &SaveCForm);
+		ImGui::Checkbox(Tr("Clear temp files", "Очистить временные файлы"), &gCompilerMode.ClearTemp);
+		ImGui::Checkbox(Tr("Skip THM", "Пропустить THM"), &gCompilerMode.SkipTHM);
+		ImGui::Checkbox(Tr("Save cform to obj", "Экспорт CFORM в OBJ"), &SaveCForm);
 		
 		ImGui::Separator();
-		ImGui::Text("Threads Max");
+		ImGui::Text(Tr("Threads Max", "Макс. потоков"));
 
 		if (ImGui::InputInt("##Threads Max", &gCompilerMode.ThreadsPerWork))
 		{
@@ -458,26 +510,26 @@ void getStatusInfo(IterationStatus status, xr_string& text, ImVec4& textCol, cha
 	switch (status)
 	{
 	case Complete:
-		text = "Complete";
-		textCol = { 0, 0.9, 0, 1 };
+		text = Tr("Complete", "Готово");
+		textCol = gCompilerAppearance.theme == 2 ? ImVec4(0.05f, 0.42f, 0.18f, 1.f) : ImVec4(0.f, 0.9f, 0.f, 1.f);
 
 		icon = 'C';
 		break;
 	case InProgress:
-		text = "In Progress";
-		textCol = { 0.9, 0.9, 0, 1 };
+		text = Tr("In Progress", "В работе");
+		textCol = gCompilerAppearance.theme == 2 ? ImVec4(0.55f, 0.32f, 0.f, 1.f) : ImVec4(0.9f, 0.9f, 0.f, 1.f);
 
 		icon = 'B';
 		break;
 	case Pending:
-		text = "Pending";
-		textCol = { 0.8, 0.8, 0.8, 0.8 };
+		text = Tr("Pending", "Ожидание");
+		textCol = ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
 
 		icon = 'A';
 		break;
 	case Skip:
-		text = "Skip";
-		textCol = { 0.9, 0.9, 0.9, 0.6 };
+		text = Tr("Skip", "Пропуск");
+		textCol = ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
 
 		icon = 'D';
 		break;
@@ -492,8 +544,10 @@ void getStatusInfo(IterationStatus status, xr_string& text, ImVec4& textCol, cha
 
 const ImVec4 getLogColor(char* text)
 {
+    if (gCompilerAppearance.theme == 2)
+        return ImGui::GetStyleColorVec4(ImGuiCol_Text);
 	if (text == nullptr || xr_strlen(text) == 0)
-		return ImVec4(RGBAColor(230, 230, 230, 255));
+		return ImGui::GetStyleColorVec4(ImGuiCol_Text);
 
 	xr_string TextEx = text;
 	TextEx = TextEx.RemoveWhitespaces();
@@ -524,7 +578,7 @@ const ImVec4 getLogColor(char* text)
 	case '/': return ImVec4(RGBAColor(146, 146, 252, 255));
 	}
 
-	return ImVec4(RGBAColor(230, 230, 230, 255));
+	return ImGui::GetStyleColorVec4(ImGuiCol_Text);
 }
 
 void RenderCompilerUI(int X, int Y)
@@ -580,28 +634,28 @@ void RenderCompilerUI(int X, int Y)
  		if (ResizeMaximal)
 		{
 			ImGui::TableSetupColumn(" ", ImGuiTableColumnFlags_WidthFixed, 15.0f);
-			ImGui::TableSetupColumn("Task", ImGuiTableColumnFlags_WidthFixed, 15.f);
-			ImGui::TableSetupColumn("Phase", ImGuiTableColumnFlags_WidthFixed, 250.0f);
-			ImGui::TableSetupColumn("Phase %", ImGuiTableColumnFlags_WidthFixed, 40.f);
-			ImGui::TableSetupColumn("Elapsed Time", ImGuiTableColumnFlags_WidthFixed, 80.0f);
-			ImGui::TableSetupColumn("Remain Time", ImGuiTableColumnFlags_WidthFixed, 80.0f);
-			ImGui::TableSetupColumn("Warnings", ImGuiTableColumnFlags_WidthFixed, 25.0f);
-			ImGui::TableSetupColumn("Status", ImGuiTableColumnFlags_WidthFixed, 50.f);
-			ImGui::TableSetupColumn("Memory", ImGuiTableColumnFlags_WidthFixed, 50.f);
+			ImGui::TableSetupColumn(Tr("Task", "Задача"), ImGuiTableColumnFlags_WidthFixed, 15.f);
+			ImGui::TableSetupColumn(Tr("Phase", "Этап"), ImGuiTableColumnFlags_WidthFixed, 250.0f);
+			ImGui::TableSetupColumn(Tr("Phase %", "Этап %"), ImGuiTableColumnFlags_WidthFixed, 40.f);
+			ImGui::TableSetupColumn(Tr("Elapsed Time", "Прошло"), ImGuiTableColumnFlags_WidthFixed, 80.0f);
+			ImGui::TableSetupColumn(Tr("Remain Time", "Осталось"), ImGuiTableColumnFlags_WidthFixed, 80.0f);
+			ImGui::TableSetupColumn(Tr("Warnings", "Предупр."), ImGuiTableColumnFlags_WidthFixed, 25.0f);
+			ImGui::TableSetupColumn(Tr("Status", "Статус"), ImGuiTableColumnFlags_WidthFixed, 50.f);
+			ImGui::TableSetupColumn(Tr("Memory", "Память"), ImGuiTableColumnFlags_WidthFixed, 50.f);
  
-			ImGui::TableSetupColumn("Status Description", ImGuiTableColumnFlags_WidthStretch);
+			ImGui::TableSetupColumn(Tr("Status Description", "Описание"), ImGuiTableColumnFlags_WidthStretch);
 		}
 		else
 		{
 			ImGui::TableSetupColumn(" ", ImGuiTableColumnFlags_WidthFixed, 15.0f);
-			ImGui::TableSetupColumn("Task", ImGuiTableColumnFlags_WidthFixed, 50.f);
-			ImGui::TableSetupColumn("Phase", ImGuiTableColumnFlags_WidthStretch);
-			ImGui::TableSetupColumn("Phase %", ImGuiTableColumnFlags_WidthFixed, 50.f);
-			ImGui::TableSetupColumn("Elapsed Time", ImGuiTableColumnFlags_WidthFixed, 80.0f);
-			ImGui::TableSetupColumn("Remain Time", ImGuiTableColumnFlags_WidthFixed, 80.0f);
-			ImGui::TableSetupColumn("Warnings", ImGuiTableColumnFlags_WidthFixed, 80.0f);
-			ImGui::TableSetupColumn("Status", ImGuiTableColumnFlags_WidthFixed, 100.f);
-			ImGui::TableSetupColumn("Memory", ImGuiTableColumnFlags_WidthFixed, 100.f);
+			ImGui::TableSetupColumn(Tr("Task", "Задача"), ImGuiTableColumnFlags_WidthFixed, 50.f);
+			ImGui::TableSetupColumn(Tr("Phase", "Этап"), ImGuiTableColumnFlags_WidthStretch);
+			ImGui::TableSetupColumn(Tr("Phase %", "Этап %"), ImGuiTableColumnFlags_WidthFixed, 50.f);
+			ImGui::TableSetupColumn(Tr("Elapsed Time", "Прошло"), ImGuiTableColumnFlags_WidthFixed, 80.0f);
+			ImGui::TableSetupColumn(Tr("Remain Time", "Осталось"), ImGuiTableColumnFlags_WidthFixed, 80.0f);
+			ImGui::TableSetupColumn(Tr("Warnings", "Предупр."), ImGuiTableColumnFlags_WidthFixed, 80.0f);
+			ImGui::TableSetupColumn(Tr("Status", "Статус"), ImGuiTableColumnFlags_WidthFixed, 100.f);
+			ImGui::TableSetupColumn(Tr("Memory", "Память"), ImGuiTableColumnFlags_WidthFixed, 100.f);
 		}
 
 		ImGui::TableHeadersRow();
@@ -639,7 +693,7 @@ void RenderCompilerUI(int X, int Y)
 			ImGui::TableSetColumnIndex(7);
 
 
-			ImGui::TextColored(rowStatusColor, rowStatus.c_str());
+			ImGui::TextColored(rowStatusColor, "%s", rowStatus.c_str());
 
 			for (auto& phase : row.phases)
 			{
@@ -663,7 +717,7 @@ void RenderCompilerUI(int X, int Y)
 				ImGui::PopFont();
 
 				ImGui::TableSetColumnIndex(2);
-				ImGui::TextColored(phaseTextCol, phase.PhaseName.c_str());
+				ImGui::TextColored(phaseTextCol, "%s", phase.PhaseName.c_str());
 				//PHASE %
 				auto pers = phase.PhasePersent;
 
@@ -692,11 +746,11 @@ void RenderCompilerUI(int X, int Y)
 
 				ImGui::TableSetColumnIndex(5);
 				if (phase.status != Complete)
-					ImGui::TextColored(phaseTextCol, "%s", (phase.remain_time == 0 ? "Calculating..." : make_time(phase.remain_time).c_str()));
+					ImGui::TextColored(phaseTextCol, "%s", (phase.remain_time == 0 ? Tr("Calculating...", "Расчёт…") : make_time(phase.remain_time).c_str()));
 
 				ImGui::TableSetColumnIndex(7);
 
-				ImGui::TextColored(statusColor, status.c_str());
+				ImGui::TextColored(statusColor, "%s", status.c_str());
 
 				ImGui::TableSetColumnIndex(8);
 				ImGui::Text("%u MB", u32 ( size_t( phase.used_memory/ 1024/ 1024) ) );
@@ -718,7 +772,7 @@ void RenderCompilerUI(int X, int Y)
 	 
 
 	ImGui::Separator();
-	ImGui::Text("Log");
+	ImGui::Text(Tr("Log", "Журнал"));
 
 	ImGui::SameLine();
 
@@ -761,14 +815,14 @@ void RenderCompilerUI(int X, int Y)
 
 	ImGui::Separator();
 
-	if (ImGui::Button(autoScroll ? "Disable Auto-Scroll" : "Enable Auto-Scroll"))
+	if (ImGui::Button(autoScroll ? Tr("Disable Auto-Scroll", "Отключить автопрокрутку") : Tr("Enable Auto-Scroll", "Включить автопрокрутку")))
 	{
 		autoScroll = !autoScroll;
 	}
 
 	ImGui::SameLine();
 
-	if (ImGui::Button(!ResizeMaximal ? "Maximal resize" : "Minimal resize"))
+	if (ImGui::Button(!ResizeMaximal ? Tr("Maximal resize", "Развернуть") : Tr("Minimal resize", "Свернуть")))
 	{
 		ResizeMaximal = !ResizeMaximal;
 	}
@@ -778,7 +832,7 @@ void RenderCompilerUI(int X, int Y)
 	ImGui::TextColored( ImVec4{ 0, 0.9, 0, 1 }, "Memory usage: %u mb", GetHeapMemory() / 1024 / 1024);
 
 	ImGui::SameLine();
-	ImGui::Checkbox("Show Main", &ShowMainUI);
+	ImGui::Checkbox(Tr("Show Main", "Показать настройки сборки"), &ShowMainUI);
 
 	ImGui::End();
 }

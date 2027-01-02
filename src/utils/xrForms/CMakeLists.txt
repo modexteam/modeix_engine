@@ -28,6 +28,9 @@ list(APPEND UTILS_FORMS_SRC_FILES ${UTILS_FORMS_RES_FILES})
 
 # xrLevelBuilder project
 add_executable(xrLevelBuilder WIN32 ${UTILS_FORMS_SRC_FILES})
+if(MSVC)
+    set_source_files_properties(CompilersUI_SE7Style.cpp PROPERTIES COMPILE_OPTIONS /utf-8)
+endif()
 target_include_directories(xrLevelBuilder PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_directories(xrLevelBuilder PUBLIC "${IXRAY_SDK_LIB}/")
 set_target_properties(xrLevelBuilder PROPERTIES DISABLE_PRECOMPILE_HEADERS ON)

@@ -5,6 +5,7 @@
 
 #include <luabind/luabind.hpp>
 #include <imgui.h>
+#include <algorithm>
 
 #include "../../editors/xrEUI/imgui_impl_sdl3.h"
 #include "imgui_impl_sdlrenderer3.h"
@@ -53,6 +54,32 @@ void Help(const char* h_str)
 }
 
 CompilersMode gCompilerMode;
+CompilerAppearance gCompilerAppearance;
+
+void ApplyCompilerAppearance()
+{
+    auto& style = ImGui::GetStyle();
+    style = ImGuiStyle{};
+    switch (gCompilerAppearance.theme)
+    {
+    case 1: ImGui::StyleColorsDark(&style); break;
+    case 2: ImGui::StyleColorsLight(&style); break;
+    case 3: ImGui::StyleColorsClassic(&style); break;
+    default: XRay::ImGui::MakeEditorTheme(); break;
+    }
+    style.FrameRounding = std::clamp(gCompilerAppearance.rounding, 0.f, 12.f);
+    style.GrabRounding = style.FrameRounding;
+    if (gCompilerAppearance.customAccent)
+    {
+        const auto& c = gCompilerAppearance.accent;
+        const ImVec4 accent(std::clamp(c[0], 0.f, 1.f), std::clamp(c[1], 0.f, 1.f), std::clamp(c[2], 0.f, 1.f), 1.f);
+        style.Colors[ImGuiCol_CheckMark] = accent;
+        style.Colors[ImGuiCol_SliderGrab] = accent;
+        style.Colors[ImGuiCol_SliderGrabActive] = accent;
+        style.Colors[ImGuiCol_HeaderHovered] = ImVec4(accent.x, accent.y, accent.z, 0.28f);
+        style.Colors[ImGuiCol_ButtonHovered] = ImVec4(accent.x, accent.y, accent.z, 0.28f);
+    }
+}
 
 extern bool ShowMainUI;
 void Startup(LPSTR lpCmdLine) 
@@ -171,16 +198,27 @@ void SDL_Application()
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
 
-	// Setup Dear ImGui style
-	XRay::ImGui::MakeEditorTheme();
+	ApplyCompilerAppearance();
 
 	// Setup Platform/Renderer backends
 	ImGui_ImplSDL3_InitForSDLRenderer(g_AppInfo.Window, renderer);
 	ImGui_ImplSDLRenderer3_Init(renderer);
 
-	ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 
-	ImFont* defaultFont = io.Fonts->AddFontDefault(); 
+    char windowsPath[MAX_PATH]{};
+    const auto pathLength = GetWindowsDirectoryA(windowsPath, MAX_PATH);
+    if (pathLength && pathLength < MAX_PATH)
+    {
+        const auto fontPath = (std::filesystem::path(windowsPath) / "Fonts" / "segoeui.ttf").string();
+        std::error_code error;
+        if (std::filesystem::is_regular_file(fontPath, error))
+        {
+            io.FontDefault = io.Fonts->AddFontFromFileTTF(fontPath.c_str(), 15.f, nullptr,
+                io.Fonts->GetGlyphRangesCyrillic());
+            gCompilerAppearance.cyrillicFont = io.FontDefault != nullptr;
+        }
+    }
+    if (!io.FontDefault) io.FontDefault = io.Fonts->AddFontDefault();
 
 	ImFontConfig config;
 	config.FontDataOwnedByAtlas = false;
@@ -218,6 +256,7 @@ void SDL_Application()
 		// Rendering
 		ImGui::Render();
 
+		const auto clear_color = ImGui::GetStyleColorVec4(ImGuiCol_WindowBg);
 		SDL_SetRenderDrawColor(renderer, (Uint8)(clear_color.x * 255), (Uint8)(clear_color.y * 255), (Uint8)(clear_color.z * 255), (Uint8)(clear_color.w * 255));
 		SDL_RenderClear(renderer);
 		ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData());
@@ -259,6 +298,13 @@ int APIENTRY WinMain
     FS.append_path("$sdk_output$", FS.get_path("$fs_root$")->m_Path, "output\\", FALSE);
 
 	CJsonSerializer Serializer("xrlevelbuilder.json");
+    Serializer.Read("UI_Language", gCompilerAppearance.language);
+    Serializer.Read("UI_Theme", gCompilerAppearance.theme);
+    Serializer.Read("UI_CustomAccent", gCompilerAppearance.customAccent);
+    Serializer.Read("UI_AccentR", gCompilerAppearance.accent[0]);
+    Serializer.Read("UI_AccentG", gCompilerAppearance.accent[1]);
+    Serializer.Read("UI_AccentB", gCompilerAppearance.accent[2]);
+    Serializer.Read("UI_Rounding", gCompilerAppearance.rounding);
 	Serializer.Read("ai", gCompilerMode.AI);
 	Serializer.Read("lc", gCompilerMode.LC);
 	Serializer.Read("do", gCompilerMode.DO);
@@ -306,6 +352,13 @@ int APIENTRY WinMain
 	InitializeUIData();
 	SDL_Application();
 
+    Serializer.Write("UI_Language", gCompilerAppearance.language);
+    Serializer.Write("UI_Theme", gCompilerAppearance.theme);
+    Serializer.Write("UI_CustomAccent", gCompilerAppearance.customAccent);
+    Serializer.Write("UI_AccentR", gCompilerAppearance.accent[0]);
+    Serializer.Write("UI_AccentG", gCompilerAppearance.accent[1]);
+    Serializer.Write("UI_AccentB", gCompilerAppearance.accent[2]);
+    Serializer.Write("UI_Rounding", gCompilerAppearance.rounding);
 	Serializer.Write("ai", gCompilerMode.AI);
 	Serializer.Write("lc", gCompilerMode.LC);
 	Serializer.Write("do", gCompilerMode.DO);

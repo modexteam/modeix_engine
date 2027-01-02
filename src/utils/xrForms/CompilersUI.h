@@ -72,4 +72,16 @@ void RenderCompilerUI(int X, int Y);
 void InitializeUIData();
 
 
+struct CompilerAppearance
+{
+    int language = 0;
+    int theme = 0;
+    bool customAccent = false;
+    float accent[3] = {0.26f, 0.59f, 0.98f};
+    float rounding = 4.f;
+    bool cyrillicFont = false; // Runtime only.
+};
+extern CompilerAppearance gCompilerAppearance;
+void ApplyCompilerAppearance();
+
 extern CompilersMode gCompilerMode;;
